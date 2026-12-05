@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1904.05533"
+  description: "Lean 4 formalization of \"Prolific Compositions\" (arXiv:1904.05533)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Prolific Compositions"
+    authors:
+      - "Murray Tannock"
+      - "Michael Albert"
+    id: "https://arxiv.org/abs/1904.05533"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1904.05533"
+    source_category: "arxiv"
+    arxiv: "1904.05533"
+    arxiv_version: "v2"
+    doi: "10.23638/DMTCS-21-2-10"
+    venue: "Discrete Mathematics & Theoretical Computer Science, Vol. 21, no. 2, Permutation Patterns 2018 (December 13, 2019)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

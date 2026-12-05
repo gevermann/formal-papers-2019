@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-1911.11187"
+  description: "This directory contains a Lean 4 formalization of Aidyn Kassymov, Michael Ruzhansky, and Durvudkhan Suragan, *Reverse integral Hardy inequality on metric measure spaces* (`arXiv:1911.11187v1`), proved from standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reverse integral Hardy inequality on metric measure spaces"
+    authors:
+      - "Aidyn Kassymov"
+      - "Michael Ruzhansky"
+      - "Durvudkhan Suragan"
+    id: "https://arxiv.org/abs/1911.11187"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1911.11187"
+    source_category: "arxiv"
+    arxiv: "1911.11187"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and axioms checks."

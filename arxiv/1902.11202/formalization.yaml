@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1902_11202"
+  description: "Lean 4 formalization of \"Unifying computational entropies via Kullback-Leibler divergence\" (arxiv:1902.11202)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Unifying computational entropies via Kullback-Leibler divergence"
+    authors:
+      - "Rohit Agrawal"
+      - "Yi-Hsiu Chen"
+      - "Thibaut Horel"
+      - "Salil Vadhan"
+    id: "arxiv:1902.11202"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1902.11202"
+    source_category: "arxiv"
+    arxiv: "1902.11202"
+    arxiv_version: "v2"
+    submitted_date: "2019-02-28"
+    updated_date: "2019-08-20"
+    doi: "10.1007/978-3-030-26951-7_28"
+    venue: "Advances in Cryptology - Crypto 2019, Lecture Notes in Computer Science 11693, 2019, pp. 831-858"
+
+classification:
+  arxiv:
+    - "cs.CR"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

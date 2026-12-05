@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.02151"
+  description: "Lean 4 formalization of \"Relationships Between Six Incircles\" (arXiv:1908.02151)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Relationships Between Six Incircles"
+    authors:
+      - "Stanley Rabinowitz"
+    id: "https://arxiv.org/abs/1908.02151"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.02151"
+    source_category: "arxiv"
+    arxiv: "1908.02151"
+    arxiv_version: "v1"
+    submitted_date: "2019-08-04"
+    updated_date: "2019-08-31"
+    venue: "Sangaku Journal of Mathematics, 3(2019)51-66, http://www.sangaku-journal.eu/2019/SJM_2019_51-66_Rabinowitz.pdf"
+
+classification:
+  arxiv:
+    - "math.HO"
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

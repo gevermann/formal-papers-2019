@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.02902"
+  description: "Lean 4 formalization of \"Proof of the Caccetta–Häggkvist conjecture for digraphs with small independence number\" (arXiv:1908.02902v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Proof of the Caccetta–Häggkvist conjecture for digraphs with small independence number"
+    authors:
+      - "Patrick Hompe"
+    id: "https://arxiv.org/abs/1908.02902"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.02902"
+    source_category: "arxiv"
+    arxiv: "1908.02902"
+    arxiv_version: "v4"
+    updated_date: "2022-02-22"
+    doi: "10.1016/j.disc.2020.112125"
+    note: "source_tarball_sha256=c146e4b5b524453df363e73b4114471849c65b6d29f88356ee0900c98b501f34"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

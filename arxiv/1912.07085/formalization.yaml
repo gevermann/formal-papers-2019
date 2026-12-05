@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1912.07085"
+  description: "Lean 4 formalization of \"Monotones in General Resource Theories\" (arXiv:1912.07085)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Monotones in General Resource Theories"
+    authors:
+      - "Tomáš Gonda"
+      - "Robert W. Spekkens"
+    id: "https://arxiv.org/abs/1912.07085"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1912.07085"
+    source_category: "arxiv"
+    arxiv: "1912.07085"
+    arxiv_version: "v3"
+    submitted_date: "2019-12-15"
+    updated_date: "2023-08-08"
+    doi: "10.32408/compositionality-5-7"
+    venue: "Compositionality, Volume 5 (2023) (August 9, 2023) compositionality:13526"
+    note: "source_tarball_sha256=a98bc095e16aca7cef6a9eaa46db0e3c70e10b114b9c9cd8a6104db7df62dd40"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

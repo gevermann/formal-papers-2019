@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1903.04609"
+  description: "Lean 4 formalization of \"A Translation of \"Die Normalfunktionen und das Problem der ausgezeichneten Folgen von Ordnungszahlen\" by Heinz Bachmann\" (arXiv:1903.04609)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Translation of \"Die Normalfunktionen und das Problem der ausgezeichneten Folgen von Ordnungszahlen\" by Heinz Bachmann"
+    authors:
+      - "Heinz Bachmann"
+    contributors:
+      - name: "Martin Dowd"
+        role: "translator"
+    id: "https://arxiv.org/abs/1903.04609"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1903.04609"
+    source_category: "arxiv"
+    arxiv: "1903.04609"
+    submitted_date: "2019-03-07"
+    venue: "Vierteljahrsschrift der Naturforschenden Gesellschaft in Zurich, 1950, 115-147"
+    note: "English translation by Martin Dowd of Heinz Bachmann (1950); staged arXiv preprint version is unrecorded in offline provenance, so arxiv_version is intentionally omitted rather than guessed."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

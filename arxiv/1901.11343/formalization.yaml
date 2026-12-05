@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-1901.11343"
+  description: "Lean 4 formalization of \"Algorithmic counting of nonequivalent compact Huffman codes\" (arxiv:1901.11343)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Algorithmic counting of nonequivalent compact Huffman codes"
+    authors:
+      - "Christian Elsholtz"
+      - "Clemens Heuberger"
+      - "Daniel Krenn"
+    id: "arxiv:1901.11343"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1901.11343"
+    source_category: "arxiv"
+    arxiv: "1901.11343"
+    arxiv_version: "v4"
+    submitted_date: "2019-01-31"
+    updated_date: "2023-01-09"
+    doi: "10.1007/s00200-022-00593-0"
+    venue: "Appl. Algebra Engrg. Comm. Comput. (2024) 35:887--903"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

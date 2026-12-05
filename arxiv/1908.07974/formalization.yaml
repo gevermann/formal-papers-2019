@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.07974"
+  description: "Lean 4 formalization of \"Deterministic Epidemic Models For Ebola Infection With Time-dependent Controls\" (arXiv:1908.07974v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Deterministic Epidemic Models For Ebola Infection With Time-dependent Controls"
+    authors:
+      - "E. Okyere"
+      - "J. D. Ankamah"
+      - "A. K. Hunkpe"
+      - "D. Mensah"
+    id: "https://arxiv.org/abs/1908.07974v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.07974v1"
+    source_category: "arxiv"
+    arxiv: "1908.07974"
+    arxiv_version: "v1"
+    submitted_date: "2019-08-21"
+    updated_date: "2019-08-22"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.OC"
+    - "q-bio.PE"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor LaTeX misprints in arXiv:1908.07974v1 (including Eq. (5)) and the Carathéodory almost-everywhere formulation of Theorems 1-5 are documented in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

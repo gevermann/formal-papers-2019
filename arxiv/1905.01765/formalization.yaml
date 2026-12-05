@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1905.01765"
+  description: "Lean 4 formalization of \"Cycles of Sums of Integers\" (arXiv:1905.01765)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cycles of Sums of Integers"
+    authors:
+      - "Bruno Dular"
+    id: "https://arxiv.org/abs/1905.01765"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1905.01765"
+    source_category: "arxiv"
+    arxiv: "1905.01765"
+    arxiv_version: "v2"
+    submitted_date: "2019-05-05"
+    updated_date: "2023-04-16"
+    venue: "The Fibonacci Quarterly, May 2020, vol. 58 no. 2, 126-139"
+    note: "source_tarball_sha256=e1bc9bdb3a43c89dc250bb0cba2f8ef4aafde9595de06f729054ef88f903a2f6"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

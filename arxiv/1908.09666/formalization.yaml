@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.09666"
+  description: "Lean 4 formalization of \"From Kontsevich Graphs to Feynman graphs, a Viewpoint from the Star Products of Scalar Fields\" (arXiv:1908.09666)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "From Kontsevich Graphs to Feynman graphs, a Viewpoint from the Star Products of Scalar Fields"
+    authors:
+      - "Zhou Mai"
+    id: "https://arxiv.org/abs/1908.09666"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.09666"
+    source_category: "arxiv"
+    arxiv: "1908.09666"
+    arxiv_version: "v4"
+    submitted_date: "2019-08-26"
+    updated_date: "2023-09-04"
+    venue: "arXiv math-ph (2019)"
+    note: "source_tarball_sha256=0fb60cbd9d8734bc52a2438e865849959b7d390fc11963d59d93dcccfa50ad47"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

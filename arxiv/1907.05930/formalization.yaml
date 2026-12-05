@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1907.05930"
+  description: "Lean 4 formalization of \"On recurrent sets of operators\" (arXiv:1907.05930v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On recurrent sets of operators"
+    authors:
+      - "Mohamed Amouch"
+      - "Otmane Benchiheb"
+    id: "https://arxiv.org/abs/1907.05930"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1907.05930"
+    source_category: "arxiv"
+    arxiv: "1907.05930"
+    arxiv_version: "v3"
+    submitted_date: "2019-07-12"
+    updated_date: "2022-05-07"
+    note: "source_tarball_sha256=b44cdcc45c31b7e7904528b69f6c72a5a733ade46de18c6a504e699bd96a3908"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

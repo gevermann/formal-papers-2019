@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.10354"
+  description: "Lean 4 formalization of \"Energy on spheres and discreteness of minimizing measures\" (arXiv:1908.10354v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Energy on spheres and discreteness of minimizing measures"
+    authors:
+      - "Dmitriy Bilyk"
+      - "Alexey Glazyrin"
+      - "Ryan Matzke"
+      - "Josiah Park"
+      - "Oleksandr Vlasiuk"
+    id: "https://arxiv.org/abs/1908.10354"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.10354"
+    source_category: "arxiv"
+    arxiv: "1908.10354"
+    arxiv_version: "v1"
+    submitted_date: "2019-08-27"
+    doi: "10.1016/j.jfa.2021.108995"
+    venue: "Journal of Functional Analysis 280 (2021), 108995"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math-ph"
+    - "math.MG"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): all main theorems hold as stated for d >= 2; two intermediate coefficient discrepancies in the proof of Proposition 4.3 (Section 4, equations (4.12)-(4.15)) are repaired with compiling Lean counterexamples."
+
+review:
+  status: "agent-reviewed"

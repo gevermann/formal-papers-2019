@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1912.11821"
+  description: "Lean 4 formalization of \"Geometric properties of Clausen's Hypergeometric Function $_3F_2(a,b,c;d,e;z)$\" (arXiv:1912.11821)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Geometric properties of Clausen's Hypergeometric Function $_3F_2(a,b,c;d,e;z)$"
+    authors:
+      - "Koneri Chandrasekran"
+      - "Devasir John Prabhakaran"
+    id: "https://arxiv.org/abs/1912.11821"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1912.11821"
+    source_category: "arxiv"
+    arxiv: "1912.11821"
+    arxiv_version: "v1"
+    doi: "10.7153/jmi-2021-15-66"
+    venue: "jmi-2021-15-66"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

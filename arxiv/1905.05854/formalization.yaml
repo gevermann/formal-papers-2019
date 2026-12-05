@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1905.05854"
+  description: "Lean 4 formalization of \"On Structured Lyapunov Functions and Dissipativity in Interconnected LTI Systems\" (arXiv:1905.05854)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Structured Lyapunov Functions and Dissipativity in Interconnected LTI Systems"
+    authors:
+      - "Andrej Jokić"
+      - "Ivica Nakić"
+    id: "https://arxiv.org/abs/1905.05854"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1905.05854"
+    source_category: "arxiv"
+    arxiv: "1905.05854"
+    arxiv_version: "v1"
+    submitted_date: "2019-05-14"
+    updated_date: "2026-06-04"
+    doi: "10.1109/TAC.2019.2915751"
+    note: "source_tarball_sha256=48edcccb9844d160118715bf9af041b2cd95e2b2e123dec3dc6b54bfc2db4352"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-1907.07367"
+  description: "Lean 4 formalization of \"Query complexity of generalized Simon's problem\" (arXiv:1907.07367v6)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Query complexity of generalized Simon's problem"
+    authors:
+      - "Zekun Ye"
+      - "Yunqi Huang"
+      - "Lvzhou Li"
+      - "Yuyi Wang"
+    id: "arxiv:1907.07367"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1907.07367"
+    source_category: "arxiv"
+    arxiv: "1907.07367"
+    arxiv_version: "v6"
+    submitted_date: "2019-07-17"
+    updated_date: "2021-09-03"
+    doi: "10.1016/j.ic.2021.104790"
+    venue: "Information and Computation, 104790 (2021)"
+
+classification:
+  arxiv:
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

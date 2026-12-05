@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1907.07470"
+  description: "Lean 4 formalization of \"Inhomogeneous domain walls in spintronic nanowires\" (arXiv:1907.07470)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inhomogeneous domain walls in spintronic nanowires"
+    authors:
+      - "Lars Siemer"
+      - "Ivan Ovsyannikov"
+      - "Jens D. M. Rademacher"
+    id: "https://arxiv.org/abs/1907.07470"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1907.07470"
+    source_category: "arxiv"
+    arxiv: "1907.07470"
+    arxiv_version: "v1"
+    doi: "10.1088/1361-6544/ab6f4e"
+    venue: "arXiv math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1909.04351"
+  description: "Lean 4 formalization of \"Subgradient averaging for multi-agent optimisation with different constraint sets\" (arXiv:1909.04351v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Subgradient averaging for multi-agent optimisation with different constraint sets"
+    authors:
+      - "Licio Romao"
+      - "Kostas Margellos"
+      - "Giuseppe Notarstefano"
+      - "Antonis Papachristodoulou"
+    id: "https://arxiv.org/abs/1909.04351"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1909.04351"
+    source_category: "arxiv"
+    arxiv: "1909.04351"
+    arxiv_version: "v2"
+    submitted_date: "2019-09-10"
+    updated_date: "2020-11-19"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Statement and proof discrepancies in Proposition 1, Lemma 3(i), Lemma 4(ii) (Eq. (38)), Appendix 7.5, and Appendix 7.6 are formalized with counterexamples and amended theorems; see README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

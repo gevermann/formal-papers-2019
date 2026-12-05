@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1905.10828"
+  description: "Lean 4 formalization of \"An Unconditionally Stable First-Order Constraint Solver for Multibody Systems\" (arXiv:1905.10828v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Unconditionally Stable First-Order Constraint Solver for Multibody Systems"
+    authors:
+      - "Evan M. Drumwright"
+    id: "https://arxiv.org/abs/1905.10828v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1905.10828v1"
+    source_category: "arxiv"
+    arxiv: "1905.10828"
+    arxiv_version: "v1"
+    submitted_date: "2019-05-26"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=fa8b319179b1bea78002f38ba2f00f05197855455b2b0c08bb14bbaddfb18ae7"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.CE"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

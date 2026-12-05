@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1912.13154"
+  description: "Lean 4 formalization of \"Implicit Regularization and Momentum Algorithms in Nonlinearly Parameterized Adaptive Control and Prediction\" (arXiv:1912.13154)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Implicit Regularization and Momentum Algorithms in Nonlinearly Parameterized Adaptive Control and Prediction"
+    authors:
+      - "Nicholas M. Boffi"
+      - "Jean-Jacques E. Slotine"
+    id: "https://arxiv.org/abs/1912.13154"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1912.13154"
+    source_category: "arxiv"
+    arxiv: "1912.13154"
+    arxiv_version: "v7"
+    submitted_date: "2019-12-30"
+    updated_date: "2023-09-29"
+    doi: "10.1162/neco_a_01360"
+    venue: "Neural Computation (2021) 33 (3): 590-673"
+    note: "source_tarball_sha256=102b12558db98ef5f6470b209348d5e88a9a435b37a1d22e052ad6a565c8d14e"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

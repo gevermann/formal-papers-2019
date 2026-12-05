@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1903.08837"
+  description: "Lean 4 formalization of \"Coalgebraic Geometric Logic: Basic Theory\" (arXiv:1903.08837)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Coalgebraic Geometric Logic: Basic Theory"
+    authors:
+      - "Nick Bezhanishvili"
+      - "Jim de Groot"
+      - "Yde Venema"
+    id: "https://arxiv.org/abs/1903.08837"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1903.08837"
+    source_category: "arxiv"
+    arxiv: "1903.08837"
+    arxiv_version: "v7"
+    updated_date: "2022-12-07"
+    doi: "10.46298/LMCS-18(4:10)2022"
+    venue: "Logical Methods in Computer Science, Volume 18, Issue 4 (December 8, 2022) lmcs:6205"
+    note: "source_tarball_sha256=2a924749a2543c9562945ac236d5a227c97ba440c3f8c7711c066fda608557a1"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.lipics_icalp_2019_64"
+  description: "Lean 4 formalization of \"A Composition Theorem for Randomized Query Complexity via Max-Conflict Complexity\" (doi:10.4230/LIPIcs.ICALP.2019.64)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Composition Theorem for Randomized Query Complexity via Max-Conflict Complexity"
+    authors:
+      - "Dmitry Gavinsky"
+      - "Troy Lee"
+      - "Miklos Santha"
+      - "Swagato Sanyal"
+    id: "doi:10.4230/LIPIcs.ICALP.2019.64"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2019.64"
+    source_category: "other"
+    doi: "10.4230/LIPIcs.ICALP.2019.64"
+    venue: "LIPIcs ICALP 2019"
+    language: "en"
+    note: "Published open-access under CC-BY-3.0 (LIPIcs ICALP 2019)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1912.12375"
+  description: "Lean 4 formalization of \"Self-similarity in the Kepler-Heisenberg problem\" (arXiv:1912.12375)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Self-similarity in the Kepler-Heisenberg problem"
+    authors:
+      - "Victor Dods"
+      - "Corey Shanbrom"
+    id: "https://arxiv.org/abs/1912.12375"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1912.12375"
+    source_category: "arxiv"
+    arxiv: "1912.12375"
+    arxiv_version: "v2"
+    submitted_date: "2019-12-27"
+    updated_date: "2021-04-01"
+    doi: "10.1007/s00332-021-09709-1"
+    venue: "J. Nonlinear Sci. 31 (2021)"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "cs.NA"
+    - "math-ph"
+    - "math.DG"
+    - "math.MP"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

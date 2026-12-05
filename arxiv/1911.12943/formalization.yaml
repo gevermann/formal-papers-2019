@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1911.12943"
+  description: "Lean 4 formalization of \"The k-aggregation Closure for Covering Sets\" (arXiv:1911.12943)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The k-aggregation Closure for Covering Sets"
+    authors:
+      - "Haoran Zhu"
+    id: "https://arxiv.org/abs/1911.12943"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1911.12943"
+    source_category: "arxiv"
+    arxiv: "1911.12943"
+    arxiv_version: "v4"
+    submitted_date: "2019-11-28"
+    updated_date: "2022-08-28"
+    note: "source_tarball_sha256=2c30431e61504605fd91c45f667cbc7807ad3943c34bec33257897700ddbacc9"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

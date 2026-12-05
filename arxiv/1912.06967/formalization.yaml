@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1912.06967"
+  description: "Lean 4 formalization of \"A generalized eigenvector-eigenvalue identity from the viewpoint of exterior algebra\" (arXiv:1912.06967)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A generalized eigenvector-eigenvalue identity from the viewpoint of exterior algebra"
+    authors:
+      - "Malgorzata Stawiska"
+    id: "https://arxiv.org/abs/1912.06967"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1912.06967"
+    source_category: "arxiv"
+    arxiv: "1912.06967"
+    arxiv_version: "v2"
+    updated_date: "2025-04-01"
+    doi: "10.1007/s00006-025-01375-w"
+    note: "source_tarball_sha256=661dea1377af46d388e6decbc55f75ea97ad9fe31885b8cf3641051f1cbb7309"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

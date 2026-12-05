@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1902.08591"
+  description: "Lean 4 formalization of \"Urysohn Lemmas in Topological Vector Spaces\" (arXiv:1902.08591v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Urysohn Lemmas in Topological Vector Spaces"
+    authors:
+      - "S. Ramkumar"
+      - "C. Ganesa Moorthy"
+    id: "https://arxiv.org/abs/1902.08591"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1902.08591"
+    source_category: "arxiv"
+    arxiv: "1902.08591"
+    arxiv_version: "v1"
+    submitted_date: "2019-02-20"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Proposition 7 fails in literal convex form (refuted in Papers/arxiv_1902_08591/Errata.lean) and is proved in quasiconvex form; First and Second Urysohn Lemmas 8 and 10 restore the domain hypothesis Convex ℝ A required by Definition 5; proofs of Proposition 4 and Lemma 9 replace the subspace-openness convex-hull step."
+
+review:
+  status: "agent-reviewed"

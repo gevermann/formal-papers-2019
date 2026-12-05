@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1904_09125"
+  description: "Lean 4 formalization of \"k-Spectra of weakly-c-Balanced Words\" (arxiv:1904.09125)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "k-Spectra of weakly-c-Balanced Words"
+    authors:
+      - "Joel D. Day"
+      - "Pamela Fleischmann"
+      - "Florin Manea"
+      - "Dirk Nowotka"
+    id: "arxiv:1904.09125"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1904.09125"
+    source_category: "arxiv"
+    arxiv: "1904.09125"
+    arxiv_version: "v2"
+    submitted_date: "2019-04-19"
+    updated_date: "2019-05-24"
+    note: "source_tarball_sha256=163a04ca36c42d21235833f21de23ac5a9ab261018fcb8fe56b892db3dd81e0e"
+
+classification:
+  arxiv:
+    - "cs.FL"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

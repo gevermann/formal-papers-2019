@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1906.04539"
+  description: "Lean 4 formalization of \"A Graph-theoretic Method to Define any Boolean Operation on Partitions\" (arXiv:1906.04539v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Graph-theoretic Method to Define any Boolean Operation on Partitions"
+    authors:
+      - "David Ellerman"
+    id: "https://arxiv.org/abs/1906.04539"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1906.04539"
+    source_category: "arxiv"
+    arxiv: "1906.04539"
+    arxiv_version: "v1"
+    submitted_date: "2019-06-11"
+    doi: "10.26493/2590-9770.1259.9d5"
+    venue: "The Art of Discrete and Applied Mathematics, 2019"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

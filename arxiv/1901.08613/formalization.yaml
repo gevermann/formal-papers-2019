@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1901.08613"
+  description: "Lean 4 formalization of \"Rainbow numbers of $[n]$ for $\\sum_{i=1}^{k-1} x_i = x_k$\" (arXiv:1901.08613)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Rainbow numbers of $[n]$ for $\\sum_{i=1}^{k-1} x_i = x_k$"
+    authors:
+      - "Kean Fallon"
+      - "Colin Giles"
+      - "Hunter Rehm"
+      - "Simon Wagner"
+      - "Nathan Warnberg"
+    id: "https://arxiv.org/abs/1901.08613"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1901.08613"
+    source_category: "arxiv"
+    arxiv: "1901.08613"
+    submitted_date: "2019-01-24"
+    updated_date: "2020-06-05"
+    venue: "Australasian Journal of Combinatorics Volume 77(1) (2020), Pages 1-8"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

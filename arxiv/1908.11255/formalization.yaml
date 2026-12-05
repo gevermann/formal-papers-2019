@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.11255"
+  description: "Lean 4 formalization of \"Quantitative invertibility of random matrices: a combinatorial perspective\" (arXiv:1908.11255v3; Discrete Analysis 2021:10)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantitative invertibility of random matrices: a combinatorial perspective"
+    authors:
+      - "Vishesh Jain"
+    id: "https://arxiv.org/abs/1908.11255"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.11255"
+    source_category: "arxiv"
+    arxiv: "1908.11255"
+    arxiv_version: "v3"
+    submitted_date: "2019-08-29"
+    updated_date: "2021-09-03"
+    doi: "10.19086/da.27994"
+    venue: "Discrete Analysis 2021:10 (published 2021-09-06); arXiv math.PR (2019)"
+    note: "source_tarball_sha256=19b7e5ca0e52ef6afb64650decac52a715e91eee208bbf1677dc41275bbdb025"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,33 @@
+# Formalization of `arXiv:1908.11300v1`: On Graceful Difference Labelings of Disjoint Unions of Circuits
+
+## Source & Attribution
+
+- **Title**: *On graceful difference labelings of disjoint unions of circuits*
+- **Author(s)**: Alain Hertz, Christophe Picouleau
+- **Copyright**: Copyright © 2019 Alain Hertz, Christophe Picouleau (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/1908.11300 (`arXiv:1908.11300v1`); arXiv math.CO (2019)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope & Verification Status
+
+This Lean 4 formalization covers the compiled source `Gracefull2019.tex` (`arXiv:1908.11300v1`), proving every definition, proposition, lemma (Lemmas 1–8), and main theorem (Theorem 9) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and stating Conjecture 1 (`HertzPicouleauConjecture`) together with its Section 2 reduction.
+
+## Formalization Notes
+
+- **Section 2 Base-Case List for a Single Odd Circuit (`Gracefull2019.tex`, line 239, `arXiv:1908.11300v1`)**: When reducing disjoint unions of circuits with exactly one odd circuit (other than `\overrightarrow{C_3}` and `\overrightarrow{C_2} + \overrightarrow{C_3}`) via Lemmas 2 and 3, line 239 states that it suffices to prove that `2\overrightarrow{C_2} + \overrightarrow{C_3}`, `\overrightarrow{C_4} + \overrightarrow{C_{2k+1}}` (`k ≥ 1`), and `\overrightarrow{C_{2k}} + \overrightarrow{C_3}` (`k ≥ 3`) have a graceful difference labeling. For `2q\overrightarrow{C_4} + \overrightarrow{C_3}` with `q ≥ 1`, peeling `q` pairs of `\overrightarrow{C_4}` via Lemma 2 leaves `\overrightarrow{C_3}`, which admits no gdl (`not_hasGracefulDifferenceLabeling_directedCycle_three` in `Defs.lean`), and `not_perm_four_four_three_of_section2_bases` in `MainTheorem.lean` verifies that `[4, 4, 3]` cannot be obtained up to permutation from any of `[2, 2, 3]`, `[4, 2k + 1]` (`k ≥ 1`), or `[2k, 3]` (`k ≥ 3`) by adding `2q` copies of `4` and even circuits of length `≠ 4`. In `MainTheorem.lean`, `hasGracefulDifferenceLabeling_two_directedCycle_four_sum_three` (and `hasGracefulDifferenceLabeling_circuitListUnion_four_four_three`) supplies the 11-vertex gdl `(1, 11, 2, 9)`, `(3, 7, 10, 4)`, `(5, 6, 8)` on `2\overrightarrow{C_4} + \overrightarrow{C_3}` and extends it to `2q\overrightarrow{C_4} + \overrightarrow{C_3}` (`q ≥ 1`) via Lemma 2 (`hasGracefulDifferenceLabeling_sum_two_directedCycle_four`), completing Theorem 9.
+
+## Module Structure
+
+- `Papers/arxiv_1908_11300.lean`: top-level re-export of all paper modules.
+- `Papers/arxiv_1908_11300/Defs.lean`: difference labels (`diffLabel`), arc magnitudes (`arcMagnitude`), graceful difference labelings (`IsGracefulDifferenceLabeling`, `HasGracefulDifferenceLabeling`), bounded and unique-unit-arc variants (`HasBoundedGracefulDifferenceLabeling`, `HasUniqueUnitArcGracefulDifferenceLabeling`), disjoint unions of directed circuits (`circuitUnion`, `circuitListUnion`), isomorphism transport, the necessary arc-count inequality `|A| ≤ 2(|V| - 1)` for loopless digraphs, and non-existence of a gdl for `\overrightarrow{C_3}` and `\overrightarrow{C_2} + \overrightarrow{C_3}` (Section 1).
+- `Papers/arxiv_1908_11300/SingleAndEvenCircuits.lean`: Lemmas 1–6 (`hasGracefulDifferenceLabeling_directedCycle` for `k = 2` or `k ≥ 4`, `hasUniqueUnitArcGracefulDifferenceLabeling_directedCycle` for `k ≥ 5`, `hasGracefulDifferenceLabeling_sum_two_directedCycle_four`, `hasGracefulDifferenceLabeling_sum_directedCycle_two_mul` for `k ≥ 1, k ≠ 2`, `hasGracefulDifferenceLabeling_two_directedCycle_two_sum_three`, `hasGracefulDifferenceLabeling_directedCycle_four_sum_odd` for `k ≥ 1`, and `hasGracefulDifferenceLabeling_directedCycle_sum_three` for `k ≥ 5`).
+- `Papers/arxiv_1908_11300/TrianglesBaseCases.lean`: decidable verification of the small base cases of Lemma 7 (`2 ≤ n ≤ 9`, Figures 1–8) and Lemma 8 (`2 ≤ n ≤ 8`, Figures 9–15).
+- `Papers/arxiv_1908_11300/TrianglePairs.lean`: triangle flip involution (`flipTriangle`, `applyTriangleFlips`) and acyclic forest 2-coloring conflict resolution (`pairFlip`, `exists_pairFlip_no_conflict`) for paired triangles `\pi_i`.
+- `Papers/arxiv_1908_11300/TrianglesCaseA.lean`: recursive construction for Case A (`n = 2θ + t`, `θ ∈ {3t - 2, 3t - 1, 3t}`, `t ≥ 2`, Tables 1–2) of Lemma 7 (`caseA_exists_bounded_labeling`).
+- `Papers/arxiv_1908_11300/TrianglesCaseB.lean`: recursive construction for Case B (`n = 2θ + t`, `θ = 3t + 1`, `t ≥ 2`, Tables 3–4) of Lemma 7 (`caseB_exists_bounded_labeling`), together with Cases A and B of Lemma 8 (`caseA_exists_c4_labeling`, `caseB_exists_c4_labeling`).
+- `Papers/arxiv_1908_11300/TrianglesCaseC.lean`: recursive construction for Case C (`n = 2θ + t - 1`, `θ ∈ {3t - 1, 3t}`, `t ≥ 2`, Tables 5–6) of Lemma 7 (`caseC_exists_bounded_labeling`), together with Case C of Lemma 8 (`caseC_exists_c4_labeling`).
+- `Papers/arxiv_1908_11300/TrianglesCaseD.lean`: recursive construction for Case D (`n = 2θ + t - 1`, `θ = 3t + 1`, `t ≥ 2`, Tables 7–8) of Lemma 7 (`caseD_exists_bounded_labeling`) and Case D of Lemma 8 (`caseD_exists_c4_labeling`), using independent top-pair flips (`caseDFlipTop1`, `caseDFlipTop2`) adapted to `pairFlip`.
+- `Papers/arxiv_1908_11300/TrianglesInductive.lean`: strong induction proofs of Lemma 7 (`hasGracefulDifferenceLabeling_disjointCopies_three`, `hasGracefulDifferenceLabeling_disjointCopies_three_iff`) and Lemma 8 (`hasGracefulDifferenceLabeling_four_sum_disjointCopies_three` for all `n ≥ 1`).
+- `Papers/arxiv_1908_11300/MainTheorem.lean`: `2\overrightarrow{C_4} + \overrightarrow{C_3}` base case (`hasGracefulDifferenceLabeling_two_directedCycle_four_sum_three`, `not_perm_four_four_three_of_section2_bases`), single-odd characterization (`hasGracefulDifferenceLabeling_circuitListUnion_atMostOneOdd_iff`, `hasGracefulDifferenceLabeling_circuitUnion_atMostOneOdd_iff`), Theorem 9 (`hasGracefulDifferenceLabeling_circuitListUnion`, `hasGracefulDifferenceLabeling_circuitListUnion_iff`, `hasGracefulDifferenceLabeling_circuitUnion`, `hasGracefulDifferenceLabeling_circuitUnion_iff`), and Conjecture 1 (`HertzPicouleauConjecture`, `hertzPicouleauConjecture_iff_atLeastTwoOdd_exists_ge_five`).

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1904.09193"
+  description: "Lean 4 formalization of \"Cantor-Bernstein implies Excluded Middle\" (arXiv:1904.09193v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cantor-Bernstein implies Excluded Middle"
+    authors:
+      - "Cécilia Pradic"
+      - "Chad E. Brown"
+    id: "https://arxiv.org/abs/1904.09193"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1904.09193"
+    source_category: "arxiv"
+    arxiv: "1904.09193"
+    arxiv_version: "v3"
+    submitted_date: "2019-04-19"
+    updated_date: "2022-08-15"
+    note: "source_tarball_sha256=f67287a5fa144be139ee80593005808d247c310af41304aebc6bf5dd0b7d688c"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

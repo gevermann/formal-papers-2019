@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1906.10798"
+  description: "Lean 4 formalization of \"k-stretchability of entanglement, and the duality of k-separability and k-producibility\" (Quantum 3, 204 (2019); arXiv:1906.10798)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "k-stretchability of entanglement, and the duality of k-separability and k-producibility"
+    authors:
+      - "Szilárd Szalay"
+    id: "https://arxiv.org/abs/1906.10798"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1906.10798"
+    source_category: "arxiv"
+    arxiv: "1906.10798"
+    submitted_date: "2019-06-25"
+    updated_date: "2021-03-04"
+    doi: "10.22331/q-2019-12-02-204"
+    venue: "Quantum 3, 204 (2019)"
+    note: "Formalized from the published Quantum 3, 204 (2019) revision (accepted 2019-11-05; DOI 10.22331/q-2019-12-02-204, arXiv:1906.10798, metadata updated 2021-03-04)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

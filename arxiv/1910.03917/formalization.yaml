@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1910_03917"
+  description: "Lean 4 formalization of \"Clause Set Cycles and Induction\" (LMCS 16(4:11) 2020 / arxiv:1910.03917)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Clause Set Cycles and Induction"
+    authors:
+      - "Stefan Hetzl"
+      - "Jannik Vierling"
+    id: "arxiv:1910.03917"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/1910.03917"
+    source_category: "arxiv"
+    arxiv: "1910.03917"
+    submitted_date: "2019-10-09"
+    updated_date: "2020-11-27"
+    doi: "10.23638/LMCS-16(4:11)2020"
+    venue: "Logical Methods in Computer Science, Volume 16, Issue 4 (November 30, 2020) lmcs:5832"
+    note: "Formalizes the published LMCS 16(4:11) camera-ready edition (DOI 10.23638/LMCS-16(4:11)2020, published November 30, 2020; arXiv updated 2020-11-27)."
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): clarifies the implicit universal quantifier on y in (B2) (Lemma 3.2) and allows eta-free relation literals in n-clause bodies (Section 5, (C1)-(C3))."
+
+review:
+  status: "agent-reviewed"

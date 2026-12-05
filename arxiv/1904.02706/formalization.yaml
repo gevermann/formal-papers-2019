@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1904.02706"
+  description: "Lean 4 formalization of \"Solvable Systems Featuring 2 Dependent Variables Evolving in Discrete-Time via 2 Nonlinearly-Coupled First-Order Recursion Relations with Polynomial Right-Hand Sides\" (arXiv:1904.02706v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Solvable Systems Featuring 2 Dependent Variables Evolving in Discrete-Time via 2 Nonlinearly-Coupled First-Order Recursion Relations with Polynomial Right-Hand Sides"
+    authors:
+      - "Francesco Calogero"
+      - "Farrin Payandeh"
+    id: "https://arxiv.org/abs/1904.02706"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1904.02706"
+    source_category: "arxiv"
+    arxiv: "1904.02706"
+    arxiv_version: "v1"
+    submitted_date: "2019-04-02"
+    doi: "10.1080/14029251.2019.1591729"
+    venue: "Journal of Nonlinear Mathematical Physics (2019) 26 (2), 273-280"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

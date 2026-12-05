@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1905.07519"
+  description: "Lean 4 formalization of \"An Adaptive Global-Local Approach for Phase-Field Modeling of Anisotropic Brittle Fracture\" (arXiv:1905.07519)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Adaptive Global-Local Approach for Phase-Field Modeling of Anisotropic Brittle Fracture"
+    authors:
+      - "Nima Noii"
+      - "Fadi Aldakheel"
+      - "Thomas Wick"
+      - "Peter Wriggers"
+    id: "https://arxiv.org/abs/1905.07519"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1905.07519"
+    source_category: "arxiv"
+    arxiv: "1905.07519"
+    arxiv_version: "v1"
+    submitted_date: "2019-05-18"
+    updated_date: "2019-05-18"
+    doi: "10.1016/j.cma.2019.112744"
+    note: "source_tarball_sha256=6dc54f368faf228837405b3fddd341c6ff99ce65e08ae00a791c99d8cbd59610"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Seven documented formalization notes in README.md (## Formalization Notes): five Section 2-3 source discrepancies with compiling smooth-domain counterexamples, Proposition 1 AG injectivity hypothesis, and Formulation 2.4 obstacle-inactive boundary Neumann flux restriction."
+
+review:
+  status: "agent-reviewed"

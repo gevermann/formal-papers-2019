@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1908.08224"
+  description: "Lean 4 formalization of \"Analysis of Volterra Integrodifferential Equations with Nonlocal and Boundary Conditions via Picard Operator\" (arXiv:1908.08224v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Analysis of Volterra Integrodifferential Equations with Nonlocal and Boundary Conditions via Picard Operator"
+    authors:
+      - "Pallavi U. Shikhare"
+      - "Kishor D. Kucche"
+      - "J. Vanterler da C. Sousa"
+    id: "https://arxiv.org/abs/1908.08224"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.08224"
+    source_category: "arxiv"
+    arxiv: "1908.08224"
+    arxiv_version: "v1"
+    submitted_date: "2019-08-22"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes) for mixed-sign nonlocal weight repairs in Theorems 3.2 and 4.1, the generalized fixed-point formulation of Theorem 4.1, and arithmetic notes in Section 5."
+
+review:
+  status: "agent-reviewed"

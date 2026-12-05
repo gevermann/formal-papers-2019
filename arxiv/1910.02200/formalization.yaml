@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1910.02200"
+  description: "Lean 4 formalization of \"Inverse norm estimation of perturbed Laplace operators and corresponding eigenvalue problems\" (arXiv:1910.02200)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inverse norm estimation of perturbed Laplace operators and corresponding eigenvalue problems"
+    authors:
+      - "Kouta Sekine"
+      - "Kazuaki Tanaka"
+      - "Shin'ichi Oishi"
+    id: "https://arxiv.org/abs/1910.02200"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1910.02200"
+    source_category: "arxiv"
+    arxiv: "1910.02200"
+    arxiv_version: "v2"
+    submitted_date: "2019-10-04"
+    updated_date: "2021-03-30"
+    doi: "10.1016/j.camwa.2021.12.002"
+    venue: "Computers & Mathematics with Applications, 2022"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.AP"
+    - "math.FA"
+    - "math.SP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1905.09725"
+  description: "Lean 4 formalization of \"A new algorithm that generates the image of the attractor of a generalized iterated function system\" (arXiv:1905.09725)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new algorithm that generates the image of the attractor of a generalized iterated function system"
+    authors:
+      - "Radu Miculescu"
+      - "Alexandru Mihail"
+      - "Silviu-Aurelian Urziceanu"
+    id: "https://arxiv.org/abs/1905.09725v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1905.09725v1"
+    source_category: "arxiv"
+    arxiv: "1905.09725"
+    arxiv_version: "v1"
+    submitted_date: "2019-05-19"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Documented in README.md (Formalization Notes): upper-boundary grid point count (Remark 4.1), degenerate L = |K₀| = 1 complexity ratio (Remarks 5.1 and 5.3), non-invariance of [0, 1]^2 with [-1, 1]^2 translation repair (Section VI.B), and square-invariance obstruction with invariant-disk attractor containment (Section VI.C)."
+
+review:
+  status: "agent-reviewed"

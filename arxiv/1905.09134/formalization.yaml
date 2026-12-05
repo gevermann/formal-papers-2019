@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1905.09134"
+  description: "Lean 4 formalization of \"Refined Estimates Concerning Sumsets Contained in the Roots of Unity\" (arXiv:1905.09134)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Refined Estimates Concerning Sumsets Contained in the Roots of Unity"
+    authors:
+      - "Brandon Hanson"
+      - "Giorgis Petridis"
+    id: "https://arxiv.org/abs/1905.09134"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1905.09134"
+    source_category: "arxiv"
+    arxiv: "1905.09134"
+    arxiv_version: "v3"
+    submitted_date: "2019-05-22"
+    updated_date: "2020-05-06"
+    doi: "10.1112/plms.12322"
+    venue: "Proc. Lond. Math. Soc.(3) 121(2), 287-292, 2020"
+    note: "source_tarball_sha256=72d3537e26ec41c10bbf6a901c958fc08c3a630b5f86c5ecddc369d26fcb1d23"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None (all numbered statements formalized verbatim; see README.md)"
+
+review:
+  status: "agent-reviewed"

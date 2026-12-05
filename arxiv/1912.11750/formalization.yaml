@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1912.11750"
+  description: "Lean 4 formalization of \"A new proof of Legendre's theorem on the Diophantine equation $ax^2+by^2+cz^2=0$\" (arXiv:1912.11750)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new proof of Legendre's theorem on the Diophantine equation $ax^2+by^2+cz^2=0$"
+    authors:
+      - "Jingbo Liu"
+      - "Bruce McOsker"
+    id: "https://arxiv.org/abs/1912.11750"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1912.11750"
+    source_category: "arxiv"
+    arxiv: "1912.11750"
+    arxiv_version: "v5"
+    submitted_date: "2019-12-25"
+    updated_date: "2022-03-26"
+    note: "source_tarball_sha256=4726da6430a36a4e138fe38c988493d1ed345cb51033b23b99ff8fd01e8969fc"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1911.08174"
+  description: "Lean 4 formalization of \"Failure of Normalization in Impredicative Type Theory with Proof-Irrelevant Propositional Equality\" (arXiv:1911.08174)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Failure of Normalization in Impredicative Type Theory with Proof-Irrelevant Propositional Equality"
+    authors:
+      - "Andreas Abel"
+      - "Thierry Coquand"
+    id: "https://arxiv.org/abs/1911.08174"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1911.08174"
+    source_category: "arxiv"
+    arxiv: "1911.08174"
+    submitted_date: "2019-11-19"
+    updated_date: "2020-06-28"
+    doi: "10.23638/LMCS-16(2:14)2020"
+    venue: "Logical Methods in Computer Science, Volume 16, Issue 2 (June 30, 2020) lmcs:6068"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.PL"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

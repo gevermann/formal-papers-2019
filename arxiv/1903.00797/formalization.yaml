@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1903.00797"
+  description: "Lean 4 formalization of \"Weak Measure-Valued Solutions of a Nonlinear Hyperbolic Conservation Law\" (arXiv:1903.00797)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Weak Measure-Valued Solutions of a Nonlinear Hyperbolic Conservation Law"
+    authors:
+      - "Xiaoqian Gong"
+      - "Matthias Kawski"
+    id: "https://arxiv.org/abs/1903.00797"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1903.00797"
+    source_category: "arxiv"
+    arxiv: "1903.00797"
+    submitted_date: "2019-03-02"
+    updated_date: "2019-12-26"
+    doi: "10.1137/19m1309109"
+    venue: "SIAM Journal on Mathematical Analysis"
+    note: "Formalizes the 2019-12-26 arXiv preprint (JGMK-Dec24.tex, submitted to SIAM J. Math. Anal. 2019-12-25, published 2021)."
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
