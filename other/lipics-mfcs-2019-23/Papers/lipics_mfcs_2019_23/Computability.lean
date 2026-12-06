@@ -156,8 +156,9 @@ theorem not_totalRecursive_of_odeClassNoSub :
 /-! ### Repaired ODE Class with Subtraction -/
 
 /-- Repaired ODE class adding subtraction `-` (and `ℤ`-valued derivatives `h`) to the basis.
-The `ode` step takes `(g, h)` and updates `f(x+1, y) = f(x, y) + h((f(x, y)).toNat, x, y)` so
-nonnegative primitive-recursive schemes agree verbatim with `odeSol`. -/
+The `ode` step takes `(g, h)` together with a nonnegativity guard along the trajectory
+`0 ≤ f(x, y)` (matching `InDL.comp`), so `(acc i).toNat` is an exact `ℕ`-valued state coercion
+with no negative clamping and `Δf(x, y) = h(f(x, y), x, y)` holds literally. -/
 inductive OdeClass : ∀ {p k : ℕ}, ((Fin p → ℕ) → (Fin k → ℤ)) → Prop
   | zero {p k : ℕ} : OdeClass (fun _ : Fin p → ℕ => (0 : Fin k → ℤ))
   | proj {p : ℕ} (i : Fin p) : OdeClass (fun y : Fin p → ℕ => fun _ : Fin 1 => (y i : ℤ))
@@ -173,6 +174,8 @@ inductive OdeClass : ∀ {p k : ℕ}, ((Fin p → ℕ) → (Fin k → ℤ)) → 
   | ode {p k : ℕ} {g : (Fin p → ℕ) → (Fin k → ℤ)}
       {h : (Fin (k + (p + 1)) → ℕ) → (Fin k → ℤ)} :
       OdeClass g → OdeClass h →
+      (∀ x y' i, 0 ≤ odeSol g
+        (fun acc t y'' => h (Fin.append (fun j => (acc j).toNat) (Fin.cons t y''))) x y' i) →
       OdeClass (fun y : Fin (p + 1) → ℕ =>
         odeSol g (fun acc x y' => h (Fin.append (fun i => (acc i).toNat) (Fin.cons x y')))
           (y 0) (y ∘ Fin.succ))
@@ -207,20 +210,33 @@ private theorem odeClass_const {p : ℕ} (c : ℕ) :
     refine odeClass_of_eq (odeClass_comp1 OdeClass.succ ih) fun _ => ?_
     ext i; fin_cases i; simp [Nat.cast_succ]
 
+private theorem odeClass_ode_nat {p : ℕ} {g : (Fin p → ℕ) → (Fin 1 → ℤ)}
+    {h : (Fin (1 + (p + 1)) → ℕ) → (Fin 1 → ℤ)} (hg : OdeClass g) (hh : OdeClass h)
+    (fNat : ℕ → (Fin p → ℕ) → ℕ)
+    (hf : ∀ x y', odeSol g
+      (fun acc t y'' => h (Fin.append (fun j => (acc j).toNat) (Fin.cons t y''))) x y' 0 =
+      (fNat x y' : ℤ)) :
+    OdeClass (fun y : Fin (p + 1) → ℕ => fun _ : Fin 1 => (fNat (y 0) (y ∘ Fin.succ) : ℤ)) := by
+  have hode := OdeClass.ode hg hh fun x y' i => by
+    obtain rfl : i = 0 := Subsingleton.elim i 0
+    rw [hf x y']
+    exact Int.natCast_nonneg _
+  refine odeClass_of_eq hode fun y => ?_
+  ext i; fin_cases i
+  exact hf (y 0) (y ∘ Fin.succ)
+
 private theorem odeClass_add :
     OdeClass (fun y : Fin 2 → ℕ => fun _ : Fin 1 => ((y 0 + y 1 : ℕ) : ℤ)) := by
   have h1 : OdeClass (fun _ : Fin 3 → ℕ => fun _ : Fin 1 => (1 : ℤ)) := odeClass_const 1
-  have hode := OdeClass.ode (p := 1) (k := 1) (OdeClass.proj 0) h1
-  refine odeClass_of_eq hode fun y => ?_
-  ext i; fin_cases i
-  have hcons (x : ℕ) : odeSol (fun y' : Fin 1 → ℕ => fun _ : Fin 1 => (y' 0 : ℤ))
-      (fun _ _ _ _ => (1 : ℤ)) x (y ∘ Fin.succ) 0 = ((x + y 1 : ℕ) : ℤ) := by
+  have hcons (x : ℕ) (y' : Fin 1 → ℕ) :
+      odeSol (fun y'' : Fin 1 → ℕ => fun _ : Fin 1 => (y'' 0 : ℤ))
+        (fun _ _ _ _ => (1 : ℤ)) x y' 0 = ((x + y' 0 : ℕ) : ℤ) := by
     induction x with
     | zero => simp
     | succ x ih =>
       simp only [odeSol_succ, Pi.add_apply, ih]
       push_cast; ring
-  exact hcons (y 0)
+  exact odeClass_ode_nat (OdeClass.proj 0) h1 (fun x y' => x + y' 0) hcons
 
 private theorem odeClass_add' {p : ℕ} {f g : (Fin p → ℕ) → ℕ}
     (hf : OdeClass (fun y (_ : Fin 1) => (f y : ℤ)))
@@ -232,21 +248,20 @@ private theorem odeClass_mul :
     OdeClass (fun y : Fin 2 → ℕ => fun _ : Fin 1 => ((y 0 * y 1 : ℕ) : ℤ)) := by
   have hb : OdeClass (fun v : Fin 3 → ℕ => fun _ : Fin 1 => (v 2 : ℤ)) :=
     OdeClass.proj (p := 3) 2
-  have hode := OdeClass.ode (p := 1) (k := 1) (OdeClass.zero (p := 1) (k := 1)) hb
-  refine odeClass_of_eq hode fun y => ?_
-  ext i; fin_cases i
-  have hcons (x : ℕ) : odeSol (fun _ : Fin 1 → ℕ => (0 : Fin 1 → ℤ))
-      (fun acc t y' _ => ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y') : Fin 3 → ℕ) 2 : ℤ))
-      x (y ∘ Fin.succ) 0 = ((x * y 1 : ℕ) : ℤ) := by
+  have hcons (x : ℕ) (y' : Fin 1 → ℕ) :
+      odeSol (fun _ : Fin 1 → ℕ => (0 : Fin 1 → ℤ))
+        (fun acc t y'' _ =>
+          ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') : Fin 3 → ℕ) 2 : ℤ))
+        x y' 0 = ((x * y' 0 : ℕ) : ℤ) := by
     induction x with
     | zero => simp
     | succ x ih =>
       simp only [odeSol_succ, Pi.add_apply, ih]
       have h2 (acc : Fin 1 → ℕ) :
-          (Fin.append acc (Fin.cons x (y ∘ Fin.succ)) : Fin 3 → ℕ) 2 = y 1 := rfl
+          (Fin.append acc (Fin.cons x y') : Fin 3 → ℕ) 2 = y' 0 := rfl
       rw [h2]
       push_cast; ring
-  exact hcons (y 0)
+  exact odeClass_ode_nat (OdeClass.zero (p := 1) (k := 1)) hb (fun x y' => x * y' 0) hcons
 
 private theorem odeClass_mul' {p : ℕ} {f g : (Fin p → ℕ) → ℕ}
     (hf : OdeClass (fun y (_ : Fin 1) => (f y : ℤ)))
@@ -257,43 +272,38 @@ private theorem odeClass_mul' {p : ℕ} {f g : (Fin p → ℕ) → ℕ}
 private theorem odeClass_pred :
     OdeClass (fun y : Fin 1 → ℕ => fun _ : Fin 1 => ((y 0 - 1 : ℕ) : ℤ)) := by
   have hh := odeClass_comp2 OdeClass.sub (OdeClass.proj (p := 2) 1) (OdeClass.proj (p := 2) 0)
-  have hode := OdeClass.ode (p := 0) (k := 1) (OdeClass.zero (p := 0) (k := 1)) hh
-  refine odeClass_of_eq hode fun y => ?_
-  ext i; fin_cases i
-  have hcons (x : ℕ) : odeSol (fun _ : Fin 0 → ℕ => (0 : Fin 1 → ℤ))
-      (fun acc t y' => fun _ : Fin 1 =>
-        ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y') : Fin 2 → ℕ) 1 : ℤ) -
-        ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y') : Fin 2 → ℕ) 0 : ℤ))
-      x (y ∘ Fin.succ) 0 = ((x - 1 : ℕ) : ℤ) := by
+  have hcons (x : ℕ) (y' : Fin 0 → ℕ) :
+      odeSol (fun _ : Fin 0 → ℕ => (0 : Fin 1 → ℤ))
+        (fun acc t y'' => fun _ : Fin 1 =>
+          ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') : Fin 2 → ℕ) 1 : ℤ) -
+          ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') : Fin 2 → ℕ) 0 : ℤ))
+        x y' 0 = ((x - 1 : ℕ) : ℤ) := by
     induction x with
     | zero => simp
     | succ x ih =>
       simp only [odeSol_succ, Pi.add_apply]
       have hacc : (fun j : Fin 1 =>
           (odeSol (fun _ : Fin 0 → ℕ => (0 : Fin 1 → ℤ))
-            (fun acc t y' => fun _ : Fin 1 =>
-              ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y') : Fin 2 → ℕ) 1 : ℤ) -
-              ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y') : Fin 2 → ℕ) 0 : ℤ))
-            x (y ∘ Fin.succ) j).toNat) = fun _ => x - 1 := by
+            (fun acc t y'' => fun _ : Fin 1 =>
+              ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') : Fin 2 → ℕ) 1 : ℤ) -
+              ((Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') : Fin 2 → ℕ) 0 : ℤ))
+            x y' j).toNat) = fun _ => x - 1 := by
         funext j; obtain rfl : j = 0 := Subsingleton.elim j 0; rw [ih, Int.toNat_natCast]
       rw [ih, hacc]
-      have h1 : (Fin.append (fun _ : Fin 1 => x - 1) (Fin.cons x (y ∘ Fin.succ)) :
-          Fin 2 → ℕ) 1 = x := rfl
-      have h0 : (Fin.append (fun _ : Fin 1 => x - 1) (Fin.cons x (y ∘ Fin.succ)) :
+      have h1 : (Fin.append (fun _ : Fin 1 => x - 1) (Fin.cons x y') : Fin 2 → ℕ) 1 = x := rfl
+      have h0 : (Fin.append (fun _ : Fin 1 => x - 1) (Fin.cons x y') :
           Fin 2 → ℕ) 0 = x - 1 := rfl
       rw [h1, h0]
       omega
-  exact hcons (y 0)
+  refine odeClass_ode_nat (OdeClass.zero (p := 0) (k := 1)) hh (fun x _ => x - 1) fun x y' => ?_
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact hcons x y'
 
 private theorem odeClass_subNat :
     OdeClass (fun y : Fin 2 → ℕ => fun _ : Fin 1 => ((y 0 - y 1 : ℕ) : ℤ)) := by
   have hh := odeClass_comp2 OdeClass.sub
     (odeClass_comp1 odeClass_pred (OdeClass.proj (p := 3) 0))
     (OdeClass.proj (p := 3) 0)
-  have hode := OdeClass.ode (p := 1) (k := 1) (OdeClass.proj (p := 1) 0) hh
-  have hflip := odeClass_comp2 hode (OdeClass.proj (p := 2) 1) (OdeClass.proj (p := 2) 0)
-  refine odeClass_of_eq hflip fun y => ?_
-  ext i; fin_cases i
   have hcons (n m : ℕ) : odeSol (fun y' : Fin 1 → ℕ => fun _ : Fin 1 => (y' 0 : ℤ))
       (fun acc t y' => fun _ : Fin 1 =>
         ((((Fin.append (fun j => (acc j).toNat) (Fin.cons t y') : Fin 3 → ℕ) 0 - 1 : ℕ) : ℤ)) -
@@ -316,10 +326,12 @@ private theorem odeClass_subNat :
           (Fin.cons n (fun _ : Fin 1 => m)) : Fin 3 → ℕ) 0 = m - n := rfl
       rw [h0]
       omega
-  have hs := hcons (y 1) (y 0)
-  have htail : (![y 1, y 0] ∘ Fin.succ : Fin 1 → ℕ) = fun _ => y 0 :=
-    funext fun j => by fin_cases j; rfl
-  simpa [htail] using hs
+  have hode := odeClass_ode_nat (OdeClass.proj (p := 1) 0) hh (fun x y' => y' 0 - x)
+    fun x y' => by
+      have hy' : y' = fun _ => y' 0 := funext fun j => by fin_cases j; rfl
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+      rw [hy', hcons x (y' 0)]
+  exact odeClass_comp2 hode (OdeClass.proj (p := 2) 1) (OdeClass.proj (p := 2) 0)
 
 /-- Every Kalmár elementary function lies in `OdeClass` (embedded as `ℕ ↪ ℤ`). -/
 theorem isElementary_to_odeClass {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : IsElementary f) :
@@ -335,24 +347,21 @@ theorem isElementary_to_odeClass {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : I
     have hg' : OdeClass (fun v : Fin (1 + (p + 1)) → ℕ =>
         fun _ : Fin 1 => (g (v ∘ Fin.natAdd 1) : ℤ)) :=
       OdeClass.comp ih (fun j => OdeClass.proj (Fin.natAdd 1 j))
-    have hode := OdeClass.ode (p := p) (k := 1) (OdeClass.zero (p := p) (k := 1)) hg'
-    refine odeClass_of_eq hode fun y => ?_
-    ext i; fin_cases i
-    have hsol (x : ℕ) : odeSol (fun _ : Fin p → ℕ => (0 : Fin 1 → ℤ))
-        (fun acc t y' => fun _ : Fin 1 =>
-          (g (Fin.append (fun j => (acc j).toNat) (Fin.cons t y') ∘ Fin.natAdd 1) : ℤ))
-        x (y ∘ Fin.succ) 0 =
-        ((∑ u ∈ Finset.range x, g (Fin.cons u (y ∘ Fin.succ)) : ℕ) : ℤ) := by
+    have hsol (x : ℕ) (y' : Fin p → ℕ) : odeSol (fun _ : Fin p → ℕ => (0 : Fin 1 → ℤ))
+        (fun acc t y'' => fun _ : Fin 1 =>
+          (g (Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') ∘ Fin.natAdd 1) : ℤ))
+        x y' 0 =
+        ((∑ u ∈ Finset.range x, g (Fin.cons u y') : ℕ) : ℤ) := by
       induction x with
       | zero => simp
       | succ x ihx =>
         simp only [odeSol_succ, Pi.add_apply, ihx, Finset.sum_range_succ, Nat.cast_add]
         have htail (acc' : Fin 1 → ℕ) :
-            Fin.append acc' (Fin.cons x (y ∘ Fin.succ)) ∘ Fin.natAdd 1 =
-              Fin.cons x (y ∘ Fin.succ) := by
+            Fin.append acc' (Fin.cons x y') ∘ Fin.natAdd 1 = Fin.cons x y' := by
           funext j; simp
         rw [htail]
-    exact hsol (y 0)
+    exact odeClass_ode_nat (OdeClass.zero (p := p) (k := 1)) hg'
+      (fun x y' => ∑ u ∈ Finset.range x, g (Fin.cons u y')) hsol
   | @boundedProd p g _ ih =>
     have hg' : OdeClass (fun v : Fin (1 + (p + 1)) → ℕ =>
         fun _ : Fin 1 => (g (v ∘ Fin.natAdd 1) : ℤ)) :=
@@ -363,46 +372,45 @@ theorem isElementary_to_odeClass {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : I
     have hsub : OdeClass (fun v : Fin (1 + (p + 1)) → ℕ =>
         fun _ : Fin 1 => ((v 0 * g (v ∘ Fin.natAdd 1) : ℕ) : ℤ) - (v 0 : ℤ)) :=
       odeClass_comp2 OdeClass.sub hmul (OdeClass.proj 0)
-    have hode := OdeClass.ode (p := p) (k := 1) (odeClass_const 1) hsub
-    refine odeClass_of_eq hode fun y => ?_
-    ext i; fin_cases i
-    have hsol (x : ℕ) : odeSol (fun _ : Fin p → ℕ => fun _ : Fin 1 => (1 : ℤ))
-        (fun acc t y' => fun _ : Fin 1 =>
-          ((((Fin.append (fun j => (acc j).toNat)
-              (Fin.cons t y') : Fin (1 + (p + 1)) → ℕ) 0 *
-            g (Fin.append (fun j => (acc j).toNat) (Fin.cons t y') ∘ Fin.natAdd 1) : ℕ) : ℤ) -
-            ((Fin.append (fun j => (acc j).toNat)
-              (Fin.cons t y') : Fin (1 + (p + 1)) → ℕ) 0 : ℤ)))
-        x (y ∘ Fin.succ) 0 =
-        ((∏ u ∈ Finset.range x, g (Fin.cons u (y ∘ Fin.succ)) : ℕ) : ℤ) := by
+    have hsol (x : ℕ) (y' : Fin p → ℕ) :
+        odeSol (fun _ : Fin p → ℕ => fun _ : Fin 1 => ((1 : ℕ) : ℤ))
+          (fun acc t y'' => fun _ : Fin 1 =>
+            ((((Fin.append (fun j => (acc j).toNat)
+                (Fin.cons t y'') : Fin (1 + (p + 1)) → ℕ) 0 *
+              g (Fin.append (fun j => (acc j).toNat) (Fin.cons t y'') ∘ Fin.natAdd 1) : ℕ) : ℤ) -
+              ((Fin.append (fun j => (acc j).toNat)
+                (Fin.cons t y'') : Fin (1 + (p + 1)) → ℕ) 0 : ℤ)))
+          x y' 0 =
+          ((∏ u ∈ Finset.range x, g (Fin.cons u y') : ℕ) : ℤ) := by
       induction x with
       | zero => simp
       | succ x ihx =>
         simp only [odeSol_succ, Pi.add_apply]
         have hacc : (fun j : Fin 1 =>
-            (odeSol (fun _ : Fin p → ℕ => fun _ : Fin 1 => (1 : ℤ))
-              (fun acc t y' => fun _ : Fin 1 =>
+            (odeSol (fun _ : Fin p → ℕ => fun _ : Fin 1 => ((1 : ℕ) : ℤ))
+              (fun acc t y'' => fun _ : Fin 1 =>
                 ((((Fin.append (fun j => (acc j).toNat)
-                    (Fin.cons t y') : Fin (1 + (p + 1)) → ℕ) 0 *
+                    (Fin.cons t y'') : Fin (1 + (p + 1)) → ℕ) 0 *
                   g (Fin.append (fun j => (acc j).toNat)
-                    (Fin.cons t y') ∘ Fin.natAdd 1) : ℕ) : ℤ) -
+                    (Fin.cons t y'') ∘ Fin.natAdd 1) : ℕ) : ℤ) -
                   ((Fin.append (fun j => (acc j).toNat)
-                    (Fin.cons t y') : Fin (1 + (p + 1)) → ℕ) 0 : ℤ)))
-              x (y ∘ Fin.succ) j).toNat) =
-            fun _ => ∏ u ∈ Finset.range x, g (Fin.cons u (y ∘ Fin.succ)) := by
+                    (Fin.cons t y'') : Fin (1 + (p + 1)) → ℕ) 0 : ℤ)))
+              x y' j).toNat) =
+            fun _ => ∏ u ∈ Finset.range x, g (Fin.cons u y') := by
           funext j; obtain rfl : j = 0 := Subsingleton.elim j 0; rw [ihx, Int.toNat_natCast]
         rw [ihx, hacc]
         have h0 : (Fin.append (fun _ : Fin 1 =>
-              ∏ u ∈ Finset.range x, g (Fin.cons u (y ∘ Fin.succ)))
-            (Fin.cons x (y ∘ Fin.succ)) : Fin (1 + (p + 1)) → ℕ) 0 =
-            ∏ u ∈ Finset.range x, g (Fin.cons u (y ∘ Fin.succ)) := rfl
+              ∏ u ∈ Finset.range x, g (Fin.cons u y'))
+            (Fin.cons x y') : Fin (1 + (p + 1)) → ℕ) 0 =
+            ∏ u ∈ Finset.range x, g (Fin.cons u y') := rfl
         have htail : Fin.append (fun _ : Fin 1 =>
-              ∏ u ∈ Finset.range x, g (Fin.cons u (y ∘ Fin.succ)))
-            (Fin.cons x (y ∘ Fin.succ)) ∘ Fin.natAdd 1 = Fin.cons x (y ∘ Fin.succ) := by
+              ∏ u ∈ Finset.range x, g (Fin.cons u y'))
+            (Fin.cons x y') ∘ Fin.natAdd 1 = Fin.cons x y' := by
           funext j; simp
         rw [h0, htail, Finset.prod_range_succ, Nat.cast_mul]
         ring
-    exact hsol (y 0)
+    exact odeClass_ode_nat (odeClass_const 1) hsub
+      (fun x y' => ∏ u ∈ Finset.range x, g (Fin.cons u y')) hsol
 
 private theorem odeClass_prec {f g : ℕ → ℕ}
     (hf : OdeClass (fun y : Fin 1 → ℕ => fun _ : Fin 1 => (f (y 0) : ℤ)))
@@ -416,10 +424,6 @@ private theorem odeClass_prec {f g : ℕ → ℕ}
     exact odeClass_comp2 hpair (OdeClass.proj (p := 3) 2) hky
   have hg' := odeClass_comp1 hg hp2
   have hsub := odeClass_comp2 OdeClass.sub hg' (OdeClass.proj (p := 3) 0)
-  have hode := OdeClass.ode (p := 1) (k := 1) hf hsub
-  have hflip := odeClass_comp2 hode (OdeClass.proj (p := 2) 1) (OdeClass.proj (p := 2) 0)
-  refine odeClass_of_eq hflip fun y => ?_
-  ext i; fin_cases i
   have hcons (x a : ℕ) :
       odeSol (fun y' : Fin 1 → ℕ => fun _ : Fin 1 => (f (y' 0) : ℤ))
         (fun acc t y' => fun _ : Fin 1 =>
@@ -455,10 +459,13 @@ private theorem odeClass_prec {f g : ℕ → ℕ}
           a := rfl
       rw [h0, h1, h2]
       ring
-  have hs := hcons (y 1) (y 0)
-  have htail : (![y 1, y 0] ∘ Fin.succ : Fin 1 → ℕ) = fun _ => y 0 :=
-    funext fun j => by fin_cases j; rfl
-  simpa [htail] using hs
+  have hode := odeClass_ode_nat hf hsub
+    (fun x y' => x.rec (f (y' 0)) fun k ih => g (Nat.pair (y' 0) (Nat.pair k ih)))
+    fun x y' => by
+      have hy' : y' = fun _ => y' 0 := funext fun j => by fin_cases j; rfl
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+      rw [hy', hcons x (y' 0)]
+  exact odeClass_comp2 hode (OdeClass.proj (p := 2) 1) (OdeClass.proj (p := 2) 0)
 
 /-- Every primitive recursive function `f : ℕ → ℕ` belongs to `OdeClass`. -/
 theorem natPrimrec_to_odeClass {f : ℕ → ℕ} (hf : Nat.Primrec f) :
@@ -657,7 +664,7 @@ theorem odeClass_to_primrec {p k : ℕ} {h : (Fin p → ℕ) → (Fin k → ℤ)
       rw [hdiv]
       exact Primrec.nat_div.comp (Primrec.fin_app.comp (ihg j) (.const 0)) (.const 2)
     exact ihf.comp hgNat
-  | @ode p k g h _ _ ihg ihh =>
+  | @ode p k g h _ _ _ ihg ihh =>
     let tailVec : (Fin (p + 1) → ℕ) → (Fin p → ℕ) := fun y => y ∘ Fin.succ
     have htail : Primrec tailVec :=
       primrec_finFn fun j => Primrec.fin_app.comp Primrec.id (.const j.succ)

@@ -270,31 +270,44 @@ theorem playRoundsFrom_succ {N m : ℕ} (A : AliceStrategy N m) (B : BobStrategy
 theorem playRoundsFrom_succ_left {N m : ℕ} (A : AliceStrategy N m) (B : BobStrategy N) :
     ∀ (k r₀ : ℕ) (s : GameStatus N m),
       playRoundsFrom A B r₀ (k + 1) s =
-        playRoundsFrom A B (r₀ + 1) k (playRound A B r₀ s)
-  | 0, _, _ => rfl
-  | k + 1, r₀, s => by
-    rw [playRoundsFrom, playRoundsFrom_succ_left A B k r₀ s, playRoundsFrom]
+        playRoundsFrom A B (r₀ + 1) k (playRound A B r₀ s) := by
+  intro k
+  induction k with
+  | zero => intro _ _; rfl
+  | succ k ih =>
+    intro r₀ s
+    rw [playRoundsFrom_succ A B, ih r₀ s, playRoundsFrom_succ A B]
     have hadd : r₀ + (k + 1) = r₀ + 1 + k := by omega
     rw [hadd]
 
 /-- `playRounds` coincides with `playRoundsFrom` starting at round `0`. -/
 theorem playRounds_eq_playRoundsFrom {N m : ℕ} (A : AliceStrategy N m) (B : BobStrategy N) :
-    ∀ k : ℕ, playRounds A B k = playRoundsFrom A B 0 k (.ongoing [] ∅ A.init)
-  | 0 => rfl
-  | k + 1 => by
-    rw [playRounds_succ, playRounds_eq_playRoundsFrom A B k, playRoundsFrom_succ, zero_add]
+    ∀ k : ℕ, playRounds A B k = playRoundsFrom A B 0 k (.ongoing [] ∅ A.init) := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [playRounds_succ A B k, ih, playRoundsFrom_succ, zero_add]
 
 /-- `.aliceLost` is an absorbing state for `playRoundsFrom`. -/
 theorem playRoundsFrom_aliceLost {N m : ℕ} (A : AliceStrategy N m) (B : BobStrategy N) :
-    ∀ (k r₀ : ℕ), playRoundsFrom A B r₀ k .aliceLost = .aliceLost
-  | 0, _ => rfl
-  | k + 1, r₀ => by rw [playRoundsFrom_succ, playRoundsFrom_aliceLost A B k r₀, playRound_aliceLost]
+    ∀ (k r₀ : ℕ), playRoundsFrom A B r₀ k .aliceLost = .aliceLost := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ k ih =>
+    intro r₀
+    rw [playRoundsFrom_succ, ih r₀, playRound_aliceLost A B]
 
 /-- `.bobLost` is an absorbing state for `playRoundsFrom`. -/
 theorem playRoundsFrom_bobLost {N m : ℕ} (A : AliceStrategy N m) (B : BobStrategy N) :
-    ∀ (k r₀ : ℕ), playRoundsFrom A B r₀ k .bobLost = .bobLost
-  | 0, _ => rfl
-  | k + 1, r₀ => by rw [playRoundsFrom_succ, playRoundsFrom_bobLost A B k r₀, playRound_bobLost]
+    ∀ (k r₀ : ℕ), playRoundsFrom A B r₀ k .bobLost = .bobLost := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ k ih =>
+    intro r₀
+    rw [playRoundsFrom_succ, ih r₀, playRound_bobLost A B]
 
 /-! ### Part 1: Theorem 15 (`O(log N)`-Space Randomized Oracle Strategy with Win Prob `≥ 1 / N`) -/
 

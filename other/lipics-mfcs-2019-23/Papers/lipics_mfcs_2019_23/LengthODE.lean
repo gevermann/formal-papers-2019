@@ -350,8 +350,15 @@ theorem not_polyTime_of_linearODE_selfLength :
     let B : (Fin 1 → ℤ) × ℕ × (Fin 0 → ℕ) → (Fin 1 → ℤ) := fun _ _ => 0
     let f : ℕ → (Fin 1 → ℤ) :=
       Nat.rec (G Fin.elim0) (fun _ v => v + (A (v, 0, Fin.elim0)).mulVec v + B (v, 0, Fin.elim0))
-    (∀ v t y, (matSupNorm (A (v, t, y))).size ≤ (vecSupNorm v).size) ∧
-      (∀ v t y, (vecSupNorm (B (v, t, y))).size ≤ (vecSupNorm v).size) ∧
+    ComputableInPolyTime G (encPi encNat) (encPi encIntBin) ∧
+      ComputableInPolyTime (fun q => Function.uncurry (A q))
+        (encPair (encPi encIntBin) (encPair encUnary (encPi encNat))) (encPi encIntBin) ∧
+      ComputableInPolyTime B
+        (encPair (encPi encIntBin) (encPair encUnary (encPi encNat))) (encPi encIntBin) ∧
+      (∀ v t y, (matSupNorm (A (v, t, y))).size ≤ (vecSupNorm v).size ∧
+        max 1 (matSupNorm (A (v, t, y))).size ≤ max 1 (vecSupNorm v).size) ∧
+      (∀ v t y, (vecSupNorm (B (v, t, y))).size ≤ (vecSupNorm v).size ∧
+        max 1 (vecSupNorm (B (v, t, y))).size ≤ max 1 (vecSupNorm v).size) ∧
       (∀ x : ℕ, 2 ^ (2 ^ x) ≤ (f x 0).natAbs ∧ (0 : ℤ) ≤ f x 0) ∧
       ¬ ComputableInPolyTime (fun x : ℕ => f x 0) encUnary encIntBin := by
   dsimp only
@@ -382,13 +389,20 @@ theorem not_polyTime_of_linearODE_selfLength :
         exact (Nat.mul_le_mul ihpow ihpow).trans hnat
       rw [Nat.pow_succ, Nat.mul_two, Nat.pow_add]
       exact ⟨hpow, hpos⟩
-  refine ⟨?_, ?_, hgrowth, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, hgrowth, ?_⟩
+  · exact ComputableInPolyTime.pi fun _ => const (2 : ℤ)
+  · exact ComputableInPolyTime.pi fun _ =>
+      (pi_apply encIntBin (0 : Fin 1)).comp
+        (fst (encPi encIntBin) (encPair encUnary (encPi encNat)))
+  · exact ComputableInPolyTime.pi fun _ => const (0 : ℤ)
   · intro v t y
     have hnorm : matSupNorm (A (v, t, y)) = (v 0).natAbs := by
       rw [matSupNorm_eq]
       simp [A, Finset.sup_const]
     rw [hnorm]
-    exact Nat.size_le_size (natAbs_le_vecSupNorm v 0)
+    have hsz : (v 0).natAbs.size ≤ (vecSupNorm v).size :=
+      Nat.size_le_size (natAbs_le_vecSupNorm v 0)
+    exact ⟨hsz, by omega⟩
   · intro v t y
     have hnorm : vecSupNorm (B (v, t, y)) = 0 := by simp [vecSupNorm_eq, B]
     rw [hnorm]

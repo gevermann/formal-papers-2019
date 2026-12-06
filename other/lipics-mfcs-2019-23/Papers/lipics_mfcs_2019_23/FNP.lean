@@ -67,14 +67,17 @@ parameter). -/
 
 /-! ### Literal Refutation of Deterministic Theorem 43 -/
 
-/-- Every `{0, 1}`-valued Boolean predicate `P : (Fin p → ℕ) → Bool` (even uncomputable) is
-realized by a dimension-1 normal linear length-ODE with bounded parameter `w` at every clock
-`2 ^ ((∑ j, bitLen (y j) + 2) ^ c)`. -/
-theorem every_boolFun_has_boundedParam_ode {p : ℕ} (P : (Fin p → ℕ) → Bool) (c : ℕ) :
+/-- Every `{0, 1}`-valued Boolean predicate `P : (Fin p → ℕ) → Bool` (`p > 0`, even
+uncomputable) is realized by a nonnegative dimension-1 normal linear length-ODE with nonnegative
+bounded parameter `w` at every literal clock `2 ^ ((∑ j, bitLen (y j)) ^ c)`. -/
+theorem every_boolFun_has_boundedParam_ode {p : ℕ} (hp : 0 < p) (P : (Fin p → ℕ) → Bool)
+    (c : ℕ) :
     ∃ (g : ℕ → (Fin p → ℕ) → (Fin 1 → ℤ)) (w : ℕ → (Fin p → ℕ) → ℤ),
       IsNormalLinearLengthODEWithParam g w ∧
+      (∀ t y, 0 ≤ w t y) ∧
+      (∀ t y i, 0 ≤ g t y i) ∧
       ∀ y, (if P y then (1 : ℤ) else 0) =
-        g (2 ^ ((∑ j : Fin p, bitLen (y j : ℤ) + 2) ^ c)) y 0 := by
+        g (2 ^ ((∑ j : Fin p, bitLen (y j : ℤ)) ^ c)) y 0 := by
   let u : EssentiallyLinearODEData 1 1 p :=
     { A := fun _ _ => .const 0
       B := fun _ => .var (.inr (.inl 0))
@@ -89,22 +92,26 @@ theorem every_boolFun_has_boundedParam_ode {p : ℕ} (P : (Fin p → ℕ) → Bo
     · subst ht
       by_cases hP : P y <;> simp [w, hP]
     · simp [w, ht]
+  have hw_nonneg : ∀ t y, 0 ≤ w t y := by
+    intro t y
+    dsimp only [w]
+    split_ifs <;> omega
   have hv : IsNormalInit v := fun _ => .inl ⟨0, fun _ => rfl⟩
   have hlin : IsLinearLODE (fun t _ => lenZ (t : ℤ)) u v (fun t y _ => w t y) g :=
     ⟨fun _ => rfl, fun _ _ => rfl⟩
+  have h01 : ∀ x y, x ≤ 1 → g x y 0 = 0 := by
+    intro x y hx
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hx with rfl | rfl
+    · rfl
+    · have h0 : lenZ ((1 : ℕ) : ℤ) - lenZ ((0 : ℕ) : ℤ) = 0 := by decide
+      dsimp only [g]
+      change lodeStep (fun t _ => lenZ (t : ℤ))
+        (fun acc t y' => u.evalRhs acc (fun _ => w t y') t y') (v y) 0 y 0 = 0
+      rw [lodeStep_eq, h0]
+      dsimp only
+      rw [zero_mul]
+      simp [v]
   have hg : ∀ x y, 2 ≤ x → g x y 0 = if P y then 1 else 0 := by
-    have h01 : ∀ x y, x ≤ 1 → g x y 0 = 0 := by
-      intro x y hx
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hx with rfl | rfl
-      · rfl
-      · have h0 : lenZ ((1 : ℕ) : ℤ) - lenZ ((0 : ℕ) : ℤ) = 0 := by decide
-        dsimp only [g]
-        change lodeStep (fun t _ => lenZ (t : ℤ))
-          (fun acc t y' => u.evalRhs acc (fun _ => w t y') t y') (v y) 0 y 0 = 0
-        rw [lodeStep_eq, h0]
-        dsimp only
-        rw [zero_mul]
-        simp [v]
     intro x y hx
     induction x with
     | zero => omega
@@ -134,24 +141,40 @@ theorem every_boolFun_has_boundedParam_ode {p : ℕ} (P : (Fin p → ℕ) → Bo
         dsimp only
         rw [hev, hw0, mul_zero, add_zero]
         exact ihx
-  refine ⟨g, w, ⟨hw, u, v, hv, hlin⟩, fun y => ?_⟩
-  have h2 : 2 ≤ 2 ^ ((∑ j : Fin p, bitLen (y j : ℤ) + 2) ^ c) :=
+  have hg_nonneg : ∀ t y i, 0 ≤ g t y i := by
+    intro t y i
+    obtain rfl : i = 0 := Subsingleton.elim i 0
+    by_cases ht : 2 ≤ t
+    · rw [hg t y ht]
+      split_ifs <;> omega
+    · rw [h01 t y (by omega)]
+  refine ⟨g, w, ⟨hw, u, v, hv, hlin⟩, hw_nonneg, hg_nonneg, fun y => ?_⟩
+  have hsum_pos : 1 ≤ ∑ j : Fin p, bitLen (y j : ℤ) := by
+    let j₀ : Fin p := ⟨0, hp⟩
+    have hj0 := bitLen_pos (y j₀ : ℤ)
+    have hle : bitLen (y j₀ : ℤ) ≤ ∑ j : Fin p, bitLen (y j : ℤ) :=
+      Finset.single_le_sum (f := fun j => bitLen (y j : ℤ))
+        (fun j _ => Nat.zero_le _) (Finset.mem_univ j₀)
+    omega
+  have h2 : 2 ≤ 2 ^ ((∑ j : Fin p, bitLen (y j : ℤ)) ^ c) :=
     calc 2 = 2 ^ 1 := rfl
-      _ ≤ 2 ^ ((∑ j : Fin p, bitLen (y j : ℤ) + 2) ^ c) :=
-          Nat.pow_le_pow_right (by decide) (Nat.one_le_pow _ _ (by omega))
+      _ ≤ 2 ^ ((∑ j : Fin p, bitLen (y j : ℤ)) ^ c) :=
+          Nat.pow_le_pow_right (by decide) (Nat.one_le_pow _ _ hsum_pos)
   exact (hg _ y h2).symm
 
 /-- Literal refutation of Theorem 43: the halting predicate
 `y ↦ ((Code.ofNatCode (y 0)).eval 0).Dom` is uncomputable (in particular, not in `FPTIME` /
-`NP` / `FNP`), yet it satisfies the literal existential bounded-parameter length-ODE condition for
-every clock exponent `c`. -/
+`NP` / `FNP`), yet even with nonnegative (`ℕ`-valued) `g` and `w` it satisfies the literal
+existential bounded-parameter length-ODE condition at clock `2 ^ (bitLen (y 0) ^ c)` for every
+clock exponent `c`. -/
 theorem not_fnp_iff_normalLinearLengthODEWithParam_literal :
     let haltFn : (Fin 1 → ℕ) → ℕ :=
       fun y => by classical exact if ((Nat.Partrec.Code.ofNatCode (y 0)).eval 0).Dom then 1 else 0
     (¬ Computable haltFn) ∧
     (∀ c : ℕ, ∃ (d : ℕ) (g : ℕ → (Fin 1 → ℕ) → (Fin d → ℤ)) (w : ℕ → (Fin 1 → ℕ) → ℤ)
         (h0 : 0 < d), IsNormalLinearLengthODEWithParam g w ∧
-      ∀ y, (haltFn y : ℤ) = g (2 ^ ((∑ j : Fin 1, bitLen (y j : ℤ) + 2) ^ c)) y ⟨0, h0⟩) := by
+      (∀ t y, 0 ≤ w t y) ∧ (∀ t y i, 0 ≤ g t y i) ∧
+      ∀ y, (haltFn y : ℤ) = g (2 ^ ((bitLen (y 0 : ℤ)) ^ c)) y ⟨0, h0⟩) := by
   classical
   let haltFn : (Fin 1 → ℕ) → ℕ :=
     fun y => if ((Nat.Partrec.Code.ofNatCode (y 0)).eval 0).Dom then 1 else 0
@@ -179,12 +202,14 @@ theorem not_fnp_iff_normalLinearLengthODEWithParam_literal :
     exact ComputablePred.halting_problem 0 hpred
   · let P : (Fin 1 → ℕ) → Bool :=
       fun y => decide ((Nat.Partrec.Code.ofNatCode (y 0)).eval 0).Dom
-    obtain ⟨g, w, hode, heq⟩ := every_boolFun_has_boundedParam_ode P c
-    refine ⟨1, g, w, Nat.zero_lt_one, hode, fun y => ?_⟩
+    obtain ⟨g, w, hode, hw_nn, hg_nn, heq⟩ :=
+      every_boolFun_has_boundedParam_ode Nat.zero_lt_one P c
+    refine ⟨1, g, w, Nat.zero_lt_one, hode, hw_nn, hg_nn, fun y => ?_⟩
     have hspec : (haltFn y : ℤ) = if P y then 1 else 0 := by
       simp only [haltFn, P, decide_eq_true_eq]
       split_ifs <;> rfl
     rw [hspec, heq y]
+    simp only [Fin.sum_univ_one]
     rfl
 
 /-! ### Repaired Theorem 43 (`FNP` Soundness of Bounded-Parameter Normal Linear Length-ODEs) -/

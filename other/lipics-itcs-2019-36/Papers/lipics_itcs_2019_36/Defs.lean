@@ -40,7 +40,8 @@ structure AliceStrategy (N m : ℕ) where
   init : Fin (2 ^ m)
   /-- Memory transition `f(b, s, t)` given Bob's move `b`, Alice's state `s`, and turn `t`. -/
   transition : Fin N → Fin (2 ^ m) → ℕ → Fin (2 ^ m)
-  /-- Move function `g(s)` outputting Alice's next element in `Fin N`. -/
+  /-- Move function `g : [2^m] → [N]` (Section 2.1), outputting Alice's next element in `Fin N`
+  solely from her current memory state `s ∈ Fin (2 ^ m)` (without turn index `t`). -/
   move : Fin (2 ^ m) → Fin N
 
 /-- A deterministic (possibly adaptive, full-history) strategy for Bob in the `(1, 1)`-mirror
@@ -228,6 +229,7 @@ theorem OracleAliceStrategy.winProb_eq {N m : ℕ} {Ω : Type*} [Fintype Ω]
       ((Finset.univ.filter fun p : TauCeti.PerfectMatching (Fin N) × Ω =>
         playRounds (S.toAliceStrategy p.1 p.2) B ((N + 1) / 2) ≠ .aliceLost).card : ℝ) /
       (Fintype.card (TauCeti.PerfectMatching (Fin N) × Ω) : ℝ) := by
+  show S.winProb B = _
   dsimp only [OracleAliceStrategy.winProb]
   congr 3
   ext p
@@ -249,7 +251,8 @@ structure ABBobStrategy (N a b m : ℕ) where
   init : Fin (2 ^ m)
   /-- Memory transition taking Alice's move set, Bob's state, and the turn index. -/
   transition : Finset (Fin N) → Fin (2 ^ m) → ℕ → Fin (2 ^ m)
-  /-- Move selection function outputting Bob's move set for the turn. -/
+  /-- Move selection function `g : [2^m] → 𝒫([N])`, outputting Bob's move set for the turn
+  solely from his updated memory state `s ∈ Fin (2 ^ m)` (analogous to Section 2.1). -/
   move : Fin (2 ^ m) → Finset (Fin N)
 
 /-- A deterministic (possibly adaptive, full-history) strategy for Alice in the `(a, b)`-mirror

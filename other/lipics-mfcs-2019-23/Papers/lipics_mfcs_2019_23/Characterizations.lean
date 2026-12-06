@@ -79,14 +79,14 @@ theorem rmToVec_eq (k : ℕ) (st : RMState k) :
 theorem rmToVec_reg {k : ℕ} (st : RMState k) (j : Fin (k + 1)) :
     rmToVec k st j.castSucc = (st.regs j : ℤ) := by
   have hj : j.castSucc.val ≤ k := Nat.le_of_lt_succ j.isLt
-  simp only [rmToVec, eq_true hj, dite_true]
+  simp only [rmToVec_eq k st, eq_true hj, dite_true]
   rfl
 
 @[simp]
 theorem rmToVec_pc {k : ℕ} (st : RMState k) :
     rmToVec k st (Fin.last (k + 1)) = (st.pc : ℤ) := by
   have hnot : ¬ (Fin.last (k + 1)).val ≤ k := by simp
-  simp only [rmToVec, eq_false hnot, dite_false]
+  simp only [rmToVec_eq k st, eq_false hnot, dite_false]
 
 /-- Initial condition vector for ODE simulation of a register machine with `p` inputs. -/
 @[expose] def rmSimInit (k p : ℕ) (y : Fin p → ℕ) : Fin (k + 2) → ℤ :=

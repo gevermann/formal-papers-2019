@@ -29,7 +29,8 @@ import Mathlib.Tactic.Ring
 # The Generalized `(a, b)`-Mirror Game
 
 Formalizes Section 5 and Appendix A of the paper:
-- Theorem 19 (`theorem19_bob_log_space_strategy`): `O(log N)`-space winning strategy for Bob in
+- Theorem 19 (`bobLogSpaceStrategy`, `bobLogSpaceStrategy_isWinning`,
+  `theorem19_bob_log_space_strategy`): `O(log N)`-space winning strategy for Bob in
   the `(1, b)`-mirror game when `(b + 1) ∣ N`,
 - Lemma 23 (`lemma23_ab_sdiff_mod`): modular difference restriction for Bob's state labels
   (valid for arbitrary `p = a + b`, prime or composite),
@@ -85,7 +86,7 @@ theorem playABRounds_bobLost_mono {N a b m : ℕ} (B : ABBobStrategy N a b m)
   | succ k ih =>
     rcases eq_or_lt_of_le hrk with rfl | hlt
     · exact h
-    · rw [playABRounds_succ, ih (Nat.lt_succ_iff.mp hlt), playABRound_bobLost_eq]
+    · rw [playABRounds_succ B A k, ih (Nat.lt_succ_iff.mp hlt), playABRound_bobLost_eq]
 
 /-- Basic invariant of `playABRounds`: if after `r` rounds (with `r * (a + b) ≤ N`) the game is
 ongoing with `(hist, said, st)`, then `said.card = r * (a + b)`, `hist.length = 2 * r`, and
@@ -186,10 +187,24 @@ private theorem playABRounds_congr_alice {N a b m : ℕ} (B : ABBobStrategy N a 
 
 /-! ### Theorem 19: `O(log N)`-Space Winning Strategy for Bob in `(1, b)`-Mirror Game -/
 
-/-- Theorem 19: If `(b + 1) ∣ N` (with `0 < N`), Bob has a winning strategy in the `(1, b)`-mirror
-game weakly computable in `Nat.clog 2 N` bits of memory (`O(log N)` space). -/
-theorem theorem19_bob_log_space_strategy {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1) ∣ N) :
-    ∃ B : ABBobStrategy N 1 b (Nat.clog 2 N), B.IsWinning := by
+/-- Explicit `Nat.clog 2 N`-bit block-mirror strategy for Bob in the `(1, b)`-mirror game:
+stores the minimum element `x` of Alice's move (encoding the `(b + 1)`-block `x / (b + 1)`) and
+replies with the remaining elements of that block. -/
+def bobLogSpaceStrategy (N b : ℕ) (hN : 0 < N) : ABBobStrategy N 1 b (Nat.clog 2 N) where
+  init := ⟨0, lt_of_lt_of_le hN (Nat.le_pow_clog (by norm_num) N)⟩
+  transition := fun mvA st _ =>
+    if h : mvA.Nonempty then
+      ⟨(mvA.min' h).val, lt_of_lt_of_le (mvA.min' h).2 (Nat.le_pow_clog (by norm_num) N)⟩
+    else st
+  move := fun st =>
+    let x : Fin N := if h : st.val < N then ⟨st.val, h⟩ else ⟨0, hN⟩
+    (univ.filter fun y : Fin N => y.val / (b + 1) = x.val / (b + 1)).erase x
+
+/-- Correctness of `bobLogSpaceStrategy`: when `(b + 1) ∣ N` (`0 < N`), `bobLogSpaceStrategy`
+is a winning strategy for Bob in the `(1, b)`-mirror game using `Nat.clog 2 N` state bits. -/
+theorem bobLogSpaceStrategy_isWinning {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1) ∣ N) :
+    (bobLogSpaceStrategy N b hN).IsWinning := by
+  intro A
   set m := Nat.clog 2 N
   have hNle : N ≤ 2 ^ m := Nat.le_pow_clog (by norm_num) N
   let block : Fin N → Finset (Fin N) :=
@@ -233,12 +248,8 @@ theorem theorem19_bob_log_space_strategy {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1
     if h : st.val < N then ⟨st.val, h⟩ else ⟨0, hN⟩
   have hdec_enc : ∀ x : Fin N, dec (enc x) = x := by
     intro x; simp [dec, enc, x.2]
-  let B : ABBobStrategy N 1 b m :=
-    { init := enc ⟨0, hN⟩
-      transition := fun mvA st _ =>
-        if h : mvA.Nonempty then enc (mvA.min' h) else st
-      move := fun st => (block (dec st)).erase (dec st) }
-  refine ⟨B, fun A => ?_⟩
+  let B := bobLogSpaceStrategy N b hN
+  change playABRounds B A N ≠ .bobLost
   let IsBlockUnion (S : Finset (Fin N)) : Prop :=
     ∀ x y : Fin N, x.val / (b + 1) = y.val / (b + 1) → (x ∈ S ↔ y ∈ S)
   have hinv : ∀ r : ℕ, match playABRounds B A r with
@@ -322,9 +333,9 @@ theorem theorem19_bob_log_space_strategy {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1
             have hdiv : y.val / (b + 1) = x.val / (b + 1) := (mem_filter.mp hy).2
             exact hx_not ((ih y x hdiv).mp hys)
           have hst' : B.transition (A hist) st (2 * r + 1) = enc x := by
-            simp [B, hx]
+            simp [B, bobLogSpaceStrategy, hx, enc]
           have hmvB : B.move (B.transition (A hist) st (2 * r + 1)) = (block x).erase x := by
-            rw [hst']; simp [B, hdec_enc]
+            rw [hst']; simp [B, bobLogSpaceStrategy, enc, block, x.2]
           have hx_mem_block : x ∈ block x := by simp [block]
           have hmvB_card : ((block x).erase x).card = b := by
             rw [card_erase_of_mem hx_mem_block, hblock_card x]
@@ -351,9 +362,9 @@ theorem theorem19_bob_log_space_strategy {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1
             rw [hbadA.1]; exact min_eq_left (by omega)
           rcases card_eq_one.mp hcardA with ⟨x, hx⟩
           have hst' : B.transition (A hist) st (2 * r + 1) = enc x := by
-            simp [B, hx]
+            simp [B, bobLogSpaceStrategy, hx, enc]
           have hmvB : B.move (B.transition (A hist) st (2 * r + 1)) = (block x).erase x := by
-            rw [hst']; simp [B, hdec_enc]
+            rw [hst']; simp [B, bobLogSpaceStrategy, enc, block, x.2]
           rw [hmvB, hx]
           have hcomb : said ∪ {x} ∪ (block x).erase x = said ∪ block x := by
             ext z
@@ -370,6 +381,12 @@ theorem theorem19_bob_log_space_strategy {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1
   | bobLost => rw [h] at hfin; exact False.elim hfin
   | aliceLost => simp
   | ongoing _ _ _ => simp
+
+/-- Theorem 19: If `(b + 1) ∣ N` (with `0 < N`), Bob has a winning strategy in the `(1, b)`-mirror
+game using `Nat.clog 2 N` bits of memory (`O(log N)` state space). -/
+theorem theorem19_bob_log_space_strategy {N b : ℕ} (hN : 0 < N) (hdvd : (b + 1) ∣ N) :
+    ∃ B : ABBobStrategy N 1 b (Nat.clog 2 N), B.IsWinning :=
+  ⟨bobLogSpaceStrategy N b hN, bobLogSpaceStrategy_isWinning hN hdvd⟩
 
 /-! ### Occurring Sets and State Labels for the `(a, b)`-Mirror Game -/
 
@@ -940,17 +957,49 @@ theorem claim24_ab_stateLabels_card_le {N a b p m : ℕ} [Fact p.Prime]
   exact h1.trans (by simpa [Nat.sub_add_cancel hp_pos] using
     Cslib.sum_range_choose_le_add_one_pow N (p - 1))
 
-/-- Claim 24 (verbatim bound when `2 * (p - 1) ≤ N`): `|𝒰_x| ≤ p * C(N, p - 1)`. -/
+/-- Claim 24 (verbatim bound for `1 ≤ r`, matching `r ∈ [n]`): `|𝒰_x| ≤ p * C(N, p - 1)`. -/
 theorem claim24_ab_stateLabels_card_le_mul_choose {N a b p m : ℕ} [Fact p.Prime]
     {B : ABBobStrategy N a b m} (ha : 0 < a) (hb : 0 < b) (hp : a + b = p) (hk : a ≤ N % p)
-    (hwin : B.IsWinning) {r : ℕ} (hr : r * p ≤ N) (hN : 2 * (p - 1) ≤ N) (x : Fin (2 ^ m)) :
+    (hwin : B.IsWinning) {r : ℕ} (hr_pos : 1 ≤ r) (hr : r * p ≤ N) (x : Fin (2 ^ m)) :
     (abStateLabels B r x).card ≤ p * N.choose (p - 1) := by
   have hp_pos : 0 < p := (Fact.out : p.Prime).pos
-  have hmod := abStateLabels_isModtown ha hb hp hk hwin hr x
-  have hLcard : (univ.erase (0 : ZMod p)).card = p - 1 := by
-    rw [card_erase_of_mem (mem_univ _), card_univ, ZMod.card]
-  have h1 := lemma5_modtown_card_le_mul_choose hmod (by rw [hLcard]; exact hN)
-  simpa [hLcard, Nat.sub_add_cancel hp_pos] using h1
+  by_cases hN : 2 * (p - 1) ≤ N
+  · have hmod := abStateLabels_isModtown ha hb hp hk hwin hr x
+    have hLcard : (univ.erase (0 : ZMod p)).card = p - 1 := by
+      rw [card_erase_of_mem (mem_univ _), card_univ, ZMod.card]
+    have h1 := lemma5_modtown_card_le_mul_choose hmod (by rw [hLcard]; exact hN)
+    simpa [hLcard, Nat.sub_add_cancel hp_pos] using h1
+  · push Not at hN
+    have hr1 : r = 1 := by
+      by_contra hne
+      have hr2 : 2 ≤ r := by omega
+      have h2p : 2 * p ≤ N := (Nat.mul_le_mul_right p hr2).trans hr
+      omega
+    subst hr1
+    have hsub : abStateLabels B 1 x ⊆ (univ : Finset (Fin N)).powersetCard p := by
+      intro S hS
+      rw [mem_powersetCard]
+      refine ⟨subset_univ S, ?_⟩
+      rcases mem_abStateLabels_iff.mp hS with ⟨A, hist, hplay⟩
+      have hc := (playABRounds_ongoing_inv B A ha hb (by rwa [hp]) hplay).1
+      rw [hp, one_mul] at hc
+      exact hc
+    have hcard_p : (abStateLabels B 1 x).card ≤ N.choose p := by
+      calc (abStateLabels B 1 x).card
+          ≤ ((univ : Finset (Fin N)).powersetCard p).card := card_le_card hsub
+        _ = N.choose p := by simp [card_powersetCard]
+    have hchoose_mul : N.choose p * p = N.choose (p - 1) * (N - (p - 1)) := by
+      have h := Nat.choose_succ_right_eq N (p - 1)
+      rwa [Nat.sub_add_cancel hp_pos] at h
+    have hchoose_le : N.choose p ≤ N.choose (p - 1) := by
+      have hmul_le : N.choose p * p ≤ N.choose (p - 1) * p := by
+        rw [hchoose_mul]
+        exact Nat.mul_le_mul_left _ (by omega)
+      exact Nat.le_of_mul_le_mul_right hmul_le hp_pos
+    calc (abStateLabels B 1 x).card
+        ≤ N.choose p := hcard_p
+      _ ≤ N.choose (p - 1) := hchoose_le
+      _ ≤ p * N.choose (p - 1) := Nat.le_mul_of_pos_left _ hp_pos
 
 /-- Theorem 21 (explicit non-asymptotic form): For prime `p = a + b` (`0 < a`, `0 < b`),
 `a ≤ N % p`, and any winning strategy `B : ABBobStrategy N a b m` for Bob,
@@ -1113,9 +1162,9 @@ theorem theorem22_composite_mvf_explicit {N m s : ℕ} (hm : 2 ≤ m) (hndvd : �
   linarith
 
 /-- Theorem 22: If Bob has an `o(N)`-space winning strategy in the `(1, m - 1)`-mirror game when
-`N ≡ k ≢ 0 (mod m)`, then there exist `2 ^ (Ω(N))`-sized matching vector families over
-`(ZMod m)^N` for all sufficiently large `N ≡ k (mod m)`. -/
-theorem theorem22_composite_mvf {m k : ℕ} (hm : 2 ≤ m) (hk0 : 0 < k)
+`N ≡ k (mod m)` with `0 < k < m`, then there exist `2 ^ (Ω(N))`-sized matching vector families
+over `(ZMod m)^N` for all sufficiently large `N ≡ k (mod m)`. -/
+theorem theorem22_composite_mvf {m k : ℕ} (hm : 2 ≤ m) (hk0 : 0 < k) (_hkm : k < m)
     {s : ℕ → ℕ} (hs : (fun N : ℕ => (s N : ℝ)) =o[Filter.atTop] (fun N : ℕ => (N : ℝ)))
     (hwin : ∀ N : ℕ, N % m = k → ∃ B : ABBobStrategy N 1 (m - 1) (s N), B.IsWinning) :
     ∃ (c : ℝ) (N₀ : ℕ), 0 < c ∧

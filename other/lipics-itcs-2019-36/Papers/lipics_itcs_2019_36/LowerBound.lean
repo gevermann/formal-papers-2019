@@ -55,7 +55,7 @@ theorem playRounds_aliceLost_mono {N m : ℕ} (A : AliceStrategy N m) (B : BobSt
   | succ k ih =>
     rcases eq_or_lt_of_le hrk with rfl | hlt
     · exact h
-    · rw [playRounds_succ, ih (Nat.lt_succ_iff.mp hlt), playRound_aliceLost]
+    · rw [playRounds_succ A B k, ih (Nat.lt_succ_iff.mp hlt), playRound_aliceLost]
 
 /-- Basic invariant of `playRounds`: if after `r` rounds (with `2 * r ≤ N`) the game is ongoing
 with `(hist, said, st)`, then `said.card = 2 * r`, `hist.length = 2 * r`, and
@@ -586,8 +586,9 @@ Alice in the mirror game requires at least `(log₂ 5 - 2) * N - o(N)` bits of s
 theorem theorem1_alice_space_lower_bound :
     ∃ f : ℕ → ℝ, f =o[Filter.atTop] (fun N : ℕ => (N : ℝ)) ∧
       ∀ (N m : ℕ) (A : AliceStrategy N m), Even N → 0 < N → A.IsWinning →
-        (Real.logb 2 5 - 2) * (N : ℝ) - f N ≤ (m : ℝ) :=
-  theorem11_alice_space_lower_bound_littleO
+        (Real.logb 2 5 - 2) * (N : ℝ) - f N ≤ (m : ℝ) := by
+  obtain ⟨f, hf, hbound⟩ := theorem11_alice_space_lower_bound_littleO
+  exact ⟨f, hf, fun N m A hEven hN hwin => hbound N m A hEven hN hwin⟩
 
 /-! ### Non-Vacuity Witness: Alice Has an `N`-Bit Winning Strategy -/
 

@@ -130,8 +130,8 @@ theorem rmStep_eq {k : ℕ} (prog : RMProgram k) (st : RMState k) :
 
 @[simp]
 theorem rmRun_zero {k : ℕ} (prog : RMProgram k) (st : RMState k) :
-    rmRun prog st 0 = st := by
-  simp [rmRun]
+    rmRun prog st 0 = st :=
+  Function.iterate_zero_apply (rmStep prog) st
 
 theorem rmRun_succ {k : ℕ} (prog : RMProgram k) (st : RMState k) (t : ℕ) :
     rmRun prog st (t + 1) = rmStep prog (rmRun prog st t) :=
@@ -139,12 +139,13 @@ theorem rmRun_succ {k : ℕ} (prog : RMProgram k) (st : RMState k) (t : ℕ) :
 
 theorem rmRun_add {k : ℕ} (prog : RMProgram k) (st : RMState k) (a b : ℕ) :
     rmRun prog st (a + b) = rmRun prog (rmRun prog st a) b := by
-  rw [rmRun, rmRun, rmRun, Nat.add_comm a b, Function.iterate_add_apply]
+  rw [rmRun, rmRun, rmRun, Nat.add_comm a b]
+  exact Function.iterate_add_apply (rmStep prog) b a st
 
 theorem rmStep_halt {k : ℕ} (prog : RMProgram k) (st : RMState k)
     (h : prog.getD st.pc .halt = .halt) :
     rmStep prog st = st := by
-  rw [rmStep, h]
+  rw [rmStep_eq prog st, h]
 
 theorem rmRun_eq_of_halt {k : ℕ} (prog : RMProgram k) (st : RMState k) {a b : ℕ}
     (hle : a ≤ b) (hhalt : prog.getD (rmRun prog st a).pc .halt = .halt) :

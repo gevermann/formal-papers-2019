@@ -681,12 +681,12 @@ and coordinate `i₀`. -/
 theorem not_fptime_iff_normalLinearLengthODE_literal :
     let parity : (Fin 1 → ℕ) → ℤ := fun y => ((y 0 % 2 : ℕ) : ℤ)
     ComputableInPolyTime parity (encPi encNat) encIntBin ∧
-      ¬ ∃ (d c : ℕ) (g : ℕ → (Fin 1 → ℕ) → (Fin d → ℤ)) (h0 : 0 < d),
+      ¬ ∃ (d c : ℕ) (g : ℕ → (Fin 1 → ℕ) → (Fin d → ℤ)) (i₀ : Fin d),
         IsNormalLinearLengthODE g ∧
-        ∀ y : Fin 1 → ℕ, parity y = g ((bitLen (y 0 : ℤ)) ^ c) y ⟨0, h0⟩ := by
+        ∀ y : Fin 1 → ℕ, parity y = g ((bitLen (y 0 : ℤ)) ^ c) y i₀ := by
   dsimp only
   refine ⟨intBin_natCast.comp (binary_mod' (pi_apply encNat 0) (const 2)), ?_⟩
-  rintro ⟨d, c, g, h0, ⟨u, v₀, hv₀, hlin⟩, hparity⟩
+  rintro ⟨d, c, g, i₀, ⟨u, v₀, hv₀, hlin⟩, hparity⟩
   let S_u : ℕ := max 1 (max
     (Finset.univ.sup fun ij : Fin d × Fin d => (u.A ij.1 ij.2).sgSize)
     (Finset.univ.sup fun i : Fin d => (u.B i).sgSize))
@@ -847,7 +847,7 @@ theorem not_fptime_iff_normalLinearLengthODE_literal :
     have hdiv_pos : 0 < divK := by positivity
     rw [Nat.mul_comm divK (b' - a')] at hmul
     exact Nat.le_of_mul_le_mul_right hmul hdiv_pos
-  let Q_fin := V' ⟨0, h0⟩
+  let Q_fin := V' i₀
   have hQ_eval : ∀ y : ℕ, a' ≤ y → y < b' →
       Q_fin.eval (y : ℤ) = ((y % 2 : ℕ) : ℤ) := by
     intro y hy1 hy2
@@ -879,13 +879,13 @@ theorem not_fptime_iff_normalLinearLengthODE_literal :
     have hfe : (fun (_ : ℕ) (_ : Fin 1 → ℕ) => (0 : Fin 0 → ℤ)) = fun _ _ => Fin.elim0 :=
       funext fun _ => funext fun _ => funext fun j => Fin.elim0 j
     rw [hfe, hfold_eq] at hlode
-    have hg0 := congrFun hlode ⟨0, h0⟩
+    have hg0 := congrFun hlode i₀
     rw [← hg0, ← hpar]
   let P01 : Polynomial ℤ := Q_fin * (Q_fin - 1)
   have hP01_zero : P01 = 0 := by
     by_contra hne
     have hdegP : P01.natDegree ≤ 2 * D_K := by
-      have hq_deg : Q_fin.natDegree ≤ D_K := hdeg' ⟨0, h0⟩
+      have hq_deg : Q_fin.natDegree ≤ D_K := hdeg' i₀
       calc P01.natDegree ≤ Q_fin.natDegree + (Q_fin - 1).natDegree :=
             Polynomial.natDegree_mul_le
         _ ≤ Q_fin.natDegree + max Q_fin.natDegree (1 : Polynomial ℤ).natDegree :=
