@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,8 +37,8 @@ complete left-side query algorithm for Section 3 of Funakoshi et al. (`main.tex:
 * `evalOneGroupT` evaluates any arithmetic-progression group `G` (or extended group `G'_k`) via
   **Lemma 3** (`efficientBatchedExtensionT`) and **Lemma 4** (`batched_extension_palGroup` /
   `batched_extension_extendedGroup`) in `≤ 4 * |X| + 141` time.
-* `sideExtendedMaxT` combines **Lemma 5** (`group_relationship`), **Lemma 6** (`findWT`),
-  **Lemma 7** (`findGkT`), and `evalOneGroupT` to compute the exact maximum extended length over
+* `sideExtendedMaxT` combines **Lemma 5** (`group_relationship`), **Lemma 7** (`findWT`),
+  **Lemma 8** (`findGkT`), and `evalOneGroupT` to compute the exact maximum extended length over
   all `s ∈ maxPalEnd T i_b` in `≤ 18 * |X| + 75 * Nat.log 2 (2 * Nat.log 2 |T| + 3) + 591` time.
 * `leftSideQueryT` left-normalizes an arbitrary block edit `[p_b, p_e) ↦ X` in `O(|X|)` time and
   returns the exact maximum palindrome length covering all centers `c' < 2 * p_b` (never exceeding
@@ -65,9 +65,9 @@ structure SideIndex where
   gs : Array (Array PalGroup)
   /-- $O(1)$ prefix longest-palindrome table for unchanged prefixes `T[0..p)`. -/
   unchanged : UnchangedPalTable
-  /-- Sparse suffix and LCP arrays `A_i, L_i` of group-prefix strings `W_r` (Lemma 6). -/
+  /-- Sparse suffix and LCP arrays `A_i, L_i` of group-prefix strings `W_r` (Lemma 7). -/
   sparse : SparseSAIndex
-  /-- Forest of $\mathcal{R}_i$-trees with $O(1)$ level-ancestor queries (Lemma 7). -/
+  /-- Forest of $\mathcal{R}_i$-trees with $O(1)$ level-ancestor queries (Lemma 8). -/
   gtree : GroupTreeIndex
 
 /-- Machine-word space of `SideIndex`. -/
@@ -293,7 +293,7 @@ private def evalPrevGroupT (lce : LCEIndex) (i_b i_e : ℕ) (X : Array ℕ)
     pure 0
 
 /-- Compute the maximum extended palindrome length `max_{s ∈ maxPalEnd T i_b} extLen Y Z s`
-using Lemmas 3, 4, 5, 6, and 7 in `O(|X| + log log |T|)` time (`main.tex:790-828`). -/
+using Lemmas 3, 4, 5, 7, and 8 in `O(|X| + log log |T|)` time (`main.tex:790-828`). -/
 def sideExtendedMaxT (side : SideIndex) (i_b i_e : ℕ) (X : Array ℕ) : TimeM ℕ ℕ := do
   let gsRow ← arrGetT side.gs i_b
   let m := gsRow.size

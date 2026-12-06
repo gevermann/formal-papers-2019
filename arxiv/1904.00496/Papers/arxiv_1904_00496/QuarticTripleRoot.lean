@@ -53,9 +53,11 @@ algebraic recovery equations with polynomial degrees, proved under standard Lean
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- Subsection 3.1 (, Remark 3.1-1, , ,
-  , ; lines 474–566).
-- Appendix B Case (i) (all 12 elimination identities, lines 2507–2531).
+- Subsection 3.1 (Eq. (12) (`M4N2mu31ym`, `main.tex:480`), Remark 3.1-1 (`main.tex:487`),
+  Eqs. (13a)–(13b) (`22ymdota`, `22ymdotb`, `main.tex:495–501`), Eq. (14) (`M4N2mu31x12dot`,
+  `main.tex:507`), Eqs. (15a)–(15b) (`M4N2mu13mtilde`, `main.tex:516–529`), Eqs. (16a)–(16f)
+  (`M4N2x12dota`, `main.tex:532–566`); lines 474–566).
+- Appendix B Case (i) (all 12 elimination identities, Eqs. (101a)–(101d), `main.tex:2507–2531`).
 
 ## Formalization Notes
 

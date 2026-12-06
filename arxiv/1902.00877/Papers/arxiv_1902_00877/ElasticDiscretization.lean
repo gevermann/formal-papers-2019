@@ -91,8 +91,8 @@ column-major `q1LocalToGlobal2D`, and continuum-to-discrete potential energy red
 ## Source correspondence
 
 - `TOSSE1.tex` (`arXiv:1902.00877v1`): Section 2
-  (,  lines 94–98; mesh discretization lines 100–115, 160;
-  quadratic potential energy  lines 135–140), Section 3 ( lines
+  (continuum potential energy Eq. (1), lines 94–98; mesh discretization lines 100–115, 160;
+  quadratic potential energy Eq. (3), lines 135–140), Section 3 (MATLAB Implementation, lines
   185–186), Section 5.1 (lines 382, 412), and Section 5.2 (lines 429–447).
 
 ## Formalization Notes

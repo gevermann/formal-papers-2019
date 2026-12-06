@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,8 +23,8 @@ import Mathlib.Data.List.Range
 
 This module defines the mathematical objects of Section 2 and Section 3 of
 Funakoshi, Nakashima, Inenaga, Bannai, and Takeda,
-*Computing longest palindromic substring after single-character or block-wise edits*
-(`arXiv:1901.10722`, `main.tex`).
+*Faster queries for longest substring palindrome after block edit*
+(`arXiv:1901.10722v1`, `main.tex`).
 
 ## Indexing convention
 
@@ -379,14 +379,17 @@ def PalGroup.elems (G : PalGroup) : List ℕ :=
   (List.range G.count).map G.elem
 
 theorem PalGroup.elem_zero (G : PalGroup) : G.elem 0 = G.start := by
-  simp only [PalGroup.elem, Nat.zero_mul, Nat.add_zero]
+  change G.start + 0 * G.diff = G.start
+  simp only [Nat.zero_mul, Nat.add_zero]
 
 theorem PalGroup.length_elems (G : PalGroup) : G.elems.length = G.count := by
-  simp only [PalGroup.elems, List.length_map, List.length_range]
+  change ((List.range G.count).map G.elem).length = G.count
+  simp only [List.length_map, List.length_range]
 
 theorem PalGroup.mem_elems_iff (G : PalGroup) (x : ℕ) :
     x ∈ G.elems ↔ ∃ j < G.count, G.elem j = x := by
-  simp only [PalGroup.elems, List.mem_map, List.mem_range]
+  change x ∈ (List.range G.count).map G.elem ↔ ∃ j < G.count, G.elem j = x
+  simp only [List.mem_map, List.mem_range]
 
 theorem PalGroup.start_mem_elems {G : PalGroup} (hc : 1 ≤ G.count) : G.start ∈ G.elems :=
   (G.mem_elems_iff G.start).mpr ⟨0, by omega, G.elem_zero⟩
@@ -502,10 +505,12 @@ theorem palGroupsOfList_flatMap_elems {S : List ℕ} (hinc : S.Pairwise (· < ·
 /-- Semantic equations exposing definitions for downstream modules without unfolding. -/
 theorem editedString_eq {α : Type*} (T : List α) (q : BlockEdit α) :
     editedString T q = T.take q.left ++ q.block ++ T.drop q.right := by
+  cases q
   simp only [editedString]
 
 theorem elspalLen_eq {α : Type*} [DecidableEq α] (T : List α) (q : BlockEdit α) :
     elspalLen T q = (longestPalindrome (editedString T q)).length := by
+  cases q
   simp only [elspalLen]
 
 theorem blockEdit_valid_iff {α : Type*} {T : List α} {q : BlockEdit α} :
@@ -536,12 +541,15 @@ theorem seqDiff_of_pos (S : List ℕ) {j : ℕ} (hj : 0 < j) :
   simp only [seqDiff, Nat.ne_of_gt hj, ↓reduceIte]
 
 theorem PalGroup.elem_eq (G : PalGroup) (j : ℕ) : G.elem j = G.start + j * G.diff := by
+  cases G
   simp only [PalGroup.elem]
 
 theorem PalGroup.last_eq (G : PalGroup) : G.last = G.start + (G.count - 1) * G.diff := by
+  cases G
   simp only [PalGroup.last]
 
 theorem PalGroup.elems_eq (G : PalGroup) : G.elems = (List.range G.count).map G.elem := by
+  cases G
   simp only [PalGroup.elems]
 
 theorem palGroups_eq {α : Type*} [DecidableEq α] (T : List α) (i : ℕ) :

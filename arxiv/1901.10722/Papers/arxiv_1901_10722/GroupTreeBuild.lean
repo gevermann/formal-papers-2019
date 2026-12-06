@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_1901_10722.LevelAncestorMicro
 import Papers.arxiv_1901_10722.BatchedExtTime
 
 /-!
-# Local $\mathcal{R}_i$-Tree Construction for Lemma 7
+# Local $\mathcal{R}_i$-Tree Construction for Lemma 8
 
 Implements the $O(m)$-time bottom-up construction of the $\mathcal{R}_i$-tree (`main.tex:741-788`)
 for a single text position $i$ with $m = |\mathcal{A}_i| = O(\log n)$ palindrome groups.

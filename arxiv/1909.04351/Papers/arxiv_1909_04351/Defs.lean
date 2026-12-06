@@ -10,11 +10,15 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1909_04351.ProblemDefs
+public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import PaperLib.Optimization.FirstOrder.BregmanIteration
+public import PaperLib.Optimization.TrustRegion.ProjectedGradient
 
 import Mathlib.Analysis.PSeries
+import Papers.arxiv_1909_04351.ProblemDefs
 
 /-!
 # Trajectories, Step Sizes, and Derived Sequences for Distributed Subgradient Averaging
@@ -41,7 +45,7 @@ Sections 2.2, 3.1, 3.2.1–3.2.2, and Appendix 7.4 (Equations (2a)–(2b), Algor
 Papachristodoulou (`arXiv:1909.04351v2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -53,7 +57,7 @@ section Trajectories
 
 /-- Trajectory predicate for the distributed subgradient averaging method with local constraint
 sets `X i`, time-varying weight matrices `A k`, and step sizes `c k`. -/
-def IsAlg1Trajectory {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def IsAlg1Trajectory {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) (A : ℕ → Matrix (Fin m) (Fin m) ℝ)
     (c : ℕ → ℝ) (x z g d : ℕ → Fin m → EuclideanSpace ℝ (Fin n)) : Prop :=
   (∀ i, x 0 i ∈ X i) ∧
@@ -175,7 +179,7 @@ theorem IsAlg1Trajectory.step4_isMinOn {m n : ℕ} {f : Fin m → EuclideanSpace
 
 /-- Trajectory predicate for the modified distributed dual averaging method with distinct local
 constraint sets `X i` and time-invariant mixing matrix `A`. -/
-def IsModDuchiTrajectory {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def IsModDuchiTrajectory {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) (A : Matrix (Fin m) (Fin m) ℝ)
     (c : ℕ → ℝ) (x z g : ℕ → Fin m → EuclideanSpace ℝ (Fin n)) : Prop :=
   (∀ k i, g k i ∈ Optimization.hilbertSubdiff (f i) (x k i)) ∧
@@ -266,7 +270,7 @@ section StepSizesAndSequences
 
 /-- Diminishing non-summable square-summable step size assumption for iterate convergence:
 nonnegative, nonincreasing, `¬ Summable c`, and `Summable (fun k ↦ c k ^ 2)`. -/
-def IsIterateStepSize (c : ℕ → ℝ) : Prop :=
+@[expose] def IsIterateStepSize (c : ℕ → ℝ) : Prop :=
   (∀ k, 0 ≤ c k) ∧ Antitone c ∧ ¬ Summable c ∧ Summable (fun k ↦ c k ^ 2)
 
 /-- Definitional unfolding of `IsIterateStepSize`. -/
@@ -327,7 +331,7 @@ theorem isIterateStepSize_eta_div {η : ℝ} (hη : 0 < η) :
     rw [div_pow, mul_one_div]
 
 /-- Square-root diminishing step size `k ↦ η / √(k + 1)` used for objective-value rate bounds. -/
-noncomputable def sqrtStepSize (η : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def sqrtStepSize (η : ℝ) (k : ℕ) : ℝ :=
   η / Real.sqrt ((k : ℝ) + 1)
 
 /-- Definitional unfolding of `sqrtStepSize`. -/
@@ -362,7 +366,7 @@ theorem sqrtStepSize_sq (η : ℝ) (k : ℕ) : sqrtStepSize η k ^ 2 = η ^ 2 / 
   rw [sqrtStepSize_apply, div_pow, Real.sq_sqrt (by positivity)]
 
 /-- Agent-wise average `v k = (m : ℝ)⁻¹ • ∑ i, x k i` of the local estimates at iteration `k`. -/
-noncomputable def consensusAvg {m n : ℕ} (x : ℕ → Fin m → EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def consensusAvg {m n : ℕ} (x : ℕ → Fin m → EuclideanSpace ℝ (Fin n))
     (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   (m : ℝ)⁻¹ • ∑ i, x k i
 
@@ -377,7 +381,7 @@ theorem consensusAvg_apply {m n : ℕ} (x : ℕ → Fin m → EuclideanSpace ℝ
 
 /-- Projection perturbation error `e i k`: equals `0` at `k = 0` and `x k i - z (k - 1) i` for
 `k ≥ 1`. -/
-def alg1Error {m n : ℕ} (x z : ℕ → Fin m → EuclideanSpace ℝ (Fin n))
+@[expose] def alg1Error {m n : ℕ} (x z : ℕ → Fin m → EuclideanSpace ℝ (Fin n))
     (k : ℕ) (i : Fin m) : EuclideanSpace ℝ (Fin n) :=
   if k = 0 then 0 else x k i - z (k - 1) i
 
@@ -443,7 +447,7 @@ theorem IsAlg1Trajectory.consensusAvg_succ {m n : ℕ}
   alg1_consensusAvg_succ hA (htraj.z_eq k)
 
 /-- Cumulative step-size sum `S k = ∑ r ∈ {1, ..., k}, c r` (with `S 0 = 0`). -/
-def stepSum (c : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[expose] def stepSum (c : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ r ∈ Finset.Icc 1 k, c r
 
 /-- Definitional unfolding of `stepSum`. -/
@@ -470,7 +474,7 @@ theorem stepSum_mono {c : ℕ → ℝ} (hc : ∀ r, 0 ≤ c r) : Monotone (stepS
 
 /-- Weighted running average of agent `i`'s iterates: equals `x 0 i` at `k = 0`, and
 `(stepSum c k)⁻¹ • ∑ r ∈ Finset.Icc 1 k, c r • x r i` for `k ≥ 1`. -/
-noncomputable def runningAvg {m n : ℕ} (c : ℕ → ℝ)
+@[expose] noncomputable def runningAvg {m n : ℕ} (c : ℕ → ℝ)
     (x : ℕ → Fin m → EuclideanSpace ℝ (Fin n)) (k : ℕ) (i : Fin m) :
     EuclideanSpace ℝ (Fin n) :=
   if k = 0 then x 0 i else (stepSum c k)⁻¹ • ∑ r ∈ Finset.Icc 1 k, c r • x r i

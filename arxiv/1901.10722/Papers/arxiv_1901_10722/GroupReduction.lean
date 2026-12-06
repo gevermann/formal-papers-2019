@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,20 +14,20 @@ module
 public import Papers.arxiv_1901_10722.BatchedExtension
 
 /-!
-# Group Reduction (Lemma 5), Unnumbered Sub-lemma, and Observation 2
+# Group Reduction (Lemma 5), Lemma 6, and Observation 2
 
-This module formalizes the group-reduction machinery of Section 3.2 of Funakoshi, Nakashima,
-Inenaga, Bannai, and Takeda (`arXiv:1901.10722`, `main.tex:505-664`):
+This module formalizes the group-reduction machinery of Section 3 of Funakoshi, Nakashima,
+Inenaga, Bannai, and Takeda (`arXiv:1901.10722v1`, `main.tex:505-664`):
 
 - **Type-2 characterization**: `isType2_iff_diff_le_lcp_groupW`, showing group $r$ is of type-2
   iff $d_r \le \lcp(W_r, Z)$ (equivalently $(u_r v_r)^R \preceq Z$).
-- **Unnumbered Sub-lemma** (`main.tex:603-605`): `groupBeta_eq_groupAlpha_succ`, proving
+- **Lemma 6** (`main.tex:603-605`): `groupBeta_eq_groupAlpha_succ`, proving
   $\beta_r = \alpha_{r+1}$ whenever group $r + 1$ is of type-1 (in particular for all
   $k < r < m - 1$).
-- **Lemma 5** (`lem:group_relationship`, `main.tex:531-534`): `group_relationship`, proving that
+- **Lemma 5** (`main.tex:531-534`): `group_relationship`, proving that
   at least one maximal palindrome in $G_m \cup G_{m-1} \cup G'_k$ achieves the maximum extension
   length in $T[1..i] Z$ over all maximal palindromes ending at $i$.
-- **Observation 2** (`obs:relationship_between_longestLCE_and_G_k`, `main.tex:652-664`):
+- **Observation 2** (`main.tex:652-664`):
   `isType2_iff_prefix_and_le_lcp` and `maxType2Idx_eq_of_argmax_groupW`.
 -/
 
@@ -88,7 +88,7 @@ private theorem palGroups_diff_mono {α : Type*} [DecidableEq α] (T : List α) 
     · exact le_rfl
     · exact Nat.le_trans (ih (by omega) (by omega)) (Nat.le_of_lt (hstrict b' hb))
 
-/-! ## Prefix structure of $W_r$, Type-2 characterization, and Unnumbered Sub-lemma -/
+/-! ## Prefix structure of $W_r$, Type-2 characterization, and Lemma 6 -/
 
 /-- Exact relation `groupW (T.take i) (palGroups T i) r = w_r ++ (Y.take (i - G_r.start)).reverse`
 and `w_r = (u_r ++ v_r).reverse` for every `1 ≤ r < (palGroups T i).length`. -/
@@ -231,7 +231,7 @@ theorem isType2_iff_diff_le_lcp_groupW {α : Type*} [DecidableEq α] (T : List �
       rw [hR, hW_eq, hpref_iff, hpref_iff]
     · rw [groupAlpha_of_lt_two (T.take i) Z (palGroups T i) (by rw [hget]; omega)]
 
-/-- **Unnumbered Sub-lemma** (`main.tex:603-605`): whenever group `r + 1` is of type-1
+/-- **Lemma 6** (`main.tex:603-605`): whenever group `r + 1` is of type-1
 (in particular for all `k < r` with `r + 1 < m`), we have $\beta_r = \alpha_{r+1}$. -/
 theorem groupBeta_eq_groupAlpha_succ {α : Type*} [DecidableEq α] (T : List α) (i : ℕ)
     (hi : i ≤ T.length) (Z : List α) (r : ℕ) (hr : r + 1 < (palGroups T i).length)
@@ -286,7 +286,7 @@ theorem groupBeta_eq_groupAlpha_succ {α : Type*} [DecidableEq α] (T : List α)
     rw [hL1, hL2]; omega
   · rw [hβ_eq, groupAlpha_of_lt_two (T.take i) Z (palGroups T i) (by rw [hget1]; omega)]
 
-/-! ## Lemma 5 (`lem:group_relationship`, `main.tex:531-534`) -/
+/-! ## Lemma 5 (`main.tex:531-534`) -/
 
 /-- Claim 1 of Lemma 5: for every group `r < k` (`k = maxType2Idx`), every palindrome `s ∈ G_r`
 has `extLen Y Z s ≤ extLen Y Z s'` for some `s' ∈ (extendedGroup G_k).elems`. -/
@@ -772,7 +772,7 @@ private theorem claim2_type1_le_last {α : Type*} [DecidableEq α] (T : List α)
   rw [extLen_eq, extLen_eq]
   omega
 
-/-- **Lemma 5** (`lem:group_relationship`, `main.tex:531-534`):
+/-- **Lemma 5** (`main.tex:531-534`):
 at least one maximal palindrome in $G_m \cup G_{m-1} \cup G'_k$ achieves the maximum extension
 length in $T[1..i] Z$ over all maximal palindromes ending at $i$ (`maxPalEnd T i`). -/
 theorem group_relationship {α : Type*} [DecidableEq α] (T : List α) (i : ℕ)
@@ -857,9 +857,9 @@ theorem group_relationship {α : Type*} [DecidableEq α] (T : List α) (i : ℕ)
           mem_maxPalEnd_of_mem_palGroup (by omega) hstart_el,
           Or.inl (by rwa [hget_last]), hle⟩
 
-/-! ## Observation 2 (`obs:relationship_between_longestLCE_and_G_k`, `main.tex:652-664`) -/
+/-! ## Observation 2 (`main.tex:652-664`) -/
 
-/-- **Observation 2** (`obs:relationship_between_longestLCE_and_G_k`, `main.tex:652-664`):
+/-- **Observation 2** (`main.tex:652-664`):
 if `rStar < (palGroups T i).length` maximizes `lcp(W_r, Z)` over all groups `r`, and
 `W = groupW (T.take i) (palGroups T i) rStar`, then for every group `x < (palGroups T i).length`:
 `IsType2 (T.take i) Z (palGroups T i) x ↔ d_x ≤ lcp(W_x, W) ∧ d_x ≤ lcp(W, Z)`. -/

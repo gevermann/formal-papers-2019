@@ -37,11 +37,14 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- , , , :
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Section 5):
+- Eq. (72a) (`5xndotaa`, `main.tex:1898`), Eq. (72b) (`5xndota`, `main.tex:1903`), Eq. (72c)
+  (`5xndotb`, `main.tex:1910`), Eq. (73) (`5CC`, `main.tex:1924`):
   `QuadSystemCoeffs`, `quadCoeffBase`, `quadCoeffBase_rhs1`, `quadCoeffBase_rhs2`.
-- , , : `reshuffleCoeffs`.
-- Remark 5.3, : `QuadSystemCoeffs.resultant`, `diagonalQuadCoeffs`.
+- Eqs. (76a)–(76c) (`5zxa`, `5xz`, `5D`, `main.tex:1968–1979`), Eq. (77) (`5zndot`,
+  `main.tex:1983`), Eqs. (78a)–(78c) (`5an1`, `main.tex:1993–2013`): `reshuffleCoeffs`.
+- Remark 5.3, Eq. (79) (`Conda`, `main.tex:2033`): `QuadSystemCoeffs.resultant`,
+  `diagonalQuadCoeffs`.
 
 ## Formalization Notes
 
@@ -91,14 +94,14 @@ theorem rhs2_def (c : QuadSystemCoeffs) (x₁ x₂ : ℂ) :
 @[simp]
 theorem rhs1_mul (c : QuadSystemCoeffs) (s x₁ x₂ : ℂ) :
     c.rhs1 (s * x₁) (s * x₂) = s ^ 2 * c.rhs1 x₁ x₂ := by
-  rw [rhs1_def, rhs1_def]
+  rw [c.rhs1_def, c.rhs1_def]
   ring
 
 /-- Homogeneity of degree $2$ for the second quadratic right-hand side. -/
 @[simp]
 theorem rhs2_mul (c : QuadSystemCoeffs) (s x₁ x₂ : ℂ) :
     c.rhs2 (s * x₁) (s * x₂) = s ^ 2 * c.rhs2 x₁ x₂ := by
-  rw [rhs2_def, rhs2_def]
+  rw [c.rhs2_def, c.rhs2_def]
   ring
 
 /-- The Sylvester resultant of the two homogeneous quadratic forms `c.rhs1` and `c.rhs2`. -/

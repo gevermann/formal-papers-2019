@@ -39,9 +39,9 @@ and second-order partial gH-derivatives and Example 1 live in `SecondOrderHessia
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`):
-  * Theorem 3.1  -> `thm3_1_part1`, `thm3_1_part2a_counterexample`,
+  * Theorem 3.1 (`main.tex:266-286`) -> `thm3_1_part1`, `thm3_1_part2a_counterexample`,
     `thm3_1_part2a_repaired`, `thm3_1_part2b_increasing`, `thm3_1_part2b_decreasing`
-  * Definition 5 ,  -> `IsOsunaGHDiffAt`, `HasGHErrorFunctionAt`,
+  * Definition 5 (`main.tex:391-401`, Eqs. (7)–(8)) -> `IsOsunaGHDiffAt`, `HasGHErrorFunctionAt`,
     `hasGHErrorFunctionAt_iff_hasMarkovFDerivAt`, `osunaGHDiffAt_not_implies_hasGHErrorFunctionAt`
 
 ## Formalization Notes
@@ -110,7 +110,7 @@ private lemma smul_markovSub_quotient_eq_unordered {n : ℕ}
 
 /-! ### Theorem 3.1: Partial gH-derivatives and $\mu$-monotonicity -/
 
-/-- **Theorem 3.1(1) (, lines 269–270)**: if both endpoint functions
+/-- **Theorem 3.1(1) (`main.tex`, lines 269–270)**: if both endpoint functions
 $\underline{f}$ and $\overline{f}$ admit partial derivatives with respect to $x_i$ at $x$, then
 $\frac{\partial \hat{f}(x)}{\partial x_i}$ exists and equals
 $\left[\frac{\partial \underline{f}(x)}{\partial x_i} \vee
@@ -432,7 +432,7 @@ theorem isOsunaGHDiffAt_iff {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → Nonemp
         (∀ y ∈ U, IntervalPartialDifferentiableAt F i y) ∧
         ContinuousOn (fun y ↦ intervalPartialDeriv F i y) U := Iff.rfl
 
-/-- **Definition 5 (, , lines 395–401)**: $\hat{f}$ is
+/-- **Definition 5 (`main.tex`, Eqs. (7)–(8), lines 395–401)**: $\hat{f}$ is
 gH-differentiable at $x$ via an interval error function $\hat{E}_x(h) \to \hat{0}$ if all partial
 gH-derivatives exist at $x$ and near $h = 0$ either
 $\hat{f}(x + h) \ominus_{gH} \hat{f}(x) = \sum_i h_i \frac{\partial \hat{f}(x)}{\partial x_i}

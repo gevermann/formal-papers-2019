@@ -76,7 +76,7 @@ Section 4 test equations are formalized directly; see `README.md` (`## Formaliza
 notes on the Theorem 3.1 and Theorem 3.2 bounds referenced in Tests 1a–4.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -95,7 +95,7 @@ noncomputable def ftcsDiffusionMatrix (N : ℕ) (h dt : ℝ) : Matrix (Fin N) (F
   1 - dt • Matrix.dirichletLaplacian1D N h
 
 theorem ftcsDiffusionMatrix_def (N : ℕ) (h dt : ℝ) :
-    ftcsDiffusionMatrix N h dt = 1 - dt • Matrix.dirichletLaplacian1D N h :=
+    ftcsDiffusionMatrix N h dt = 1 - dt • Matrix.dirichletLaplacian1D N h := by
   rfl
 
 /-- Symmetry of the FTCS 1D Dirichlet diffusion matrix. -/
@@ -186,6 +186,7 @@ matrix under the CFL condition `0 ≤ dt ≤ h^2 / 2`. -/
 theorem satisfiesRealSpectralRadiusLeOne_ftcsDiffusionMatrix (N : ℕ) {h dt : ℝ} (hh : h ≠ 0)
     (hdt : 0 ≤ dt) (hcfl : dt ≤ h ^ 2 / 2) :
     SatisfiesRealSpectralRadiusLeOne (ftcsDiffusionMatrix N h dt) := by
+  rw [satisfiesRealSpectralRadiusLeOne_def, satisfiesSpectralRadiusLeOne_def]
   intro μ hμ
   rw [spectrum.mem_iff] at hμ
   have hQ_unit : IsUnit (Matrix.dstOneMatrix N) := Matrix.isUnit_dstOneMatrix N
@@ -246,7 +247,7 @@ noncomputable def dirichletBoundaryForcing (N : ℕ) (h : ℝ) (uL uR : ℝ) : F
 
 theorem dirichletBoundaryForcing_def (N : ℕ) (h uL uR : ℝ) :
     dirichletBoundaryForcing N h uL uR = fun i ↦
-      (if i.1 = 0 then uL / h ^ 2 else 0) + (if i.1 = N then uR / h ^ 2 else 0) :=
+      (if i.1 = 0 then uL / h ^ 2 else 0) + (if i.1 = N then uR / h ^ 2 else 0) := by
   rfl
 
 /-- Test 1a boundary forcing (`u_L = 0`, `u_R = 1`, Section 4.1.1). -/
@@ -327,7 +328,7 @@ noncomputable def allenCahnStep (N : ℕ) (h dt theta mu : ℝ) (u : Fin N → �
 theorem allenCahnStep_def (N : ℕ) (h dt theta mu : ℝ) (u : Fin N → ℝ) :
     allenCahnStep N h dt theta mu u =
       u + dt • (-(theta • Matrix.dirichletLaplacian1D N h) *ᵥ u -
-        fun i ↦ mu * (u i - (u i) ^ 3)) :=
+        fun i ↦ mu * (u i - (u i) ^ 3)) := by
   rfl
 
 /-- Initial condition `u_0(x) = 0.5 + 0.5 sin (π x)` for Tests 2 and 3

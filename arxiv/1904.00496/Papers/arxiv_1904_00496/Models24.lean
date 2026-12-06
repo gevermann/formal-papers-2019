@@ -35,9 +35,11 @@ Subsections 4.31–4.38 (all 8 solvable dynamical models for coefficient pair $(
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`, Subsections 4.31–4.38,
-lines 1558–1765: , , , ,
-, , ).
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Subsections 4.31–4.38, `main.tex:1558–1765`:
+Eqs. (58a)–(65), including Eq. (59) (`4ii24a`, `main.tex:1593`), Eq. (60a) (`4i24b`,
+`main.tex:1627`), Eq. (61) (`4ii24b`, `main.tex:1657`), Eq. (62) (`4i24c`, `main.tex:1681`),
+Eq. (63) (`4ii24c`, `main.tex:1698`), Eq. (64a) (`4i24d`, `main.tex:1717`), and Eq. (65) (`4ii24d`,
+`main.tex:1744`)).
 
 ## Formalization Notes
 

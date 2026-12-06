@@ -18,10 +18,12 @@ public import Mathlib.Order.Interval.Set.UnorderedInterval
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FinCases
 import Mathlib.Topology.Order.IntermediateValue
 
@@ -29,8 +31,9 @@ import Mathlib.Topology.Order.IntermediateValue
 # Separable Polynomial Quadrature and Bernoulli Solutions (`arXiv:1904.00496v1`)
 
 Case A.1 of Appendix A of `arXiv:1904.00496v1`: Lagrange partial-fraction decomposition, implicit
-separable polynomial quadrature, explicit real and complex $L = 1$ Bernoulli solutions, and
-counterexamples to the two printed Case A.1 discrepancies, proved under standard Lean axioms.
+separable polynomial quadrature (real and complex), explicit real and complex $L = 1$ Bernoulli
+solutions, and counterexamples to the two printed Case A.1 discrepancies, proved under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -38,8 +41,12 @@ counterexamples to the two printed Case A.1 discrepancies, proved under standard
   `Papers.arxiv_1904_00496.caseA1_partial_fraction`,
   `Papers.arxiv_1904_00496.caseA1_partial_fraction_real`.
 - `Papers.arxiv_1904_00496.caseA1_implicit_integral`,
+  `Papers.arxiv_1904_00496.caseA1_implicit_integral_complex`,
+  `Papers.arxiv_1904_00496.caseA1_implicit_integral_cpow`,
   `Papers.arxiv_1904_00496.caseA1_printed_implicit_counterexample`.
 - `Papers.arxiv_1904_00496.bernoulliSol`, `Papers.arxiv_1904_00496.hasDerivAt_bernoulliSol`,
+  `Papers.arxiv_1904_00496.bernoulliSolC`, `Papers.arxiv_1904_00496.hasDerivAt_bernoulliSolC`,
+  `Papers.arxiv_1904_00496.bernoulliSolC_pow_eq`,
   `Papers.arxiv_1904_00496.bernoulliPowSol`,
   `Papers.arxiv_1904_00496.hasDerivAt_bernoulliPowSol`,
   `Papers.arxiv_1904_00496.hasDerivAt_of_pow_eq_bernoulliPowSol`,
@@ -47,15 +54,18 @@ counterexamples to the two printed Case A.1 discrepancies, proved under standard
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`, Appendix A, Case A.1,
-, lines 2150–2203).
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Appendix A, Case A.1, Eq. (82) (`A1SolvSyst`,
+`main.tex:2152`) and Eqs. (83)–(86b), lines 2150–2203).
 
 ## Formalization Notes
 
-- Case A.1 implicit integral, line 2182 (`arXiv:1904.00496v1`): right-hand side is `exp(αL * t)`
-  rather than `exp(t / αL)` (`caseA1_implicit_integral`, `caseA1_printed_implicit_counterexample`).
-- Case A.1 $L = 1$ Bernoulli formula, lines 2199–2201 (`arXiv:1904.00496v1`): bracket exponent is
-  `-1 / M` rather than `-1` (`hasDerivAt_bernoulliSol`, `caseA1_printed_bernoulli_counterexample`).
+- Case A.1 implicit integral, Eq. (85) (`main.tex:2182`, `arXiv:1904.00496v1`): right-hand side is
+  `exp(αL * t)` rather than `exp(t / αL)` (`caseA1_implicit_integral`,
+  `caseA1_implicit_integral_complex`, `caseA1_implicit_integral_cpow`,
+  `caseA1_printed_implicit_counterexample`).
+- Case A.1 $L = 1$ Bernoulli formula, Eqs. (86a)–(86b) (`main.tex:2194–2201`, `arXiv:1904.00496v1`):
+  bracket exponent is `-1 / M` rather than `-1` (`hasDerivAt_bernoulliSol`,
+  `hasDerivAt_bernoulliSolC`, `caseA1_printed_bernoulli_counterexample`).
 -/
 
 public section
@@ -64,8 +74,8 @@ noncomputable section
 
 namespace Papers.arxiv_1904_00496
 
-private lemma eq_of_hasDerivAt_zero_on_uIcc {f : ℝ → ℝ} {a b : ℝ}
-    (hf : ∀ s ∈ Set.uIcc a b, HasDerivAt f 0 s) : f b = f a := by
+private lemma eq_of_hasDerivAt_zero_on_uIcc {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} {a b : ℝ} (hf : ∀ s ∈ Set.uIcc a b, HasDerivAt f 0 s) : f b = f a := by
   have hnorm : ‖f b - f a‖ ≤ 0 * ‖b - a‖ :=
     Convex.norm_image_sub_le_of_norm_deriv_le
       (fun s hs ↦ (hf s hs).differentiableAt)
@@ -258,6 +268,174 @@ theorem caseA1_printed_implicit_counterexample :
   have := Real.exp_injective hEq
   norm_num at this
 
+/-- Global complex implicit integral identity for Case A.1: if `y : ℝ → ℂ` solves
+`y'(s) = αL * ∏ n, (y s - r n)` on `uIcc 0 T` with `K ≥ 1` distinct complex roots `r n` avoided
+along the trajectory, then there exist continuous differentiable logarithmic branches `L n` with
+`L n 0 = 0`, `exp (L n s) = (y s - r n) / (y 0 - r n)`, and
+`∏ n, exp (lagrangeResidue r n * L n T) = exp (αL * T)`. -/
+theorem caseA1_implicit_integral_complex {K : ℕ} (hK : 1 ≤ K) {αL : ℂ} {T : ℝ} {r : Fin K → ℂ}
+    (hr : Function.Injective r) {y : ℝ → ℂ}
+    (hode : ∀ s ∈ Set.uIcc 0 T, HasDerivAt y (αL * ∏ n : Fin K, (y s - r n)) s)
+    (hne : ∀ s ∈ Set.uIcc 0 T, ∀ n, y s ≠ r n) :
+    ∃ L : Fin K → ℝ → ℂ,
+      (∀ n, L n 0 = 0) ∧
+      (∀ n, ∀ s ∈ Set.uIcc 0 T, Complex.exp (L n s) = (y s - r n) / (y 0 - r n)) ∧
+      (∏ n : Fin K, Complex.exp (lagrangeResidue r n * L n T)) = Complex.exp (αL * (T : ℂ)) := by
+  have hle : min (0 : ℝ) T ≤ max (0 : ℝ) T := min_le_max
+  have hy_cont : ContinuousOn y (Set.Icc (min 0 T) (max 0 T)) :=
+    fun u hu ↦ (hode u hu).continuousAt.continuousWithinAt
+  let yExt : ℝ → ℂ := fun s ↦ y (Set.projIcc (min 0 T) (max 0 T) hle s)
+  have hyExt_cont : Continuous yExt :=
+    hy_cont.comp_continuous (continuous_subtype_val.comp continuous_projIcc)
+      fun x ↦ (Set.projIcc (min 0 T) (max 0 T) hle x).2
+  have hyExt_eq : ∀ s ∈ Set.uIcc 0 T, yExt s = y s := fun s hs ↦ by
+    dsimp only [yExt]
+    congr 1
+    exact congrArg Subtype.val (Set.projIcc_of_mem hle hs)
+  have hyExt_ne : ∀ s n, yExt s ≠ r n := fun s n ↦
+    hne (Set.projIcc (min 0 T) (max 0 T) hle s) (Set.projIcc (min 0 T) (max 0 T) hle s).2 n
+  let f : Fin K → ℝ → ℂ := fun n u ↦
+    (αL * ∏ k : Fin K, (yExt u - r k)) / (yExt u - r n)
+  let L : Fin K → ℝ → ℂ := fun n s ↦ ∫ u in (0 : ℝ)..s, f n u
+  have hf_cont : ∀ n, Continuous (f n) := fun n ↦ by
+    refine Continuous.div ?_ (hyExt_cont.sub continuous_const)
+      fun u ↦ sub_ne_zero.mpr (hyExt_ne u n)
+    fun_prop
+  have hL_deriv : ∀ n, ∀ s ∈ Set.uIcc 0 T,
+      HasDerivAt (L n) ((αL * ∏ k : Fin K, (y s - r k)) / (y s - r n)) s := by
+    intro n s hs
+    have h := intervalIntegral.integral_hasDerivAt_right
+      ((hf_cont n).intervalIntegrable 0 s)
+      (hf_cont n).stronglyMeasurable.stronglyMeasurableAtFilter
+      (hf_cont n).continuousAt
+    convert h using 1
+    dsimp only [f]
+    rw [hyExt_eq s hs]
+  refine ⟨L, fun n ↦ by simp [L], ?_, ?_⟩
+  · intro n s hs
+    have hsub : Set.uIcc 0 s ⊆ Set.uIcc 0 T := Set.uIcc_subset_uIcc Set.left_mem_uIcc hs
+    let g : ℝ → ℂ := fun u ↦ (y u - r n) * Complex.exp (-L n u)
+    have hg_deriv : ∀ u ∈ Set.uIcc 0 s, HasDerivAt g 0 u := by
+      intro u hu
+      have huT : u ∈ Set.uIcc 0 T := hsub hu
+      have hyu := (hode u huT).sub_const (r n)
+      have hLu := (hL_deriv n u huT).neg.cexp
+      convert hyu.mul hLu using 1
+      have hyn : y u - r n ≠ 0 := sub_ne_zero.mpr (hne u huT n)
+      field_simp [hyn]
+      ring
+    have hgs : g s = g 0 := eq_of_hasDerivAt_zero_on_uIcc hg_deriv
+    have hg0 : g 0 = y 0 - r n := by simp [g, L]
+    rw [hg0] at hgs
+    have h1 : y s - r n = (y 0 - r n) * Complex.exp (L n s) := by
+      calc y s - r n
+          = g s * Complex.exp (L n s) := by
+            dsimp only [g]
+            rw [mul_assoc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, mul_one]
+        _ = (y 0 - r n) * Complex.exp (L n s) := by rw [hgs]
+    have h0ne : y 0 - r n ≠ 0 := sub_ne_zero.mpr (hne 0 Set.left_mem_uIcc n)
+    exact (eq_div_iff h0ne).mpr (by rw [mul_comm, ← h1])
+  · let G : ℝ → ℂ := fun s ↦ (∑ n : Fin K, lagrangeResidue r n * L n s) - αL * (s : ℂ)
+    have hG_deriv : ∀ s ∈ Set.uIcc 0 T, HasDerivAt G 0 s := by
+      intro s hs
+      have hterm : ∀ n : Fin K,
+          HasDerivAt (fun u ↦ lagrangeResidue r n * L n u)
+            (lagrangeResidue r n * ((αL * ∏ k : Fin K, (y s - r k)) / (y s - r n))) s :=
+        fun n ↦ (hL_deriv n s hs).const_mul (lagrangeResidue r n)
+      have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun n _ ↦ hterm n
+      have hlin : HasDerivAt (fun u : ℝ ↦ αL * (u : ℂ)) αL s := by
+        have h := Complex.ofRealCLM.hasDerivAt (x := s)
+        simpa [mul_one] using h.const_mul αL
+      convert hsum.sub hlin using 1
+      have hpf := caseA1_partial_fraction hK hr (hne s hs)
+      have hprod_ne : (∏ k : Fin K, (y s - r k)) ≠ 0 :=
+        Finset.prod_ne_zero_iff.mpr fun k _ ↦ sub_ne_zero.mpr (hne s hs k)
+      have hpinv : (∏ n : Fin K, (y s - r n)⁻¹) = (∏ n : Fin K, (y s - r n))⁻¹ := by
+        rw [Finset.prod_inv_distrib]
+      have hsum_eq :
+          (∑ n : Fin K, lagrangeResidue r n * ((αL * ∏ k : Fin K, (y s - r k)) / (y s - r n))) =
+            αL := by
+        calc ∑ n : Fin K, lagrangeResidue r n * ((αL * ∏ k : Fin K, (y s - r k)) / (y s - r n))
+            = (∑ n : Fin K, lagrangeResidue r n * (y s - r n)⁻¹) *
+                (αL * ∏ k : Fin K, (y s - r k)) := by
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun n _ ↦ ?_
+              ring
+          _ = (∏ n : Fin K, (y s - r n))⁻¹ * (αL * ∏ k : Fin K, (y s - r k)) := by
+              rw [← hpf, hpinv]
+          _ = αL := by field_simp [hprod_ne]
+      rw [hsum_eq, sub_self]
+    have hGT : G T = G 0 := eq_of_hasDerivAt_zero_on_uIcc hG_deriv
+    have hG0 : G 0 = 0 := by simp [G, L]
+    have hsumT : ∑ n : Fin K, lagrangeResidue r n * L n T = αL * (T : ℂ) :=
+      sub_eq_zero.mp (hGT.trans hG0)
+    rw [← Complex.exp_sum, hsumT]
+
+/-- Repaired complex principal-branch implicit integral identity for Case A.1: if `y : ℝ → ℂ`
+solves `y'(s) = αL * ∏ n, (y s - r n)` on `uIcc 0 T` with `K ≥ 1` distinct complex roots `r n`
+and `(y s - r n) / (y 0 - r n) ∈ Complex.slitPlane` along `uIcc 0 T`, then
+`∏ n, ((y T - r n) / (y 0 - r n)) ^ lagrangeResidue r n = exp (αL * T)`. -/
+theorem caseA1_implicit_integral_cpow {K : ℕ} (hK : 1 ≤ K) {αL : ℂ} {T : ℝ} {r : Fin K → ℂ}
+    (hr : Function.Injective r) {y : ℝ → ℂ}
+    (hode : ∀ s ∈ Set.uIcc 0 T, HasDerivAt y (αL * ∏ n : Fin K, (y s - r n)) s)
+    (hslit : ∀ s ∈ Set.uIcc 0 T, ∀ n, (y s - r n) / (y 0 - r n) ∈ Complex.slitPlane) :
+    (∏ n : Fin K, ((y T - r n) / (y 0 - r n)) ^ lagrangeResidue r n) =
+      Complex.exp (αL * (T : ℂ)) := by
+  have hne : ∀ s ∈ Set.uIcc 0 T, ∀ n, y s ≠ r n := by
+    intro s hs n hEq
+    have h0 : (y s - r n) / (y 0 - r n) = 0 := by simp [hEq]
+    have hsl := hslit s hs n
+    rw [h0] at hsl
+    exact Complex.zero_notMem_slitPlane hsl
+  let H : ℝ → ℂ := fun s ↦
+    (∑ n : Fin K, lagrangeResidue r n * Complex.log ((y s - r n) / (y 0 - r n))) - αL * (s : ℂ)
+  have hH_deriv : ∀ s ∈ Set.uIcc 0 T, HasDerivAt H 0 s := by
+    intro s hs
+    have hterm : ∀ n : Fin K,
+        HasDerivAt (fun u ↦ lagrangeResidue r n * Complex.log ((y u - r n) / (y 0 - r n)))
+          (lagrangeResidue r n * (y s - r n)⁻¹ * (αL * ∏ k : Fin K, (y s - r k))) s := by
+      intro n
+      have h0ne : y 0 - r n ≠ 0 := sub_ne_zero.mpr (hne 0 Set.left_mem_uIcc n)
+      have hsne : y s - r n ≠ 0 := sub_ne_zero.mpr (hne s hs n)
+      have hq : HasDerivAt (fun u ↦ (y u - r n) / (y 0 - r n))
+          ((αL * ∏ k : Fin K, (y s - r k)) / (y 0 - r n)) s :=
+        ((hode s hs).sub_const (r n)).div_const (y 0 - r n)
+      have hlog := ((Complex.hasDerivAt_log (hslit s hs n)).comp s hq).const_mul
+        (lagrangeResidue r n)
+      convert hlog using 1
+      · rfl
+      · field_simp [h0ne, hsne]
+    have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun n _ ↦ hterm n
+    have hlin : HasDerivAt (fun u : ℝ ↦ αL * (u : ℂ)) αL s := by
+      have h := Complex.ofRealCLM.hasDerivAt (x := s)
+      simpa [mul_one] using h.const_mul αL
+    have hsub := hsum.sub hlin
+    convert hsub using 1
+    rw [← Finset.sum_mul, ← caseA1_partial_fraction hK hr (hne s hs)]
+    have hprod_ne : (∏ k : Fin K, (y s - r k)) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr fun k _ ↦ sub_ne_zero.mpr (hne s hs k)
+    have hpinv : (∏ n : Fin K, (y s - r n)⁻¹) = (∏ n : Fin K, (y s - r n))⁻¹ := by
+      rw [Finset.prod_inv_distrib]
+    rw [hpinv]
+    field_simp [hprod_ne]
+    ring
+  have hHT : H T = H 0 := eq_of_hasDerivAt_zero_on_uIcc hH_deriv
+  have hH0 : H 0 = 0 := by
+    simp only [H, Complex.ofReal_zero, mul_zero, sub_zero]
+    refine Finset.sum_eq_zero fun n _ ↦ ?_
+    rw [div_self (sub_ne_zero.mpr (hne 0 Set.left_mem_uIcc n)), Complex.log_one, mul_zero]
+  have hlog_eq :
+      ∑ n : Fin K, lagrangeResidue r n * Complex.log ((y T - r n) / (y 0 - r n)) =
+        αL * (T : ℂ) := by
+    have : H T = 0 := hHT.trans hH0
+    dsimp only [H] at this
+    exact sub_eq_zero.mp this
+  rw [← hlog_eq, Complex.exp_sum]
+  refine Finset.prod_congr rfl fun n _ ↦ ?_
+  have hq_ne : (y T - r n) / (y 0 - r n) ≠ 0 :=
+    Complex.slitPlane_ne_zero (hslit T Set.right_mem_uIcc n)
+  rw [Complex.cpow_def_of_ne_zero hq_ne, mul_comm]
+
 /-- Explicit real solution of the Case A.1 (`L = 1`) Bernoulli ODE
 `y' = A * y + B * y ^ (M + 1)` with initial datum `y(0) = y₀`. -/
 def bernoulliSol (A B : ℝ) (M : ℕ) (y₀ t : ℝ) : ℝ :=
@@ -315,6 +493,101 @@ theorem hasDerivAt_bernoulliSol {A B y₀ t : ℝ} {M : ℕ} (hA : A ≠ 0) (hM 
     field_simp [hMR]
     ring
 
+private lemma hasDerivAt_cpow_const_ofReal {u : ℝ → ℂ} {u' : ℂ} {t : ℝ} {c : ℂ}
+    (hu : HasDerivAt u u' t) (hslit : u t ∈ Complex.slitPlane) :
+    HasDerivAt (fun s ↦ u s ^ c) (c * u t ^ (c - 1) * u') t := by
+  have hlog := (Complex.hasDerivAt_log hslit).comp t hu
+  have hexp := (hlog.const_mul c).cexp
+  have hmem : ∀ᶠ s in nhds t, u s ∈ Complex.slitPlane :=
+    hu.continuousAt.preimage_mem_nhds (Complex.isOpen_slitPlane.mem_nhds hslit)
+  have hev : (fun s ↦ Complex.exp (c * (Complex.log ∘ u) s)) =ᶠ[nhds t] (fun s ↦ u s ^ c) := by
+    filter_upwards [hmem] with s hs
+    rw [Function.comp_apply, Complex.cpow_def_of_ne_zero (Complex.slitPlane_ne_zero hs), mul_comm]
+  have hd := hexp.congr_of_eventuallyEq hev.symm
+  convert hd using 1
+  have hut_ne : u t ≠ 0 := Complex.slitPlane_ne_zero hslit
+  rw [Function.comp_apply, Complex.cpow_def_of_ne_zero hut_ne]
+  have heq : Complex.exp (Complex.log (u t) * (c - 1)) * u t =
+      Complex.exp (c * Complex.log (u t)) := by
+    conv_lhs =>
+      rhs
+      rw [← Complex.exp_log hut_ne]
+    rw [← Complex.exp_add]
+    congr 1
+    ring
+  calc c * Complex.exp (Complex.log (u t) * (c - 1)) * u'
+      = c * (Complex.exp (Complex.log (u t) * (c - 1)) * u t) * (u' / u t) := by
+        field_simp [hut_ne]
+    _ = Complex.exp (c * Complex.log (u t)) * (c * ((u t)⁻¹ * u')) := by
+        rw [heq]; ring
+
+/-- Explicit complex principal-branch solution of the Case A.1 (`L = 1`) Bernoulli ODE
+`y' = A * y + B * y ^ (M + 1)` with initial datum `y(0) = y₀`. -/
+def bernoulliSolC (A B : ℂ) (M : ℕ) (y₀ : ℂ) (t : ℝ) : ℂ :=
+  y₀ * Complex.exp (A * (t : ℂ)) *
+    (1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (t : ℂ)))) ^ (-(1 : ℂ) / M)
+
+theorem bernoulliSolC_def (A B : ℂ) (M : ℕ) (y₀ : ℂ) (t : ℝ) :
+    bernoulliSolC A B M y₀ t =
+      y₀ * Complex.exp (A * (t : ℂ)) *
+        (1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (t : ℂ)))) ^
+          (-(1 : ℂ) / M) := by
+  rfl
+
+@[simp]
+theorem bernoulliSolC_zero (A B : ℂ) (M : ℕ) (y₀ : ℂ) :
+    bernoulliSolC A B M y₀ 0 = y₀ := by
+  simp [bernoulliSolC]
+
+/-- Repaired complex Case A.1 (`L = 1`) Bernoulli theorem: for `A ≠ 0`, `M ≠ 0`, and bracket
+`1 + (B / A) * y₀ ^ M * (1 - exp (M * A * t)) ∈ Complex.slitPlane`, `bernoulliSolC A B M y₀`
+solves `y' = A * y + B * y ^ (M + 1)`. -/
+theorem hasDerivAt_bernoulliSolC {A B y₀ : ℂ} {M : ℕ} {t : ℝ} (hA : A ≠ 0) (hM : M ≠ 0)
+    (hslit : 1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (t : ℂ))) ∈
+      Complex.slitPlane) :
+    HasDerivAt (bernoulliSolC A B M y₀)
+      (A * bernoulliSolC A B M y₀ t + B * bernoulliSolC A B M y₀ t ^ (M + 1)) t := by
+  have hMC : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hM
+  have hlin1 : HasDerivAt (fun s : ℝ ↦ A * (s : ℂ)) A t := by
+    have h := Complex.ofRealCLM.hasDerivAt (x := t)
+    simpa [mul_one] using h.const_mul A
+  have hf : HasDerivAt (fun s : ℝ ↦ y₀ * Complex.exp (A * (s : ℂ)))
+      (A * (y₀ * Complex.exp (A * (t : ℂ)))) t := by
+    convert hlin1.cexp.const_mul y₀ using 1
+    ring
+  have hlinM : HasDerivAt (fun s : ℝ ↦ (M : ℂ) * A * (s : ℂ)) ((M : ℂ) * A) t := by
+    have h := Complex.ofRealCLM.hasDerivAt (x := t)
+    simpa [mul_one] using h.const_mul ((M : ℂ) * A)
+  have hu : HasDerivAt
+      (fun s : ℝ ↦ 1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (s : ℂ))))
+      (-(M : ℂ) * B * y₀ ^ M * Complex.exp ((M : ℂ) * A * (t : ℂ))) t := by
+    have h1 := ((hlinM.cexp.const_sub 1).const_mul ((B / A) * y₀ ^ M)).const_add 1
+    convert h1 using 1
+    field_simp [hA]
+  have hpow := hasDerivAt_cpow_const_ofReal (c := -(1 : ℂ) / M) hu hslit
+  have hmul := hf.mul hpow
+  convert hmul using 1
+  · ext s
+    rfl
+  · set u := 1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (t : ℂ))) with hu_def
+    have hu_ne : u ≠ 0 := Complex.slitPlane_ne_zero hslit
+    have hupow : (u ^ (-(1 : ℂ) / M)) ^ (M + 1) = u ^ (-(1 : ℂ) / M - 1) := by
+      rw [Complex.cpow_def_of_ne_zero hu_ne, Complex.cpow_def_of_ne_zero hu_ne,
+        ← Complex.exp_nat_mul]
+      congr 1
+      push_cast
+      field_simp [hMC]
+      ring
+    have hexp : Complex.exp (A * (t : ℂ)) ^ (M + 1) =
+        Complex.exp (A * (t : ℂ)) * Complex.exp ((M : ℂ) * A * (t : ℂ)) := by
+      rw [← Complex.exp_nat_mul, ← Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+    rw [bernoulliSolC_def, ← hu_def, mul_pow, mul_pow, hupow, hexp]
+    field_simp [hMC]
+    ring
+
 /-- Complex power-form solution `w(t) = y(t) ^ M` for the Bernoulli ODE
 `y' = A * y + B * y ^ (M + 1)`. -/
 def bernoulliPowSol (A B : ℂ) (M : ℕ) (y₀ : ℂ) (t : ℝ) : ℂ :=
@@ -326,6 +599,26 @@ theorem bernoulliPowSol_def (A B : ℂ) (M : ℕ) (y₀ : ℂ) (t : ℝ) :
       y₀ ^ M * Complex.exp (M * A * t) /
         (1 + (B / A) * y₀ ^ M * (1 - Complex.exp (M * A * t))) := by
   rfl
+
+/-- The complex principal-branch Bernoulli solution satisfies
+`bernoulliSolC A B M y₀ t ^ M = bernoulliPowSol A B M y₀ t` whenever `M ≠ 0` and the denominator
+is nonzero. -/
+theorem bernoulliSolC_pow_eq {A B y₀ : ℂ} {M : ℕ} {t : ℝ} (hM : M ≠ 0)
+    (hden : 1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (t : ℂ))) ≠ 0) :
+    bernoulliSolC A B M y₀ t ^ M = bernoulliPowSol A B M y₀ t := by
+  have hMC : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hM
+  set u := 1 + (B / A) * y₀ ^ M * (1 - Complex.exp ((M : ℂ) * A * (t : ℂ))) with hu_def
+  have hupow : (u ^ (-(1 : ℂ) / M)) ^ M = u⁻¹ := by
+    rw [Complex.cpow_def_of_ne_zero hden, ← Complex.exp_nat_mul]
+    have hexp_eq : (M : ℂ) * (Complex.log u * (-(1 : ℂ) / M)) = -Complex.log u := by
+      field_simp [hMC]
+    rw [hexp_eq, Complex.exp_neg, Complex.exp_log hden]
+  have hexpM : Complex.exp (A * (t : ℂ)) ^ M = Complex.exp ((M : ℂ) * A * (t : ℂ)) := by
+    rw [← Complex.exp_nat_mul]
+    congr 1
+    ring
+  rw [bernoulliSolC_def, bernoulliPowSol_def, ← hu_def, mul_pow, mul_pow, hupow, hexpM,
+    div_eq_mul_inv]
 
 @[simp]
 theorem bernoulliPowSol_zero (A B : ℂ) (M : ℕ) (y₀ : ℂ) :

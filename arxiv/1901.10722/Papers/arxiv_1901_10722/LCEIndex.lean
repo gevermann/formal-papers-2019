@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Data.List.Nodup
 Constructs an $O(n)$-space, $O(1)$-query longest common extension (LCE) index for any integer
 string `T` over a polynomially bounded alphabet `[0, (|T| + 1)^d)` in $O(d \cdot n)$ preprocessing
 time, supporting `rightLCET`, `leftLCET`, and `outLCET`, and also exposing the exact suffix array
-`saRev` of `T.reverse` for Lemma 6.
+`saRev` of `T.reverse` for Lemma 7.
 
 ## Main definitions
 
@@ -709,7 +709,7 @@ structure LCEIndex where
   lcp : Array ℕ
   /-- Linear-time/space $O(1)$-query RMQ index over `lcp`. -/
   rmq : RMQIndex
-  /-- Suffix array of `T.reverse` (used by Lemma 6). -/
+  /-- Suffix array of `T.reverse` (used by Lemma 7). -/
   saRev : Array ℕ
 
 /-- Machine-word space usage of `LCEIndex`. -/

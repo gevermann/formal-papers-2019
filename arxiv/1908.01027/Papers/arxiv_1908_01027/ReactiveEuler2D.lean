@@ -20,15 +20,15 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Two-Dimensional Reactive Euler Equations and Normal–Tangent Rotational Covariance
 
 Formalization of the 2D reactive Euler equations with Arrhenius kinetics and local normal–tangent
-rotational symmetry from Section 5 (`\eqref{eq:euler}`, `\eqref{eq:euler2}`) and Section 6.2
-(`\eqref{2D_example0_solution}`) of Weifeng Zhao and Juntao Huang,
+rotational symmetry from Section 5 (Eqs. (5.1), (5.4)) and Section 6.2
+(Eq. (6.9)) of Weifeng Zhao and Juntao Huang,
 *Boundary treatment of implicit-explicit Runge-Kutta method for hyperbolic systems with source
 terms* (`arXiv:1908.01027v1`).
 
 ## Main declarations
 
 - Conservative and primitive reactive Euler variables, fluxes, and Arrhenius source
-  (`\eqref{eq:euler}`): `Papers.arxiv_1908_01027.eulerTotalEnergy`,
+  (Eq. (5.1)): `Papers.arxiv_1908_01027.eulerTotalEnergy`,
   `Papers.arxiv_1908_01027.eulerConservativeState`, `Papers.arxiv_1908_01027.eulerDensity`,
   `eulerVelX`, `eulerVelY`, `eulerMassFrac`,
   `Papers.arxiv_1908_01027.eulerPressure`, `Papers.arxiv_1908_01027.eulerTemperature`,
@@ -41,7 +41,7 @@ terms* (`arXiv:1908.01027v1`).
   `Papers.arxiv_1908_01027.contDiffAt_eulerFluxX`, `Papers.arxiv_1908_01027.contDiffAt_eulerFluxY`,
   `Papers.arxiv_1908_01027.contDiffAt_arrheniusRate`,
   `Papers.arxiv_1908_01027.contDiffAt_eulerArrheniusSource`.
-- Local normal–tangent rotation matrices and rotational covariance (`\eqref{eq:euler2}`):
+- Local normal–tangent rotation matrices and rotational covariance (Eq. (5.4)):
   `Papers.arxiv_1908_01027.coordRotMatrix`, `Papers.arxiv_1908_01027.stateRotMatrix`,
   `eulerVel_stateRotMatrix`, `eulerVel_inv_coordRotMatrix`,
   `eulerFluxX_stateRotMatrix`, `eulerFluxY_stateRotMatrix`,
@@ -54,16 +54,16 @@ terms* (`arXiv:1908.01027v1`).
 
 ## Source correspondence
 
-- `BC_HRS.tex`, Section 5 (`\label{sec5}`) & Section 6.2 (`arXiv:1908.01027v1`):
-  - `\eqref{eq:euler}` (lines 620–641) and `\eqref{2D_example0_solution}` (line 1036).
-  - `\eqref{eq:euler2}` (lines 655–701, 750–765).
+- `BC_HRS.tex`, Section 5 & Section 6.2 (`arXiv:1908.01027v1`):
+  - Eq. (5.1) (lines 620–641) and Eq. (6.9) (line 1036).
+  - Eq. (5.4) (lines 655–701, 750–765).
 -/
 
-@[expose] public section
-
-open scoped Matrix Topology
+public section
 
 namespace Papers.arxiv_1908_01027
+
+open scoped Matrix Topology
 
 /-! ### 1. Two-Dimensional Reactive Euler System with Arrhenius Kinetics -/
 
@@ -76,11 +76,11 @@ noncomputable def eulerTotalEnergy (γ q ρ u v p Y : ℝ) : ℝ :=
 
 lemma eulerTotalEnergy_def (γ q ρ u v p Y : ℝ) :
     eulerTotalEnergy γ q ρ u v p Y =
-      (1 / 2) * ρ * (u ^ 2 + v ^ 2) + p / (γ - 1) + ρ * q * Y := rfl
+      (1 / 2) * ρ * (u ^ 2 + v ^ 2) + p / (γ - 1) + ρ * q * Y := by rfl
 
 @[grind =] lemma eulerTotalEnergy_apply (γ q ρ u v p Y : ℝ) :
     eulerTotalEnergy γ q ρ u v p Y =
-      (1 / 2) * ρ * (u ^ 2 + v ^ 2) + p / (γ - 1) + ρ * q * Y := rfl
+      (1 / 2) * ρ * (u ^ 2 + v ^ 2) + p / (γ - 1) + ρ * q * Y := by rfl
 
 /-- Conservative state vector `U = (ρ, ρ u, ρ v, E, ρ Y)^T : Fin 5 → ℝ` built from primitive
 variables `(ρ, u, v, p, Y)` with parameters `(γ, q)`. -/
@@ -89,38 +89,38 @@ noncomputable def eulerConservativeState (γ q ρ u v p Y : ℝ) : Fin 5 → ℝ
 
 lemma eulerConservativeState_def (γ q ρ u v p Y : ℝ) :
     eulerConservativeState γ q ρ u v p Y =
-      ![ρ, ρ * u, ρ * v, eulerTotalEnergy γ q ρ u v p Y, ρ * Y] := rfl
+      ![ρ, ρ * u, ρ * v, eulerTotalEnergy γ q ρ u v p Y, ρ * Y] := by rfl
 
 @[simp, grind =] lemma eulerConservativeState_zero (γ q ρ u v p Y : ℝ) :
-    eulerConservativeState γ q ρ u v p Y 0 = ρ := rfl
+    eulerConservativeState γ q ρ u v p Y 0 = ρ := by rfl
 @[simp, grind =] lemma eulerConservativeState_one (γ q ρ u v p Y : ℝ) :
-    eulerConservativeState γ q ρ u v p Y 1 = ρ * u := rfl
+    eulerConservativeState γ q ρ u v p Y 1 = ρ * u := by rfl
 @[simp, grind =] lemma eulerConservativeState_two (γ q ρ u v p Y : ℝ) :
-    eulerConservativeState γ q ρ u v p Y 2 = ρ * v := rfl
+    eulerConservativeState γ q ρ u v p Y 2 = ρ * v := by rfl
 @[simp, grind =] lemma eulerConservativeState_three (γ q ρ u v p Y : ℝ) :
-    eulerConservativeState γ q ρ u v p Y 3 = eulerTotalEnergy γ q ρ u v p Y := rfl
+    eulerConservativeState γ q ρ u v p Y 3 = eulerTotalEnergy γ q ρ u v p Y := by rfl
 @[simp, grind =] lemma eulerConservativeState_four (γ q ρ u v p Y : ℝ) :
-    eulerConservativeState γ q ρ u v p Y 4 = ρ * Y := rfl
+    eulerConservativeState γ q ρ u v p Y 4 = ρ * Y := by rfl
 
 /-- Density `ρ = U_0` extracted from a conservative state `U : Fin 5 → ℝ`. -/
 def eulerDensity (U : Fin 5 → ℝ) : ℝ := U 0
-lemma eulerDensity_def (U : Fin 5 → ℝ) : eulerDensity U = U 0 := rfl
-@[simp, grind =] lemma eulerDensity_apply (U : Fin 5 → ℝ) : eulerDensity U = U 0 := rfl
+lemma eulerDensity_def (U : Fin 5 → ℝ) : eulerDensity U = U 0 := by rfl
+@[simp, grind =] lemma eulerDensity_apply (U : Fin 5 → ℝ) : eulerDensity U = U 0 := by rfl
 
 /-- Velocity component `u = (ρ u) / ρ = U_1 / U_0` in the `x`-direction. -/
 noncomputable def eulerVelX (U : Fin 5 → ℝ) : ℝ := U 1 / U 0
-lemma eulerVelX_def (U : Fin 5 → ℝ) : eulerVelX U = U 1 / U 0 := rfl
-@[simp, grind =] lemma eulerVelX_apply (U : Fin 5 → ℝ) : eulerVelX U = U 1 / U 0 := rfl
+lemma eulerVelX_def (U : Fin 5 → ℝ) : eulerVelX U = U 1 / U 0 := by rfl
+@[simp, grind =] lemma eulerVelX_apply (U : Fin 5 → ℝ) : eulerVelX U = U 1 / U 0 := by rfl
 
 /-- Velocity component `v = (ρ v) / ρ = U_2 / U_0` in the `y`-direction. -/
 noncomputable def eulerVelY (U : Fin 5 → ℝ) : ℝ := U 2 / U 0
-lemma eulerVelY_def (U : Fin 5 → ℝ) : eulerVelY U = U 2 / U 0 := rfl
-@[simp, grind =] lemma eulerVelY_apply (U : Fin 5 → ℝ) : eulerVelY U = U 2 / U 0 := rfl
+lemma eulerVelY_def (U : Fin 5 → ℝ) : eulerVelY U = U 2 / U 0 := by rfl
+@[simp, grind =] lemma eulerVelY_apply (U : Fin 5 → ℝ) : eulerVelY U = U 2 / U 0 := by rfl
 
 /-- Reactant mass fraction `Y = (ρ Y) / ρ = U_4 / U_0`. -/
 noncomputable def eulerMassFrac (U : Fin 5 → ℝ) : ℝ := U 4 / U 0
-lemma eulerMassFrac_def (U : Fin 5 → ℝ) : eulerMassFrac U = U 4 / U 0 := rfl
-@[simp, grind =] lemma eulerMassFrac_apply (U : Fin 5 → ℝ) : eulerMassFrac U = U 4 / U 0 := rfl
+lemma eulerMassFrac_def (U : Fin 5 → ℝ) : eulerMassFrac U = U 4 / U 0 := by rfl
+@[simp, grind =] lemma eulerMassFrac_apply (U : Fin 5 → ℝ) : eulerMassFrac U = U 4 / U 0 := by rfl
 
 /-- Thermodynamic pressure `p = (γ - 1) (E - (1 / 2) ρ (u^2 + v^2) - ρ q Y)`. -/
 noncomputable def eulerPressure (γ q : ℝ) (U : Fin 5 → ℝ) : ℝ :=
@@ -128,21 +128,23 @@ noncomputable def eulerPressure (γ q : ℝ) (U : Fin 5 → ℝ) : ℝ :=
 
 lemma eulerPressure_def (γ q : ℝ) (U : Fin 5 → ℝ) :
     eulerPressure γ q U = (γ - 1) *
-      (U 3 - (1 / 2) * U 0 * (eulerVelX U ^ 2 + eulerVelY U ^ 2) - U 0 * q * eulerMassFrac U) := rfl
+      (U 3 - (1 / 2) * U 0 * (eulerVelX U ^ 2 + eulerVelY U ^ 2) -
+        U 0 * q * eulerMassFrac U) := by rfl
 
 @[grind =] lemma eulerPressure_apply (γ q : ℝ) (U : Fin 5 → ℝ) :
     eulerPressure γ q U = (γ - 1) *
-      (U 3 - (1 / 2) * U 0 * (eulerVelX U ^ 2 + eulerVelY U ^ 2) - U 0 * q * eulerMassFrac U) := rfl
+      (U 3 - (1 / 2) * U 0 * (eulerVelX U ^ 2 + eulerVelY U ^ 2) -
+        U 0 * q * eulerMassFrac U) := by rfl
 
 /-- Temperature `T = p / ρ` recovered from the conservative state `U : Fin 5 → ℝ`. -/
 noncomputable def eulerTemperature (γ q : ℝ) (U : Fin 5 → ℝ) : ℝ :=
   eulerPressure γ q U / U 0
 
 lemma eulerTemperature_def (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerTemperature γ q U = eulerPressure γ q U / U 0 := rfl
+    eulerTemperature γ q U = eulerPressure γ q U / U 0 := by rfl
 
 @[grind =] lemma eulerTemperature_apply (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerTemperature γ q U = eulerPressure γ q U / U 0 := rfl
+    eulerTemperature γ q U = eulerPressure γ q U / U 0 := by rfl
 
 /-- Convective flux `F(U) = (ρ u, ρ u^2 + p, ρ u v, (E + p) u, ρ u Y)^T` in the `x`-direction. -/
 noncomputable def eulerFluxX (γ q : ℝ) (U : Fin 5 → ℝ) : Fin 5 → ℝ :=
@@ -152,17 +154,18 @@ noncomputable def eulerFluxX (γ q : ℝ) (U : Fin 5 → ℝ) : Fin 5 → ℝ :=
 lemma eulerFluxX_def (γ q : ℝ) (U : Fin 5 → ℝ) :
     eulerFluxX γ q U =
       ![U 1, U 0 * eulerVelX U ^ 2 + eulerPressure γ q U, U 0 * eulerVelX U * eulerVelY U,
-        (U 3 + eulerPressure γ q U) * eulerVelX U, U 0 * eulerVelX U * eulerMassFrac U] := rfl
+        (U 3 + eulerPressure γ q U) * eulerVelX U, U 0 * eulerVelX U * eulerMassFrac U] := by rfl
 
-@[simp, grind =] lemma eulerFluxX_zero (γ q : ℝ) (U : Fin 5 → ℝ) : eulerFluxX γ q U 0 = U 1 := rfl
+@[simp, grind =] lemma eulerFluxX_zero (γ q : ℝ) (U : Fin 5 → ℝ) :
+    eulerFluxX γ q U 0 = U 1 := by rfl
 @[simp, grind =] lemma eulerFluxX_one (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxX γ q U 1 = U 0 * eulerVelX U ^ 2 + eulerPressure γ q U := rfl
+    eulerFluxX γ q U 1 = U 0 * eulerVelX U ^ 2 + eulerPressure γ q U := by rfl
 @[simp, grind =] lemma eulerFluxX_two (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxX γ q U 2 = U 0 * eulerVelX U * eulerVelY U := rfl
+    eulerFluxX γ q U 2 = U 0 * eulerVelX U * eulerVelY U := by rfl
 @[simp, grind =] lemma eulerFluxX_three (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxX γ q U 3 = (U 3 + eulerPressure γ q U) * eulerVelX U := rfl
+    eulerFluxX γ q U 3 = (U 3 + eulerPressure γ q U) * eulerVelX U := by rfl
 @[simp, grind =] lemma eulerFluxX_four (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxX γ q U 4 = U 0 * eulerVelX U * eulerMassFrac U := rfl
+    eulerFluxX γ q U 4 = U 0 * eulerVelX U * eulerMassFrac U := by rfl
 
 /-- Convective flux `G(U) = (ρ v, ρ u v, ρ v^2 + p, (E + p) v, ρ v Y)^T` in the `y`-direction. -/
 noncomputable def eulerFluxY (γ q : ℝ) (U : Fin 5 → ℝ) : Fin 5 → ℝ :=
@@ -172,17 +175,18 @@ noncomputable def eulerFluxY (γ q : ℝ) (U : Fin 5 → ℝ) : Fin 5 → ℝ :=
 lemma eulerFluxY_def (γ q : ℝ) (U : Fin 5 → ℝ) :
     eulerFluxY γ q U =
       ![U 2, U 0 * eulerVelX U * eulerVelY U, U 0 * eulerVelY U ^ 2 + eulerPressure γ q U,
-        (U 3 + eulerPressure γ q U) * eulerVelY U, U 0 * eulerVelY U * eulerMassFrac U] := rfl
+        (U 3 + eulerPressure γ q U) * eulerVelY U, U 0 * eulerVelY U * eulerMassFrac U] := by rfl
 
-@[simp, grind =] lemma eulerFluxY_zero (γ q : ℝ) (U : Fin 5 → ℝ) : eulerFluxY γ q U 0 = U 2 := rfl
+@[simp, grind =] lemma eulerFluxY_zero (γ q : ℝ) (U : Fin 5 → ℝ) :
+    eulerFluxY γ q U 0 = U 2 := by rfl
 @[simp, grind =] lemma eulerFluxY_one (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxY γ q U 1 = U 0 * eulerVelX U * eulerVelY U := rfl
+    eulerFluxY γ q U 1 = U 0 * eulerVelX U * eulerVelY U := by rfl
 @[simp, grind =] lemma eulerFluxY_two (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxY γ q U 2 = U 0 * eulerVelY U ^ 2 + eulerPressure γ q U := rfl
+    eulerFluxY γ q U 2 = U 0 * eulerVelY U ^ 2 + eulerPressure γ q U := by rfl
 @[simp, grind =] lemma eulerFluxY_three (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxY γ q U 3 = (U 3 + eulerPressure γ q U) * eulerVelY U := rfl
+    eulerFluxY γ q U 3 = (U 3 + eulerPressure γ q U) * eulerVelY U := by rfl
 @[simp, grind =] lemma eulerFluxY_four (γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerFluxY γ q U 4 = U 0 * eulerVelY U * eulerMassFrac U := rfl
+    eulerFluxY γ q U 4 = U 0 * eulerVelY U * eulerMassFrac U := by rfl
 
 /-- Single-step Arrhenius reaction rate `ω = -K̃ (ρ Y) exp(-T̃ / T)`. -/
 noncomputable def arrheniusRate (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) : ℝ :=
@@ -190,11 +194,11 @@ noncomputable def arrheniusRate (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
 
 lemma arrheniusRate_def (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
     arrheniusRate Ktilde Ttilde γ q U =
-      -Ktilde * U 4 * Real.exp (-Ttilde / eulerTemperature γ q U) := rfl
+      -Ktilde * U 4 * Real.exp (-Ttilde / eulerTemperature γ q U) := by rfl
 
 @[grind =] lemma arrheniusRate_apply (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
     arrheniusRate Ktilde Ttilde γ q U =
-      -Ktilde * U 4 * Real.exp (-Ttilde / eulerTemperature γ q U) := rfl
+      -Ktilde * U 4 * Real.exp (-Ttilde / eulerTemperature γ q U) := by rfl
 
 /-- Arrhenius reactive source vector `S(U) = (0, 0, 0, 0, ω)^T : Fin 5 → ℝ`. -/
 noncomputable def eulerArrheniusSource (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) : Fin 5 → ℝ :=
@@ -202,23 +206,23 @@ noncomputable def eulerArrheniusSource (Ktilde Ttilde γ q : ℝ) (U : Fin 5 →
 
 lemma eulerArrheniusSource_def (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
     eulerArrheniusSource Ktilde Ttilde γ q U =
-      ![0, 0, 0, 0, arrheniusRate Ktilde Ttilde γ q U] := rfl
+      ![0, 0, 0, 0, arrheniusRate Ktilde Ttilde γ q U] := by rfl
 
 @[simp, grind =] lemma eulerArrheniusSource_zero (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerArrheniusSource Ktilde Ttilde γ q U 0 = 0 := rfl
+    eulerArrheniusSource Ktilde Ttilde γ q U 0 = 0 := by rfl
 @[simp, grind =] lemma eulerArrheniusSource_one (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerArrheniusSource Ktilde Ttilde γ q U 1 = 0 := rfl
+    eulerArrheniusSource Ktilde Ttilde γ q U 1 = 0 := by rfl
 @[simp, grind =] lemma eulerArrheniusSource_two (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerArrheniusSource Ktilde Ttilde γ q U 2 = 0 := rfl
+    eulerArrheniusSource Ktilde Ttilde γ q U 2 = 0 := by rfl
 @[simp, grind =] lemma eulerArrheniusSource_three (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerArrheniusSource Ktilde Ttilde γ q U 3 = 0 := rfl
+    eulerArrheniusSource Ktilde Ttilde γ q U 3 = 0 := by rfl
 @[simp, grind =] lemma eulerArrheniusSource_four (Ktilde Ttilde γ q : ℝ) (U : Fin 5 → ℝ) :
-    eulerArrheniusSource Ktilde Ttilde γ q U 4 = arrheniusRate Ktilde Ttilde γ q U := rfl
+    eulerArrheniusSource Ktilde Ttilde γ q U 4 = arrheniusRate Ktilde Ttilde γ q U := by rfl
 
 /-! #### Guarded Primitive–Conservative Round-Trip Identities -/
 
-@[simp, grind =] lemma eulerDensity_conservativeState (γ q ρ u v p Y : ℝ) :
-    eulerDensity (eulerConservativeState γ q ρ u v p Y) = ρ := rfl
+@[grind =] lemma eulerDensity_conservativeState (γ q ρ u v p Y : ℝ) :
+    eulerDensity (eulerConservativeState γ q ρ u v p Y) = ρ := by rfl
 
 /-- Recovery of `u` from `eulerConservativeState` for nonzero density `ρ ≠ 0`. -/
 theorem eulerVelX_conservativeState (γ q : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (u v p Y : ℝ) :
@@ -401,29 +405,44 @@ theorem differentiableAt_eulerArrheniusSource (Ktilde Ttilde γ q : ℝ) {U : Fi
 `∂_t U + ∂_x F(U) + ∂_y G(U) = S(U)` on a spatial domain `Ω ⊆ ℝ^2`. -/
 def IsReactiveEulerSolution2D (γ q Ktilde Ttilde : ℝ)
     (U : ℝ → (Fin 2 → ℝ) → (Fin 5 → ℝ)) (Ω : Set (Fin 2 → ℝ)) : Prop :=
-  ∀ t : ℝ, ∀ xy ∈ Ω,
-    deriv (fun τ ↦ U τ xy) t +
-      deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
-      deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) =
-    eulerArrheniusSource Ktilde Ttilde γ q (U t xy)
+  γ ≠ 1 ∧ ∀ t : ℝ, ∀ xy ∈ Ω,
+    U t xy 0 ≠ 0 ∧
+      eulerTemperature γ q (U t xy) ≠ 0 ∧
+      DifferentiableAt ℝ (fun τ ↦ U τ xy) t ∧
+      DifferentiableAt ℝ (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) ∧
+      DifferentiableAt ℝ (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) ∧
+      deriv (fun τ ↦ U τ xy) t +
+        deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
+        deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) =
+      eulerArrheniusSource Ktilde Ttilde γ q (U t xy)
 
 lemma isReactiveEulerSolution2D_def (γ q Ktilde Ttilde : ℝ)
     (U : ℝ → (Fin 2 → ℝ) → (Fin 5 → ℝ)) (Ω : Set (Fin 2 → ℝ)) :
     IsReactiveEulerSolution2D γ q Ktilde Ttilde U Ω =
-      ∀ t : ℝ, ∀ xy ∈ Ω,
-        deriv (fun τ ↦ U τ xy) t +
-          deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
-          deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) =
-        eulerArrheniusSource Ktilde Ttilde γ q (U t xy) := rfl
+      (γ ≠ 1 ∧ ∀ t : ℝ, ∀ xy ∈ Ω,
+        U t xy 0 ≠ 0 ∧
+          eulerTemperature γ q (U t xy) ≠ 0 ∧
+          DifferentiableAt ℝ (fun τ ↦ U τ xy) t ∧
+          DifferentiableAt ℝ (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) ∧
+          DifferentiableAt ℝ (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) ∧
+          deriv (fun τ ↦ U τ xy) t +
+            deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
+            deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) =
+          eulerArrheniusSource Ktilde Ttilde γ q (U t xy)) := by rfl
 
 @[simp, grind =] lemma isReactiveEulerSolution2D_iff {γ q Ktilde Ttilde : ℝ}
     {U : ℝ → (Fin 2 → ℝ) → (Fin 5 → ℝ)} {Ω : Set (Fin 2 → ℝ)} :
     IsReactiveEulerSolution2D γ q Ktilde Ttilde U Ω ↔
-      ∀ t : ℝ, ∀ xy ∈ Ω,
-        deriv (fun τ ↦ U τ xy) t +
-          deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
-          deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) =
-        eulerArrheniusSource Ktilde Ttilde γ q (U t xy) := Iff.rfl
+      γ ≠ 1 ∧ ∀ t : ℝ, ∀ xy ∈ Ω,
+        U t xy 0 ≠ 0 ∧
+          eulerTemperature γ q (U t xy) ≠ 0 ∧
+          DifferentiableAt ℝ (fun τ ↦ U τ xy) t ∧
+          DifferentiableAt ℝ (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) ∧
+          DifferentiableAt ℝ (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) ∧
+          deriv (fun τ ↦ U τ xy) t +
+            deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
+            deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) =
+          eulerArrheniusSource Ktilde Ttilde γ q (U t xy) := by rfl
 
 /-- Smooth traveling-wave conservative state with `ρ(t, x, y) = 1 + (3 / 10) sin(2π (x + y - t))`,
 `u = 1`, `v = 0`, `p = 1`, and `Y = 0`. -/
@@ -434,12 +453,12 @@ noncomputable def reactiveEulerWave2D (γ q : ℝ) (t : ℝ) (xy : Fin 2 → ℝ
 lemma reactiveEulerWave2D_def (γ q : ℝ) (t : ℝ) (xy : Fin 2 → ℝ) :
     reactiveEulerWave2D γ q t xy =
       eulerConservativeState γ q
-        (1 + (3 / 10) * Real.sin (2 * Real.pi * (xy 0 + xy 1 - t))) 1 0 1 0 := rfl
+        (1 + (3 / 10) * Real.sin (2 * Real.pi * (xy 0 + xy 1 - t))) 1 0 1 0 := by rfl
 
 @[grind =] lemma reactiveEulerWave2D_apply (γ q : ℝ) (t : ℝ) (xy : Fin 2 → ℝ) :
     reactiveEulerWave2D γ q t xy =
       eulerConservativeState γ q
-        (1 + (3 / 10) * Real.sin (2 * Real.pi * (xy 0 + xy 1 - t))) 1 0 1 0 := rfl
+        (1 + (3 / 10) * Real.sin (2 * Real.pi * (xy 0 + xy 1 - t))) 1 0 1 0 := by rfl
 
 /-- Strict positivity (`ρ ≥ 7 / 10 > 0`) of the density of `reactiveEulerWave2D` everywhere. -/
 theorem eulerDensity_reactiveEulerWave2D_pos (γ q t : ℝ) (xy : Fin 2 → ℝ) :
@@ -452,11 +471,15 @@ theorem eulerDensity_reactiveEulerWave2D_pos (γ q t : ℝ) (xy : Fin 2 → ℝ)
 theorem isReactiveEulerSolution2D_reactiveEulerWave2D {γ : ℝ} (hγ : γ ≠ 1)
     (q Ktilde Ttilde : ℝ) :
     IsReactiveEulerSolution2D γ q Ktilde Ttilde (reactiveEulerWave2D γ q) Set.univ := by
-  intro t xy _
+  refine ⟨hγ, fun t xy _ ↦ ?_⟩
   let ρfun : ℝ → (Fin 2 → ℝ) → ℝ :=
     fun τ z ↦ 1 + (3 / 10) * Real.sin (2 * Real.pi * (z 0 + z 1 - τ))
   have hρ_ne : ∀ τ z, ρfun τ z ≠ 0 :=
     fun τ z ↦ (eulerDensity_reactiveEulerWave2D_pos γ q τ z).ne'
+  have hT_ne : eulerTemperature γ q (reactiveEulerWave2D γ q t xy) ≠ 0 := by
+    rw [reactiveEulerWave2D_def,
+      eulerTemperature_conservativeState q 1 0 1 0 (hρ_ne t xy) hγ]
+    exact div_ne_zero one_ne_zero (hρ_ne t xy)
   have hFX : ∀ s, eulerFluxX γ q (reactiveEulerWave2D γ q t ![s, xy 1]) =
       ![ρfun t ![s, xy 1], ρfun t ![s, xy 1] + 1, 0,
         (1 / 2) * ρfun t ![s, xy 1] + 1 / (γ - 1) + 1, 0] := by
@@ -477,7 +500,6 @@ theorem isReactiveEulerSolution2D_reactiveEulerWave2D {γ : ℝ} (hγ : γ ≠ 1
     intro τ; ext k; fin_cases k <;> simp [reactiveEulerWave2D_def, eulerTotalEnergy_def, ρfun]
   have hS : eulerArrheniusSource Ktilde Ttilde γ q (reactiveEulerWave2D γ q t xy) = 0 := by
     ext k; fin_cases k <;> simp [reactiveEulerWave2D_def, arrheniusRate_def]
-  rw [hS]; simp_rw [hFX, hFY, hU]
   let ωt : ℝ := -(3 / 10) * (2 * Real.pi) * Real.cos (2 * Real.pi * (xy 0 + xy 1 - t))
   let ωx : ℝ := (3 / 10) * (2 * Real.pi) * Real.cos (2 * Real.pi * (xy 0 + xy 1 - t))
   have hdt_ρ : HasDerivAt (fun τ ↦ ρfun τ xy) ωt t := by
@@ -488,28 +510,30 @@ theorem isReactiveEulerSolution2D_reactiveEulerWave2D {γ : ℝ} (hγ : γ ≠ 1
     have hin : HasDerivAt (fun s ↦ 2 * Real.pi * (s + xy 1 - t)) (2 * Real.pi) (xy 0) := by
       simpa using (((hasDerivAt_id (xy 0)).add_const (xy 1)).sub_const t).const_mul (2 * Real.pi)
     exact ((hin.sin.const_mul (3 / 10 : ℝ)).const_add 1).congr_deriv (by simp [ωx]; ring)
-  have hdt_vec : HasDerivAt
-      (fun τ ↦ (![ρfun τ xy, ρfun τ xy, 0, (1 / 2) * ρfun τ xy + 1 / (γ - 1), 0] : Fin 5 → ℝ))
+  have hdt_vec : HasDerivAt (fun τ ↦ reactiveEulerWave2D γ q τ xy)
       ![ωt, ωt, 0, (1 / 2) * ωt, 0] t := by
+    simp_rw [hU]
     rw [hasDerivAt_pi]; intro k; fin_cases k
     · exact hdt_ρ
     · exact hdt_ρ
     · exact hasDerivAt_const t 0
     · simpa using (hdt_ρ.const_mul (1 / 2 : ℝ)).add_const (1 / (γ - 1))
     · exact hasDerivAt_const t 0
-  have hdx_vec : HasDerivAt
-      (fun s ↦ (![ρfun t ![s, xy 1], ρfun t ![s, xy 1] + 1, 0,
-        (1 / 2) * ρfun t ![s, xy 1] + 1 / (γ - 1) + 1, 0] : Fin 5 → ℝ))
+  have hdx_vec : HasDerivAt (fun s ↦ eulerFluxX γ q (reactiveEulerWave2D γ q t ![s, xy 1]))
       ![ωx, ωx, 0, (1 / 2) * ωx, 0] (xy 0) := by
+    simp_rw [hFX]
     rw [hasDerivAt_pi]; intro k; fin_cases k
     · exact hdx_ρ
     · simpa using hdx_ρ.add_const 1
     · exact hasDerivAt_const (xy 0) 0
     · simpa using ((hdx_ρ.const_mul (1 / 2 : ℝ)).add_const (1 / (γ - 1))).add_const 1
     · exact hasDerivAt_const (xy 0) 0
-  have hdy_vec : HasDerivAt (fun _ : ℝ ↦ (![0, 0, 1, 0, 0] : Fin 5 → ℝ)) 0 (xy 1) :=
-    hasDerivAt_const (xy 1) ![0, 0, 1, 0, 0]
-  rw [hdt_vec.deriv, hdx_vec.deriv, hdy_vec.deriv]
+  have hdy_vec : HasDerivAt (fun s ↦ eulerFluxY γ q (reactiveEulerWave2D γ q t ![xy 0, s]))
+      0 (xy 1) := by
+    simp_rw [hFY]; exact hasDerivAt_const (xy 1) ![0, 0, 1, 0, 0]
+  refine ⟨hρ_ne t xy, hT_ne, hdt_vec.differentiableAt, hdx_vec.differentiableAt,
+    hdy_vec.differentiableAt, ?_⟩
+  rw [hS, hdt_vec.deriv, hdx_vec.deriv, hdy_vec.deriv]
   ext k; fin_cases k <;> simp [ωt, ωx]
 
 end ReactiveEulerState
@@ -525,13 +549,14 @@ noncomputable def coordRotMatrix (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 lemma coordRotMatrix_def (θ : ℝ) :
     coordRotMatrix θ = Matrix.of fun i j ↦ match i.1, j.1 with
-      | 0, 0 => Real.cos θ | 0, 1 => Real.sin θ | 1, 0 => -Real.sin θ | _, _ => Real.cos θ := rfl
+      | 0, 0 => Real.cos θ | 0, 1 => Real.sin θ | 1, 0 => -Real.sin θ | _, _ => Real.cos θ := by rfl
 
-@[simp, grind =] lemma coordRotMatrix_zero_zero (θ : ℝ) : coordRotMatrix θ 0 0 = Real.cos θ := rfl
-@[simp, grind =] lemma coordRotMatrix_zero_one (θ : ℝ) : coordRotMatrix θ 0 1 = Real.sin θ := rfl
+@[simp, grind =] lemma coordRotMatrix_zero_zero (θ : ℝ) :
+    coordRotMatrix θ 0 0 = Real.cos θ := by rfl
+@[simp, grind =] lemma coordRotMatrix_zero_one (θ : ℝ) : coordRotMatrix θ 0 1 = Real.sin θ := by rfl
 @[simp, grind =] lemma coordRotMatrix_one_zero (θ : ℝ) :
-    coordRotMatrix θ 1 0 = -Real.sin θ := rfl
-@[simp, grind =] lemma coordRotMatrix_one_one (θ : ℝ) : coordRotMatrix θ 1 1 = Real.cos θ := rfl
+    coordRotMatrix θ 1 0 = -Real.sin θ := by rfl
+@[simp, grind =] lemma coordRotMatrix_one_one (θ : ℝ) : coordRotMatrix θ 1 1 = Real.cos θ := by rfl
 
 /-- Five-dimensional conservative-state block rotation matrix
 `T_5(θ) = diag(1, coordRotMatrix θ, 1, 1)` acting on `(ρ, ρ u, ρ v, E, ρ Y)^T`. -/
@@ -543,7 +568,7 @@ noncomputable def stateRotMatrix (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
 lemma stateRotMatrix_def (θ : ℝ) :
     stateRotMatrix θ = Matrix.of fun i j ↦ match i.1, j.1 with
       | 0, 0 => 1 | 1, 1 => Real.cos θ | 1, 2 => Real.sin θ | 2, 1 => -Real.sin θ
-      | 2, 2 => Real.cos θ | 3, 3 => 1 | 4, 4 => 1 | _, _ => 0 := rfl
+      | 2, 2 => Real.cos θ | 3, 3 => 1 | 4, 4 => 1 | _, _ => 0 := by rfl
 
 @[simp, grind =] lemma coordRotMatrix_zero : coordRotMatrix 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -644,10 +669,10 @@ lemma stateRotMatrix_def (θ : ℝ) :
     rw [hc1, Matrix.det_fin_three]; simp [Matrix.of_apply]
   have hB1 : B1.det = Real.cos θ ^ 2 + Real.sin θ ^ 2 := by
     rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
-    have h00 : B1 0 0 = Real.cos θ := rfl
-    have h01 : B1 0 1 = Real.sin θ := rfl
-    have h02 : B1 0 2 = 0 := rfl
-    have h03 : B1 0 3 = 0 := rfl
+    have h00 : B1 0 0 = Real.cos θ := by rfl
+    have h01 : B1 0 1 = Real.sin θ := by rfl
+    have h02 : B1 0 2 = 0 := by rfl
+    have h03 : B1 0 3 = 0 := by rfl
     rw [h00, h01, h02, h03, hdet0, hdet1]
     simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, mul_zero, one_mul]
     ring
@@ -858,12 +883,12 @@ noncomputable def rotatedSpatialField (θ : ℝ) (V : (Fin 2 → ℝ) → (Fin 5
   stateRotMatrix θ *ᵥ V (coordRotMatrix (-θ) *ᵥ xyHat)
 
 lemma rotatedSpatialField_def (θ : ℝ) (V : (Fin 2 → ℝ) → (Fin 5 → ℝ)) :
-    rotatedSpatialField θ V = fun xyHat ↦ stateRotMatrix θ *ᵥ V (coordRotMatrix (-θ) *ᵥ xyHat) :=
+    rotatedSpatialField θ V = fun xyHat ↦ stateRotMatrix θ *ᵥ V (coordRotMatrix (-θ) *ᵥ xyHat) := by
   rfl
 
 @[simp, grind =] lemma rotatedSpatialField_apply (θ : ℝ) (V : (Fin 2 → ℝ) → (Fin 5 → ℝ))
     (xyHat : Fin 2 → ℝ) :
-    rotatedSpatialField θ V xyHat = stateRotMatrix θ *ᵥ V (coordRotMatrix (-θ) *ᵥ xyHat) := rfl
+    rotatedSpatialField θ V xyHat = stateRotMatrix θ *ᵥ V (coordRotMatrix (-θ) *ᵥ xyHat) := by rfl
 
 @[simp, grind =] lemma rotatedSpatialField_zero (V : (Fin 2 → ℝ) → (Fin 5 → ℝ)) :
     rotatedSpatialField 0 V = V := by ext xy k; simp [rotatedSpatialField]
@@ -879,11 +904,11 @@ noncomputable def rotatedEulerField (θ : ℝ) (U : ℝ → (Fin 2 → ℝ) → 
   rotatedSpatialField θ (U t) xyHat
 
 lemma rotatedEulerField_def (θ : ℝ) (U : ℝ → (Fin 2 → ℝ) → (Fin 5 → ℝ)) :
-    rotatedEulerField θ U = fun t ↦ rotatedSpatialField θ (U t) := rfl
+    rotatedEulerField θ U = fun t ↦ rotatedSpatialField θ (U t) := by rfl
 
 @[simp, grind =] lemma rotatedEulerField_apply (θ : ℝ) (U : ℝ → (Fin 2 → ℝ) → (Fin 5 → ℝ))
     (t : ℝ) (xyHat : Fin 2 → ℝ) :
-    rotatedEulerField θ U t xyHat = stateRotMatrix θ *ᵥ U t (coordRotMatrix (-θ) *ᵥ xyHat) := rfl
+    rotatedEulerField θ U t xyHat = stateRotMatrix θ *ᵥ U t (coordRotMatrix (-θ) *ᵥ xyHat) := by rfl
 
 @[simp, grind =] lemma rotatedEulerField_neg (θ : ℝ) (U : ℝ → (Fin 2 → ℝ) → (Fin 5 → ℝ)) :
     rotatedEulerField (-θ) (rotatedEulerField θ U) = U := by ext t xy k; simp
@@ -1154,14 +1179,36 @@ theorem isReactiveEulerSolution2D_univ_rotatedEulerField_iff (γ q Ktilde Ttilde
       exact sub_eq_zero.mp h'
     · intro h
       rw [← sub_eq_zero, hres, sub_eq_zero.mpr h, Matrix.mulVec_zero]
-  constructor
-  · intro hU t xyHat _; exact (hres_iff t xyHat).mpr (hU t _ (Set.mem_univ _))
-  · intro hUhat t xy _
-    have hback : coordRotMatrix (-θ) *ᵥ (coordRotMatrix θ *ᵥ xy) = xy := by
+  refine ⟨fun hU ↦ ⟨hU.1, fun t xyHat _ ↦ ?_⟩, fun hUhat ↦ ⟨hUhat.1, fun t xy _ ↦ ?_⟩⟩
+  · have hmem := hU.2 t (coordRotMatrix (-θ) *ᵥ xyHat) (Set.mem_univ _)
+    have hdiff_rot : DifferentiableAt ℝ (rotatedSpatialField θ (U t)) xyHat :=
+      (hasFDerivAt_rotatedSpatialField θ (hxy t (coordRotMatrix (-θ) *ᵥ xyHat))).differentiableAt
+    have hρ_rot : rotatedEulerField θ U t xyHat 0 ≠ 0 := by
+      simpa [rotatedEulerField_apply] using hρ t (coordRotMatrix (-θ) *ᵥ xyHat)
+    have hT_rot : eulerTemperature γ q (rotatedEulerField θ U t xyHat) ≠ 0 := by
+      simpa [rotatedEulerField_apply] using hmem.2.1
+    have hdt_rot : DifferentiableAt ℝ (fun τ ↦ rotatedEulerField θ U τ xyHat) t :=
+      (hasDerivAt_mulVecLeft (stateRotMatrix θ)
+        (ht (coordRotMatrix (-θ) *ᵥ xyHat) t).hasDerivAt).differentiableAt
+    have hdx_rot : DifferentiableAt ℝ
+        (fun s ↦ eulerFluxX γ q (rotatedEulerField θ U t ![s, xyHat 1])) (xyHat 0) :=
+      (hasDerivAt_eulerFluxX_xSlice γ q hdiff_rot hρ_rot).differentiableAt
+    have hdy_rot : DifferentiableAt ℝ
+        (fun s ↦ eulerFluxY γ q (rotatedEulerField θ U t ![xyHat 0, s])) (xyHat 1) :=
+      (hasDerivAt_eulerFluxY_ySlice γ q hdiff_rot hρ_rot).differentiableAt
+    exact ⟨hρ_rot, hT_rot, hdt_rot, hdx_rot, hdy_rot, (hres_iff t xyHat).mpr hmem.2.2.2.2.2⟩
+  · have hback : coordRotMatrix (-θ) *ᵥ (coordRotMatrix θ *ᵥ xy) = xy := by
       rw [Matrix.mulVec_mulVec, coordRotMatrix_neg_mul, Matrix.one_mulVec]
-    have h1 := (hres_iff t (coordRotMatrix θ *ᵥ xy)).mp
-      (hUhat t (coordRotMatrix θ *ᵥ xy) (Set.mem_univ _))
-    rwa [hback] at h1
+    have hmem := hUhat.2 t (coordRotMatrix θ *ᵥ xy) (Set.mem_univ _)
+    have hT : eulerTemperature γ q (U t xy) ≠ 0 := by
+      simpa [rotatedEulerField_apply, hback] using hmem.2.1
+    have hdx : DifferentiableAt ℝ (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) :=
+      (hasDerivAt_eulerFluxX_xSlice γ q (hxy t xy) (hρ t xy)).differentiableAt
+    have hdy : DifferentiableAt ℝ (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) :=
+      (hasDerivAt_eulerFluxY_ySlice γ q (hxy t xy) (hρ t xy)).differentiableAt
+    have h1 := (hres_iff t (coordRotMatrix θ *ᵥ xy)).mp hmem.2.2.2.2.2
+    rw [hback] at h1
+    exact ⟨hρ t xy, hT, ht xy t, hdx, hdy, h1⟩
 
 /-- **Domain-local rotational invariance of 2D reactive Euler solutions**: on any spatial domain
 `Ω ⊆ ℝ^2`, `U` satisfies `IsReactiveEulerSolution2D` on `Ω` if and only if `rotatedEulerField θ U`
@@ -1177,31 +1224,61 @@ theorem isReactiveEulerSolution2D_rotatedEulerField_image_iff (γ q Ktilde Ttild
   have hback : ∀ xy : Fin 2 → ℝ, coordRotMatrix (-θ) *ᵥ (coordRotMatrix θ *ᵥ xy) = xy :=
     fun xy ↦ by rw [Matrix.mulVec_mulVec, coordRotMatrix_neg_mul, Matrix.one_mulVec]
   constructor
-  · intro hU t xyHat hmem
+  · intro hU
+    refine ⟨hU.1, fun t xyHat hmem ↦ ?_⟩
     rcases hmem with ⟨xy, hxy_mem, rfl⟩
+    have hUxy := hU.2 t xy hxy_mem
     have hres := reactiveEulerResidual2D_rotatedEulerField γ q Ktilde Ttilde θ
       (by rw [hback]; exact ht xy hxy_mem t)
       (by rw [hback]; exact hxy t xy hxy_mem)
       (by rw [hback]; exact hρ t xy hxy_mem)
     rw [hback] at hres
-    rw [← sub_eq_zero, hres, sub_eq_zero.mpr (hU t xy hxy_mem), Matrix.mulVec_zero]
-  · intro hUhat t xy hxy_mem
+    have hdiff_rot : DifferentiableAt ℝ (rotatedSpatialField θ (U t)) (coordRotMatrix θ *ᵥ xy) :=
+      (hasFDerivAt_rotatedSpatialField θ
+        (by rw [hback]; exact hxy t xy hxy_mem)).differentiableAt
+    have hρ_rot : rotatedEulerField θ U t (coordRotMatrix θ *ᵥ xy) 0 ≠ 0 := by
+      simpa [rotatedEulerField_apply, hback] using hρ t xy hxy_mem
+    have hT_rot : eulerTemperature γ q (rotatedEulerField θ U t (coordRotMatrix θ *ᵥ xy)) ≠ 0 := by
+      simpa [rotatedEulerField_apply, hback] using hUxy.2.1
+    have hdt_rot : DifferentiableAt ℝ
+        (fun τ ↦ rotatedEulerField θ U τ (coordRotMatrix θ *ᵥ xy)) t := by
+      simpa [rotatedEulerField_apply, hback] using
+        (hasDerivAt_mulVecLeft (stateRotMatrix θ) (ht xy hxy_mem t).hasDerivAt).differentiableAt
+    have hdx_rot : DifferentiableAt ℝ
+        (fun s ↦ eulerFluxX γ q (rotatedEulerField θ U t ![s, (coordRotMatrix θ *ᵥ xy) 1]))
+        ((coordRotMatrix θ *ᵥ xy) 0) :=
+      (hasDerivAt_eulerFluxX_xSlice γ q hdiff_rot hρ_rot).differentiableAt
+    have hdy_rot : DifferentiableAt ℝ
+        (fun s ↦ eulerFluxY γ q (rotatedEulerField θ U t ![(coordRotMatrix θ *ᵥ xy) 0, s]))
+        ((coordRotMatrix θ *ᵥ xy) 1) :=
+      (hasDerivAt_eulerFluxY_ySlice γ q hdiff_rot hρ_rot).differentiableAt
+    refine ⟨hρ_rot, hT_rot, hdt_rot, hdx_rot, hdy_rot, ?_⟩
+    rw [← sub_eq_zero, hres, sub_eq_zero.mpr hUxy.2.2.2.2.2, Matrix.mulVec_zero]
+  · intro hUhat
+    refine ⟨hUhat.1, fun t xy hxy_mem ↦ ?_⟩
+    have hUhatxy := hUhat.2 t (coordRotMatrix θ *ᵥ xy) ⟨xy, hxy_mem, rfl⟩
     have hres := reactiveEulerResidual2D_rotatedEulerField γ q Ktilde Ttilde θ
       (by rw [hback]; exact ht xy hxy_mem t)
       (by rw [hback]; exact hxy t xy hxy_mem)
       (by rw [hback]; exact hρ t xy hxy_mem)
     rw [hback] at hres
+    have hT : eulerTemperature γ q (U t xy) ≠ 0 := by
+      simpa [rotatedEulerField_apply, hback] using hUhatxy.2.1
+    have hdx : DifferentiableAt ℝ (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) :=
+      (hasDerivAt_eulerFluxX_xSlice γ q (hxy t xy hxy_mem) (hρ t xy hxy_mem)).differentiableAt
+    have hdy : DifferentiableAt ℝ (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) :=
+      (hasDerivAt_eulerFluxY_ySlice γ q (hxy t xy hxy_mem) (hρ t xy hxy_mem)).differentiableAt
     have hzero : stateRotMatrix θ *ᵥ
         (deriv (fun τ ↦ U τ xy) t +
           deriv (fun s ↦ eulerFluxX γ q (U t ![s, xy 1])) (xy 0) +
           deriv (fun s ↦ eulerFluxY γ q (U t ![xy 0, s])) (xy 1) -
           eulerArrheniusSource Ktilde Ttilde γ q (U t xy)) = 0 := by
       rw [← hres, sub_eq_zero]
-      exact hUhat t (coordRotMatrix θ *ᵥ xy) ⟨xy, hxy_mem, rfl⟩
+      exact hUhatxy.2.2.2.2.2
     have hzero' := congrArg (stateRotMatrix (-θ) *ᵥ ·) hzero
     rw [Matrix.mulVec_mulVec, stateRotMatrix_neg_mul, Matrix.one_mulVec, Matrix.mulVec_zero]
       at hzero'
-    exact sub_eq_zero.mp hzero'
+    exact ⟨hρ t xy hxy_mem, hT, ht xy hxy_mem t, hdx, hdy, sub_eq_zero.mp hzero'⟩
 
 end DifferentialCovariance
 

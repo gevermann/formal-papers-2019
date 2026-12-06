@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_1904_10985.LOCC
+import Papers.arxiv_1904_10985.MatrixSum
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.PosSemidefTrace
 import Mathlib.Analysis.Matrix.Normed
 

@@ -46,7 +46,7 @@ the time-varying network setups used in Section 5 of Romao, Margellos, Notarstef
 Papachristodoulou (`arXiv:1909.04351v2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -107,7 +107,7 @@ theorem networkWeightAssump_avgMatrixTwo :
   · simp only [Fin.sum_univ_two, avgMatrixTwo_apply]; norm_num
 
 /-- Complete-graph uniform averaging matrix on `m` agents with entries `(m : ℝ)⁻¹`. -/
-noncomputable def completeAvgMatrix (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
+@[expose] noncomputable def completeAvgMatrix (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun _ _ ↦ (m : ℝ)⁻¹
 
 /-- Definitional unfolding of `completeAvgMatrix`. -/
@@ -143,7 +143,7 @@ theorem networkWeightAssump_completeAvgMatrix {m : ℕ} (hm : 2 ≤ m) :
 
 /-- Time-varying `T`-periodic averaging network on `m` agents that performs complete averaging
 `completeAvgMatrix m` when `k % T = 0` and holds local states (`1`) otherwise. -/
-noncomputable def periodicCompleteMatrix (m T : ℕ) (k : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
+@[expose] noncomputable def periodicCompleteMatrix (m T : ℕ) (k : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
   if k % T = 0 then completeAvgMatrix m else 1
 
 /-- Definitional unfolding of `periodicCompleteMatrix`. -/

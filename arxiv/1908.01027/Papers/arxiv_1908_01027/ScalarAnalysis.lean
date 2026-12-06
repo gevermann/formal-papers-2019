@@ -82,21 +82,21 @@ method (SSP-RK3) on one-dimensional linear and nonlinear scalar conservation law
 ## Source correspondence
 
 `BC_HRS.tex` (`arXiv:1908.01027v1`, Section 4):
-- Equations `\eqref{4-00}`, `\eqref{4-00a}`–`\eqref{4-00c}`: `explicitIMEXTableau`,
+- Equations Eq. (4.2), Eqs. (4.2a)–(4.2c): `explicitIMEXTableau`,
   `shuOsherRK3Stages_one`, `shuOsherRK3Stages_two`, `shuOsherRK3Stages_three`,
   `isIMEXHyperbolicStage1D_explicitIMEXTableau_shuOsherRK3`,
   `imexHyperbolicStep1D_explicitIMEXTableau_shuOsherRK3`.
-- Subsection 4.1, `\eqref{4-0}` and `\eqref{4-1}`–`\eqref{4-4}`:
+- Subsection 4.1, Eq. (4.1) and Eqs. (4.3)–(4.6):
   `IsScalarConservationSolution1D`, `linear_ilw_derivs_of_solution`,
   `isBigO_wenoExtrapDeriv_two_sub_advection`.
-- Subsection 4.1, `\eqref{4-5}`–`\eqref{4-9}`: `linearStage1Boundary`,
+- Subsection 4.1, Eqs. (4.7)–(4.11): `linearStage1Boundary`,
   `linearStage1DerivBoundary`, `linearStage2Boundary`, `carpenterStage1BC`, `carpenterStage2BC`,
   `linearStage1Boundary_eq_carpenterStage1BC`, `deriv_linearStage1_eq`,
   `linearStage1DerivBoundary_eq`, `linearStage2Boundary_eq`,
   `linearStage2Boundary_ilw_eq_carpenterStage2BC`, `isBigO_linearStage2Boundary_weno_sub`,
   `linearAdvection_stage1_unscaled_counterexample`,
   `linearAdvection_stage2_extra_dt_counterexample`.
-- Subsection 4.2, `\eqref{4-10}`–`\eqref{4-13}`: `nonlinearILWFirst`, `nonlinearILWSecond`,
+- Subsection 4.2, Eqs. (4.12)–(4.15): `nonlinearILWFirst`, `nonlinearILWSecond`,
   `nonlinear_ilw_derivs_of_solution`, `nonlinearStage1Boundary`, `nonlinearStage1DerivBoundary`,
   `nonlinearStage2Boundary`, `nonlinearStage1Boundary_eq`, `nonlinearStage1DerivBoundary_eq`,
   `nonlinearStage2Boundary_eq`, `nonlinearStage2Boundary_affine`, `nonlinearStage2Boundary_id`,
@@ -106,26 +106,24 @@ method (SSP-RK3) on one-dimensional linear and nonlinear scalar conservation law
 
 Two typographical slips appear in intermediate displayed equations of Section 4.1 of
 `arXiv:1908.01027v1`:
-1. In Eq. (4.7) (`\eqref{4-5}`, line 510), the middle expression $u^n_b - \partial_x u^n_b$
-omits the
+1. In Eq. (4.7) (line 510), the middle expression $u^n_b - \partial_x u^n_b$ omits the
    time-step factor $\Delta t$ present in Eq. (4.2a); the intended formula is
    $u^n_b - \Delta t\,\partial_x u^n_b$, which equals $g(t_n) + \Delta t\,g'(t_n)$
    (`linearStage1Boundary_eq_carpenterStage1BC`), whereas the unscaled middle expression fails
    on $u(t, x) = (t - x)^2$ at $t_n = 1$, $\Delta t = 1/2$
    (`linearAdvection_stage1_unscaled_counterexample`).
-2. In Eq. (4.9) (`\eqref{4-7}`, line 527), the right-hand side contains a duplicated $\Delta t$
-factor in
+2. In Eq. (4.9) (line 527), the right-hand side contains a duplicated $\Delta t$ factor in
    $\frac{1}{4}\Delta t^2 \Delta t\,u^{n,(2)}_b$; the intended coefficient is
    $\frac{1}{4}\Delta t^2\,u^{n,(2)}_b$ (`linearStage2Boundary_eq`), and the duplicated factor
    fails on $u(t, x) = (t - x)^2$ at $t_n = 1$, $\Delta t = 1/2$
    (`linearAdvection_stage2_extra_dt_counterexample`).
 -/
 
-@[expose] public section
-
-open Asymptotics Filter Topology
+public section
 
 namespace Papers.arxiv_1908_01027
+
+open Asymptotics Filter Topology
 
 /-! ### 1. Explicit Third-Order SSP-RK3 Scheme and Zero-Implicit IMEX Embedding -/
 
@@ -135,11 +133,11 @@ section ExplicitSSPRK3
 implicit constituent `(0, 0, 0)` vanishes identically. -/
 def explicitIMEXTableau {s : ℕ} (T : ButcherTableau s) : IMEXButcherTableau s := ⟨⟨0, 0, 0⟩, T⟩
 lemma explicitIMEXTableau_def {s : ℕ} (T : ButcherTableau s) :
-    explicitIMEXTableau T = ⟨⟨0, 0, 0⟩, T⟩ := rfl
+    explicitIMEXTableau T = ⟨⟨0, 0, 0⟩, T⟩ := by rfl
 @[simp, grind =] lemma explicitIMEXTableau_implicit {s : ℕ} (T : ButcherTableau s) :
-    (explicitIMEXTableau T).implicit = ⟨0, 0, 0⟩ := rfl
+    (explicitIMEXTableau T).implicit = ⟨0, 0, 0⟩ := by rfl
 @[simp, grind =] lemma explicitIMEXTableau_explicit {s : ℕ} (T : ButcherTableau s) :
-    (explicitIMEXTableau T).explicit = T := rfl
+    (explicitIMEXTableau T).explicit = T := by rfl
 
 /-- If `T` is explicit, its zero-implicit embedding `explicitIMEXTableau T` is DIRK–explicit. -/
 theorem explicitIMEXTableau_isDIRKExplicit {s : ℕ} {T : ButcherTableau s} (hT : T.IsExplicit) :
@@ -258,24 +256,37 @@ section ScalarConservationLaw
 /-- A spacetime state `u : ℝ → ℝ → ℝ` solves the one-dimensional scalar conservation law
 $\partial_t u + \partial_x f(u) = 0$ on a spatial set `Ω : Set ℝ`. -/
 def IsScalarConservationSolution1D (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (Ω : Set ℝ) : Prop :=
-  ∀ t : ℝ, ∀ x ∈ Ω, deriv (fun τ ↦ u τ x) t + deriv (fun ξ ↦ f (u t ξ)) x = 0
+  ∀ t : ℝ, ∀ x ∈ Ω,
+    DifferentiableAt ℝ (fun τ ↦ u τ x) t ∧
+      DifferentiableAt ℝ (fun ξ ↦ f (u t ξ)) x ∧
+      deriv (fun τ ↦ u τ x) t + deriv (fun ξ ↦ f (u t ξ)) x = 0
 lemma isScalarConservationSolution1D_def (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (Ω : Set ℝ) :
     IsScalarConservationSolution1D f u Ω =
-      ∀ t : ℝ, ∀ x ∈ Ω, deriv (fun τ ↦ u τ x) t + deriv (fun ξ ↦ f (u t ξ)) x = 0 := rfl
+      ∀ t : ℝ, ∀ x ∈ Ω,
+        DifferentiableAt ℝ (fun τ ↦ u τ x) t ∧
+          DifferentiableAt ℝ (fun ξ ↦ f (u t ξ)) x ∧
+          deriv (fun τ ↦ u τ x) t + deriv (fun ξ ↦ f (u t ξ)) x = 0 := by rfl
 @[simp, grind =] lemma isScalarConservationSolution1D_iff {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     {Ω : Set ℝ} :
     IsScalarConservationSolution1D f u Ω ↔
-      ∀ t : ℝ, ∀ x ∈ Ω, deriv (fun τ ↦ u τ x) t + deriv (fun ξ ↦ f (u t ξ)) x = 0 := Iff.rfl
+      ∀ t : ℝ, ∀ x ∈ Ω,
+        DifferentiableAt ℝ (fun τ ↦ u τ x) t ∧
+          DifferentiableAt ℝ (fun ξ ↦ f (u t ξ)) x ∧
+          deriv (fun τ ↦ u τ x) t + deriv (fun ξ ↦ f (u t ξ)) x = 0 := by rfl
+
+private lemma differentiableAt_const_fin1 (φ : ℝ → ℝ) (t : ℝ) :
+    DifferentiableAt ℝ (fun τ (_ : Fin 1) ↦ φ τ) t ↔ DifferentiableAt ℝ φ t := by
+  let L₁ : ℝ →L[ℝ] (Fin 1 → ℝ) := ContinuousLinearMap.pi fun _ ↦ ContinuousLinearMap.id ℝ ℝ
+  let L₀ : (Fin 1 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (0 : Fin 1)
+  exact ⟨fun h ↦ L₀.differentiableAt.comp t h, fun h ↦ L₁.differentiableAt.comp t h⟩
 
 private lemma deriv_const_fin1 (φ : ℝ → ℝ) (t : ℝ) :
     deriv (fun τ (_ : Fin 1) ↦ φ τ) t = fun _ ↦ deriv φ t := by
   let L₁ : ℝ →L[ℝ] (Fin 1 → ℝ) := ContinuousLinearMap.pi fun _ ↦ ContinuousLinearMap.id ℝ ℝ
-  let L₀ : (Fin 1 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (0 : Fin 1)
-  have hdiff_iff : DifferentiableAt ℝ (fun τ (_ : Fin 1) ↦ φ τ) t ↔ DifferentiableAt ℝ φ t :=
-    ⟨fun h ↦ L₀.differentiableAt.comp t h, fun h ↦ L₁.differentiableAt.comp t h⟩
   by_cases hφ : DifferentiableAt ℝ φ t
   · exact (L₁.hasFDerivAt.comp_hasDerivAt t hφ.hasDerivAt).deriv
-  · have hφ' : ¬ DifferentiableAt ℝ (fun τ (_ : Fin 1) ↦ φ τ) t := fun h ↦ hφ (hdiff_iff.mp h)
+  · have hφ' : ¬ DifferentiableAt ℝ (fun τ (_ : Fin 1) ↦ φ τ) t :=
+      fun h ↦ hφ ((differentiableAt_const_fin1 φ t).mp h)
     rw [deriv_zero_of_not_differentiableAt hφ', deriv_zero_of_not_differentiableAt hφ]; rfl
 
 /-- Exact bridge between `IsScalarConservationSolution1D` and the 1-component vector hyperbolic
@@ -287,8 +298,11 @@ theorem isScalarConservationSolution1D_iff_isHyperbolicSourceSolution1D
         (fun t x _ ↦ u t x) Ω := by
   rw [isScalarConservationSolution1D_iff, isHyperbolicSourceSolution1D_iff]
   refine forall_congr' fun t ↦ forall_congr' fun x ↦ imp_congr_right fun _ ↦ ?_
-  rw [deriv_const_fin1 (fun τ ↦ u τ x) t, deriv_const_fin1 (fun ξ ↦ f (u t ξ)) x]
-  exact ⟨fun h ↦ by ext _; exact h, fun h ↦ congrFun h 0⟩
+  rw [differentiableAt_const_fin1 (fun τ ↦ u τ x) t,
+    differentiableAt_const_fin1 (fun ξ ↦ f (u t ξ)) x,
+    deriv_const_fin1 (fun τ ↦ u τ x) t, deriv_const_fin1 (fun ξ ↦ f (u t ξ)) x]
+  exact and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    ⟨fun h ↦ by ext _; exact h, fun h ↦ congrFun h 0⟩
 
 /-- Every differentiable profile `g : ℝ → ℝ` induces a transport-wave solution
 `u(t, x) = g(t - x)` of linear advection $\partial_t u + \partial_x u = 0$ on any spatial set `Ω`
@@ -304,6 +318,7 @@ theorem transportWave_isScalarConservationSolution1D {g : ℝ → ℝ}
   have hx : HasDerivAt (fun ξ ↦ g (t - ξ)) (-deriv g (t - x)) x := by
     have h := (hg (t - x)).hasDerivAt.comp x ((hasDerivAt_id' x).const_sub t)
     rw [mul_neg, mul_one] at h; exact h
+  refine ⟨ht.differentiableAt, hx.differentiableAt, ?_⟩
   rw [ht.deriv, show (fun ξ ↦ id (g (t - ξ))) = fun ξ ↦ g (t - ξ) from rfl, hx.deriv]; ring
 
 end ScalarConservationLaw
@@ -492,7 +507,7 @@ theorem linear_ilw_derivs_of_solution {u : ℝ → ℝ → ℝ} {g : ℝ → ℝ
     rw [iteratedDeriv_succ, iteratedDeriv_one, show deriv (id : ℝ → ℝ) = fun _ ↦ 1 from
       funext fun _ ↦ by simp, deriv_const']
   have hilw := ilw_derivs_of_local_solution zero_lt_one contDiff_id.contDiffAt hu.contDiffAt
-    (fun t _ x hx ↦ isScalarConservationSolution1D_iff.mp hSol t x hx) h0 hΩ
+    (fun t _ x hx ↦ (isScalarConservationSolution1D_iff.mp hSol t x hx).2.2) h0 hΩ
     (fun t _ ↦ hBC t) (by linarith [hdf])
   rw [hdf, hd2f] at hilw
   refine ⟨hBC tn, ?_, ?_⟩
@@ -523,17 +538,17 @@ section LinearStageBoundaries
 /-- First-stage boundary value formula for linear advection: $u^n_b - \Delta t\,u^{n,(1)}_b$. -/
 noncomputable def linearStage1Boundary (ub0 ub1 dt : ℝ) : ℝ := ub0 - dt * ub1
 lemma linearStage1Boundary_def (ub0 ub1 dt : ℝ) :
-    linearStage1Boundary ub0 ub1 dt = ub0 - dt * ub1 := rfl
+    linearStage1Boundary ub0 ub1 dt = ub0 - dt * ub1 := by rfl
 @[simp, grind =] lemma linearStage1Boundary_apply (ub0 ub1 dt : ℝ) :
-    linearStage1Boundary ub0 ub1 dt = ub0 - dt * ub1 := rfl
+    linearStage1Boundary ub0 ub1 dt = ub0 - dt * ub1 := by rfl
 
 /-- First-stage boundary spatial derivative formula for linear advection:
 $u^{n,(1)}_b - \Delta t\,u^{n,(2)}_b$. -/
 noncomputable def linearStage1DerivBoundary (ub1 ub2 dt : ℝ) : ℝ := ub1 - dt * ub2
 lemma linearStage1DerivBoundary_def (ub1 ub2 dt : ℝ) :
-    linearStage1DerivBoundary ub1 ub2 dt = ub1 - dt * ub2 := rfl
+    linearStage1DerivBoundary ub1 ub2 dt = ub1 - dt * ub2 := by rfl
 @[simp, grind =] lemma linearStage1DerivBoundary_apply (ub1 ub2 dt : ℝ) :
-    linearStage1DerivBoundary ub1 ub2 dt = ub1 - dt * ub2 := rfl
+    linearStage1DerivBoundary ub1 ub2 dt = ub1 - dt * ub2 := by rfl
 
 /-- Second-stage boundary value formula for linear advection:
 $\frac{3}{4} u^n_b + \frac{1}{4} u^{(1)}_b - \frac{1}{4} \Delta t\,u^{(1),(1)}_b$. -/
@@ -541,18 +556,18 @@ noncomputable def linearStage2Boundary (ub0 ub1Stage ub1StageDeriv dt : ℝ) : �
   (3 / 4) * ub0 + (1 / 4) * ub1Stage - (1 / 4) * dt * ub1StageDeriv
 lemma linearStage2Boundary_def (ub0 ub1Stage ub1StageDeriv dt : ℝ) :
     linearStage2Boundary ub0 ub1Stage ub1StageDeriv dt =
-      (3 / 4) * ub0 + (1 / 4) * ub1Stage - (1 / 4) * dt * ub1StageDeriv := rfl
+      (3 / 4) * ub0 + (1 / 4) * ub1Stage - (1 / 4) * dt * ub1StageDeriv := by rfl
 @[simp, grind =] lemma linearStage2Boundary_apply (ub0 ub1Stage ub1StageDeriv dt : ℝ) :
     linearStage2Boundary ub0 ub1Stage ub1StageDeriv dt =
-      (3 / 4) * ub0 + (1 / 4) * ub1Stage - (1 / 4) * dt * ub1StageDeriv := rfl
+      (3 / 4) * ub0 + (1 / 4) * ub1Stage - (1 / 4) * dt * ub1StageDeriv := by rfl
 
 /-- First intermediate-stage boundary condition of Carpenter–Gottlieb–Abarbanel–Don:
 $g(t_n) + \Delta t\,g'(t_n)$. -/
 noncomputable def carpenterStage1BC (g : ℝ → ℝ) (tn dt : ℝ) : ℝ := g tn + dt * deriv g tn
 lemma carpenterStage1BC_def (g : ℝ → ℝ) (tn dt : ℝ) :
-    carpenterStage1BC g tn dt = g tn + dt * deriv g tn := rfl
+    carpenterStage1BC g tn dt = g tn + dt * deriv g tn := by rfl
 @[simp, grind =] lemma carpenterStage1BC_apply (g : ℝ → ℝ) (tn dt : ℝ) :
-    carpenterStage1BC g tn dt = g tn + dt * deriv g tn := rfl
+    carpenterStage1BC g tn dt = g tn + dt * deriv g tn := by rfl
 
 /-- Second intermediate-stage boundary condition of Carpenter–Gottlieb–Abarbanel–Don:
 $g(t_n) + \frac{1}{2}\Delta t\,g'(t_n) + \frac{1}{4}\Delta t^2\,g''(t_n)$. -/
@@ -560,10 +575,10 @@ noncomputable def carpenterStage2BC (g : ℝ → ℝ) (tn dt : ℝ) : ℝ :=
   g tn + (1 / 2) * dt * deriv g tn + (1 / 4) * dt ^ 2 * iteratedDeriv 2 g tn
 lemma carpenterStage2BC_def (g : ℝ → ℝ) (tn dt : ℝ) :
     carpenterStage2BC g tn dt =
-      g tn + (1 / 2) * dt * deriv g tn + (1 / 4) * dt ^ 2 * iteratedDeriv 2 g tn := rfl
+      g tn + (1 / 2) * dt * deriv g tn + (1 / 4) * dt ^ 2 * iteratedDeriv 2 g tn := by rfl
 @[simp, grind =] lemma carpenterStage2BC_apply (g : ℝ → ℝ) (tn dt : ℝ) :
     carpenterStage2BC g tn dt =
-      g tn + (1 / 2) * dt * deriv g tn + (1 / 4) * dt ^ 2 * iteratedDeriv 2 g tn := rfl
+      g tn + (1 / 2) * dt * deriv g tn + (1 / 4) * dt ^ 2 * iteratedDeriv 2 g tn := by rfl
 
 /-- First-stage boundary identity: substituting $u^n_b = g(t_n)$ and $u^{n,(1)}_b = -g'(t_n)$
 into `linearStage1Boundary` yields `carpenterStage1BC g tn dt`. -/
@@ -751,7 +766,7 @@ theorem linearAdvection_stage2_extra_dt_counterexample :
 
 end ErrataCounterexamples
 
-/-! ### 4. Nonlinear Scalar Conservation Laws (`\eqref{4-10}`–`\eqref{4-13}`) -/
+/-! ### 4. Nonlinear Scalar Conservation Laws (Eqs. (4.12)–(4.15)) -/
 
 section NonlinearScalarLaw
 
@@ -759,9 +774,9 @@ section NonlinearScalarLaw
 with $u(t, 0) = g(t)$: $-\frac{g'(t_n)}{f'(g(t_n))}$. -/
 noncomputable def nonlinearILWFirst (f g : ℝ → ℝ) (tn : ℝ) : ℝ := -deriv g tn / deriv f (g tn)
 lemma nonlinearILWFirst_def (f g : ℝ → ℝ) (tn : ℝ) :
-    nonlinearILWFirst f g tn = -deriv g tn / deriv f (g tn) := rfl
+    nonlinearILWFirst f g tn = -deriv g tn / deriv f (g tn) := by rfl
 @[simp, grind =] lemma nonlinearILWFirst_apply (f g : ℝ → ℝ) (tn : ℝ) :
-    nonlinearILWFirst f g tn = -deriv g tn / deriv f (g tn) := rfl
+    nonlinearILWFirst f g tn = -deriv g tn / deriv f (g tn) := by rfl
 
 /-- Second-order ILW spatial derivative formula at $x_b = 0$ for
 $\partial_t u + \partial_x f(u) = 0$ with $u(t, 0) = g(t)$:
@@ -772,11 +787,11 @@ noncomputable def nonlinearILWSecond (f g : ℝ → ℝ) (tn : ℝ) : ℝ :=
 lemma nonlinearILWSecond_def (f g : ℝ → ℝ) (tn : ℝ) :
     nonlinearILWSecond f g tn =
       (deriv f (g tn) * iteratedDeriv 2 g tn - 2 * iteratedDeriv 2 f (g tn) * deriv g tn ^ 2) /
-        deriv f (g tn) ^ 3 := rfl
+        deriv f (g tn) ^ 3 := by rfl
 @[simp, grind =] lemma nonlinearILWSecond_apply (f g : ℝ → ℝ) (tn : ℝ) :
     nonlinearILWSecond f g tn =
       (deriv f (g tn) * iteratedDeriv 2 g tn - 2 * iteratedDeriv 2 f (g tn) * deriv g tn ^ 2) /
-        deriv f (g tn) ^ 3 := rfl
+        deriv f (g tn) ^ 3 := by rfl
 
 /-- Local PDE-to-ILW theorem around `(tn, 0)`: if `f` is $C^2$ at `g tn`, `u` is $C^2$ at
 `(tn, 0)`, `u` solves $\partial_t u + \partial_x f(u) = 0$ on `(Ioo (tn - δ) (tn + δ)) × Ω`
@@ -807,7 +822,7 @@ theorem nonlinear_ilw_derivs_of_solution {f : ℝ → ℝ} {u : ℝ → ℝ → 
     deriv (u tn) 0 = nonlinearILWFirst f g tn ∧
       iteratedDeriv 2 (u tn) 0 = nonlinearILWSecond f g tn :=
   nonlinear_ilw_derivs_of_local_solution zero_lt_one hf.contDiffAt hu.contDiffAt
-    (fun t _ x hx ↦ isScalarConservationSolution1D_iff.mp hSol t x hx) h0 hΩ
+    (fun t _ x hx ↦ (isScalarConservationSolution1D_iff.mp hSol t x hx).2.2) h0 hΩ
     (fun t _ ↦ hBC t) hInflow
 
 /-- First-stage boundary value for the nonlinear scalar conservation law:
@@ -816,10 +831,10 @@ noncomputable def nonlinearStage1Boundary (f g : ℝ → ℝ) (tn dt : ℝ) : �
   g tn - dt * deriv f (g tn) * nonlinearILWFirst f g tn
 lemma nonlinearStage1Boundary_def (f g : ℝ → ℝ) (tn dt : ℝ) :
     nonlinearStage1Boundary f g tn dt =
-      g tn - dt * deriv f (g tn) * nonlinearILWFirst f g tn := rfl
+      g tn - dt * deriv f (g tn) * nonlinearILWFirst f g tn := by rfl
 @[simp, grind =] lemma nonlinearStage1Boundary_apply (f g : ℝ → ℝ) (tn dt : ℝ) :
     nonlinearStage1Boundary f g tn dt =
-      g tn - dt * deriv f (g tn) * nonlinearILWFirst f g tn := rfl
+      g tn - dt * deriv f (g tn) * nonlinearILWFirst f g tn := by rfl
 
 /-- First-stage boundary spatial derivative for the nonlinear scalar conservation law:
 $u^{n,(1)}_b - \Delta t\bigl(f''(g(t_n))\,(u^{n,(1)}_b)^2 + f'(g(t_n))\,u^{n,(2)}_b\bigr)$. -/
@@ -831,12 +846,12 @@ lemma nonlinearStage1DerivBoundary_def (f g : ℝ → ℝ) (tn dt : ℝ) :
     nonlinearStage1DerivBoundary f g tn dt =
       nonlinearILWFirst f g tn -
         dt * (iteratedDeriv 2 f (g tn) * nonlinearILWFirst f g tn ^ 2 +
-          deriv f (g tn) * nonlinearILWSecond f g tn) := rfl
+          deriv f (g tn) * nonlinearILWSecond f g tn) := by rfl
 @[simp, grind =] lemma nonlinearStage1DerivBoundary_apply (f g : ℝ → ℝ) (tn dt : ℝ) :
     nonlinearStage1DerivBoundary f g tn dt =
       nonlinearILWFirst f g tn -
         dt * (iteratedDeriv 2 f (g tn) * nonlinearILWFirst f g tn ^ 2 +
-          deriv f (g tn) * nonlinearILWSecond f g tn) := rfl
+          deriv f (g tn) * nonlinearILWSecond f g tn) := by rfl
 
 /-- Second-stage boundary value for the nonlinear scalar conservation law:
 $\frac{3}{4} g(t_n) + \frac{1}{4} u^{(1)}_b - \frac{1}{4}\Delta t\,f'(u^{(1)}_b)\,u^{(1),(1)}_b$. -/
@@ -848,12 +863,12 @@ lemma nonlinearStage2Boundary_def (f g : ℝ → ℝ) (tn dt : ℝ) :
     nonlinearStage2Boundary f g tn dt =
       (3 / 4) * g tn + (1 / 4) * nonlinearStage1Boundary f g tn dt -
         (1 / 4) * dt * deriv f (nonlinearStage1Boundary f g tn dt) *
-          nonlinearStage1DerivBoundary f g tn dt := rfl
+          nonlinearStage1DerivBoundary f g tn dt := by rfl
 @[simp, grind =] lemma nonlinearStage2Boundary_apply (f g : ℝ → ℝ) (tn dt : ℝ) :
     nonlinearStage2Boundary f g tn dt =
       (3 / 4) * g tn + (1 / 4) * nonlinearStage1Boundary f g tn dt -
         (1 / 4) * dt * deriv f (nonlinearStage1Boundary f g tn dt) *
-          nonlinearStage1DerivBoundary f g tn dt := rfl
+          nonlinearStage1DerivBoundary f g tn dt := by rfl
 
 /-- Bridge connecting `IsFirstBoundaryStageVal` and `IsFirstBoundaryStageDeriv` from
 `BoundaryIMEX1D` (with `ã = 1`, `a_imp = 0`, `M = 1`, and scalar flux `F(v) = f(v₀)`) to

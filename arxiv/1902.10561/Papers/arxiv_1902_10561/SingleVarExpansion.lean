@@ -40,11 +40,11 @@ and convergence / Example 2 appear in `SingleVarTaylor` and `SingleVarConvergenc
   differentiable scalar function $g$ and a $\mu$-monotonic gH-differentiable interval function
   $\hat{f}$.
 * `thm4_1_equally_monotonic`, `thm4_1_differently_monotonic`, `thm4_1_equally_monotonic_on`,
-  `thm4_1_differently_monotonic_on`: Theorem 4.1 (, Markov 1979 Theorem 7),
+  `thm4_1_differently_monotonic_on`: Theorem 4.1 (`main.tex:631-638`, Markov 1979 Theorem 7),
   gH-derivatives of $\hat{f} \oplus \hat{g}$ and $\hat{f} \ominus_{gH} \hat{g}$ for equally and
   differently $\mu$-monotonic functions.
 * `thm4_2_meanValue_Ioo`, `thm4_2_meanValue_Icc`: Theorem 4.2
-  (, Markov 1979 Theorem 9), the interval
+  (`main.tex:642-645`, Markov 1979 Theorem 9), the interval
   mean-value inclusion $\hat{f}(\beta) \ominus_{gH} \hat{f}(\alpha) \subseteq
   \bigcup_{\xi \in \Delta} (\beta - \alpha)\hat{f}'(\xi)$.
 * `thm4_3_counterexample`: counterexample to the stated hypotheses of Theorem 4.3
@@ -54,26 +54,26 @@ and convergence / Example 2 appear in `SingleVarTaylor` and `SingleVarConvergenc
 
 * `main.tex` (`arXiv:1902.10561`, lines 600–721):
   * Line 600 -> `iteratedMarkovDeriv`, `HasIteratedMarkovDerivOn`
-  * Proposition 2  -> `prop2_smul_hasMarkovDerivAt`, `prop2_smul_markovDeriv`
-  * Theorem 4.1  -> `thm4_1_equally_monotonic`,
+  * Proposition 2 (`main.tex:602-604`) -> `prop2_smul_hasMarkovDerivAt`, `prop2_smul_markovDeriv`
+  * Theorem 4.1 (`main.tex:631-638`) -> `thm4_1_equally_monotonic`,
     `thm4_1_differently_monotonic`, `thm4_1_equally_monotonic_on`,
     `thm4_1_differently_monotonic_on`
-  * Theorem 4.2  ->
-    `thm4_2_meanValue_Ioo`, `thm4_2_meanValue_Icc`
-  * Theorem 4.3  &
-    Eq. (15)  -> `thm4_3_counterexample` (repairs in `SingleVarTaylor`)
+  * Theorem 4.2 (`main.tex:642-645`) -> `thm4_2_meanValue_Ioo`, `thm4_2_meanValue_Icc`
+  * Theorem 4.3 (`main.tex:650-661`) & Eq. (15) (`main.tex:656-660`) -> `thm4_3_counterexample`
+    (repairs in `SingleVarTaylor`)
 
 ## Formalization Notes
 
-Theorem 4.3 (,
-Equation (15) ) claims the Cauchy Taylor inclusion assuming only that
-$\hat{f}, \hat{f}', \dots, \hat{f}^{(n)}$ and $\hat{\phi}_i(t) = \frac{(x-t)^{i-1}}{(i-1)!}
-\hat{f}^{(i-1)}(t)$ are $\mu$-monotonic on $[a, x]$. For $\hat{f}(t) = [t, 2 - t]$ on $[0, 1]$
-with $n = 2$, $\hat{f}, \hat{f}', \hat{f}''$ and $\hat{\phi}_1, \hat{\phi}_2$ are all
-$\mu$-monotonic (indeed $\hat{\phi}_1, \hat{\phi}_2$ are both $\mu$-decreasing), yet
+Theorem 4.3 (`main.tex:650-661`, Eq. (15) at `main.tex:656-660`) claims the Cauchy Taylor
+inclusion assuming only that $\hat{f}, \hat{f}', \dots, \hat{f}^{(n)}$ and
+$\hat{\phi}_i(t) = \frac{(x-t)^{i-1}}{(i-1)!}\hat{f}^{(i-1)}(t)$ are $\mu$-monotonic on $[a, x]$.
+For $\hat{f}(t) = [t, 2 - t]$ on $[0, 1]$ with $n = 2$, $\hat{f}, \hat{f}', \hat{f}''$ and
+$\hat{\phi}_1, \hat{\phi}_2$ are all $\mu$-monotonic (indeed $\hat{\phi}_1, \hat{\phi}_2$ are
+both $\mu$-decreasing), yet
 $\hat{f}(1) \ominus_{gH} (\hat{f}(0) \oplus \hat{f}'(0)) = [-2, 2] \not\subseteq \{0\}$
-(`thm4_3_counterexample`). Requiring $\hat{f}, \hat{f}', \dots, \hat{f}^{(n-1)}$ to be
-$\mu$-increasing restores Equation (15) (`SingleVarTaylor.thm4_3_cauchy_repair`). See
+(`thm4_3_counterexample`). Requiring $\hat{f}, \hat{f}', \dots, \hat{f}^{(n-2)}$ to be
+$\mu$-increasing restores Eq. (15) (`SingleVarTaylor.thm4_3_cauchy_repair`, with
+$\mu$-monotonicity of $\hat{f}^{(n-1)}$ additionally assumed for the Lagrange form). See
 `README.md#formalization-notes`.
 -/
 
@@ -260,11 +260,11 @@ private lemma endpoints_differentiableAt_of_isMuMonotonic1D
   · obtain ⟨h1, h2⟩ := endpoints_hasDerivAt_of_isMuDecreasing1D hΩ hf hdec
     exact ⟨h1.differentiableAt, h2.differentiableAt⟩
 
-/-! ### Proposition 2 (, lines 602–628) -/
+/-! ### Proposition 2 (`main.tex:602-628`) -/
 
-/-- **Proposition 2**: if $g : \mathbb{R} \to \mathbb{R}$ is differentiable at $x$
-and $\hat{f} : \mathbb{R} \to I(\mathbb{R})$ is gH-differentiable at $x$ and $\mu$-monotonic on a
-neighborhood $\Omega \in \mathcal{N}(x)$, then $g \hat{f}$ is gH-differentiable at $x$ with
+/-- **Proposition 2 (`main.tex:602-604`)**: if $g : \mathbb{R} \to \mathbb{R}$ is differentiable at
+$x$ and $\hat{f} : \mathbb{R} \to I(\mathbb{R})$ is gH-differentiable at $x$ and $\mu$-monotonic on
+a neighborhood $\Omega \in \mathcal{N}(x)$, then $g \hat{f}$ is gH-differentiable at $x$ with
 $(g \hat{f})'(x) = [(g \underline{f})'(x) \vee (g \overline{f})'(x)]$. -/
 theorem prop2_smul_hasMarkovDerivAt {g : ℝ → ℝ} {g' : ℝ}
     {f : ℝ → NonemptyInterval ℝ} {f' : NonemptyInterval ℝ} {Ω : Set ℝ} {x : ℝ}
@@ -279,7 +279,7 @@ theorem prop2_smul_hasMarkovDerivAt {g : ℝ → ℝ} {g' : ℝ}
     (hg.mul hsnd.hasDerivAt).differentiableAt.hasDerivAt
   simpa only [smul_def] using HasMarkovDerivAt.of_unordered_endpoints h1 h2
 
-/-- Derivative value form of Proposition 2. -/
+/-- Derivative value form of Proposition 2 (`main.tex:602-604`). -/
 theorem prop2_smul_markovDeriv {g : ℝ → ℝ} {g' : ℝ}
     {f : ℝ → NonemptyInterval ℝ} {f' : NonemptyInterval ℝ} {Ω : Set ℝ} {x : ℝ}
     (hg : HasDerivAt g g' x) (hΩ : Ω ∈ 𝓝 x) (hf : HasMarkovDerivAt f f' x)
@@ -288,7 +288,7 @@ theorem prop2_smul_markovDeriv {g : ℝ → ℝ} {g' : ℝ}
       unordered (deriv (fun t ↦ g t * (f t).fst) x) (deriv (fun t ↦ g t * (f t).snd) x) :=
   (prop2_smul_hasMarkovDerivAt hg hΩ hf hmon).markovDeriv
 
-/-! ### Theorem 4.1 (, Markov 1979 Theorem 7, lines 631–638) -/
+/-! ### Theorem 4.1 (`main.tex:631-638`, Markov 1979 Theorem 7) -/
 
 private lemma thm4_1_both_inc {f g : ℝ → NonemptyInterval ℝ}
     {f' g' : NonemptyInterval ℝ} {Ω : Set ℝ} {x : ℝ}
@@ -407,7 +407,7 @@ private lemma thm4_1_dec_inc {f g : ℝ → NonemptyInterval ℝ}
     rw [heq] at hsub
     simpa only [markovSub_def] using hsub
 
-/-- **Theorem 4.1(i) (, pointwise)**: if $\hat{f}, \hat{g}$ are gH-differentiable
+/-- **Theorem 4.1(i) (`main.tex:631-638`, pointwise)**: if $\hat{f}, \hat{g}$ are gH-differentiable
 at $x$ and equally $\mu$-monotonic on a neighborhood $\Omega \in \mathcal{N}(x)$ (both
 $\mu$-increasing or both $\mu$-decreasing), then
 $(\hat{f} \oplus \hat{g})'(x) = \hat{f}'(x) \oplus \hat{g}'(x)$ and
@@ -423,7 +423,7 @@ theorem thm4_1_equally_monotonic {f g : ℝ → NonemptyInterval ℝ}
   · exact thm4_1_both_inc hΩ hf hg hf_inc hg_inc
   · exact thm4_1_both_dec hΩ hf hg hf_dec hg_dec
 
-/-- **Theorem 4.1(ii) (, pointwise)**: if $\hat{f}, \hat{g}$ are
+/-- **Theorem 4.1(ii) (`main.tex:631-638`, pointwise)**: if $\hat{f}, \hat{g}$ are
 gH-differentiable at $x$ and differently $\mu$-monotonic on a neighborhood $\Omega \in
 \mathcal{N}(x)$, then
 $(\hat{f} \oplus \hat{g})'(x) = \hat{f}'(x) \ominus_{gH} (\ominus_{gH} \hat{g}'(x))$ and
@@ -439,8 +439,8 @@ theorem thm4_1_differently_monotonic {f g : ℝ → NonemptyInterval ℝ}
   · exact thm4_1_inc_dec hΩ hf hg hf_inc hg_dec
   · exact thm4_1_dec_inc hΩ hf hg hf_dec hg_inc
 
-/-- **Theorem 4.1(i) on an open set $\Omega$**: `markovDeriv` identities on an open domain
-$\Omega \subseteq \mathbb{R}$ where $\hat{f}, \hat{g}$ are equally $\mu$-monotonic. -/
+/-- **Theorem 4.1(i) on an open set $\Omega$ (`main.tex:631-638`)**: `markovDeriv` identities on an
+open domain $\Omega \subseteq \mathbb{R}$ where $\hat{f}, \hat{g}$ are equally $\mu$-monotonic. -/
 theorem thm4_1_equally_monotonic_on {f g : ℝ → NonemptyInterval ℝ} {Ω : Set ℝ}
     (hΩ : IsOpen Ω) (hf : ∀ x ∈ Ω, MarkovDifferentiableAt f x)
     (hg : ∀ x ∈ Ω, MarkovDifferentiableAt g x)
@@ -455,8 +455,9 @@ theorem thm4_1_equally_monotonic_on {f g : ℝ → NonemptyInterval ℝ} {Ω : S
     (hf x hx).hasMarkovDerivAt (hg x hx).hasMarkovDerivAt heq
   exact ⟨h1.markovDeriv, h2.markovDeriv⟩
 
-/-- **Theorem 4.1(ii) on an open set $\Omega$**: `markovDeriv` identities on an open domain
-$\Omega \subseteq \mathbb{R}$ where $\hat{f}, \hat{g}$ are differently $\mu$-monotonic. -/
+/-- **Theorem 4.1(ii) on an open set $\Omega$ (`main.tex:631-638`)**: `markovDeriv` identities on
+an open domain $\Omega \subseteq \mathbb{R}$ where $\hat{f}, \hat{g}$ are differently
+$\mu$-monotonic. -/
 theorem thm4_1_differently_monotonic_on {f g : ℝ → NonemptyInterval ℝ} {Ω : Set ℝ}
     (hΩ : IsOpen Ω) (hf : ∀ x ∈ Ω, MarkovDifferentiableAt f x)
     (hg : ∀ x ∈ Ω, MarkovDifferentiableAt g x)
@@ -472,9 +473,9 @@ theorem thm4_1_differently_monotonic_on {f g : ℝ → NonemptyInterval ℝ} {Ω
     (hf x hx).hasMarkovDerivAt (hg x hx).hasMarkovDerivAt hdiff
   exact ⟨h1.markovDeriv, h2.markovDeriv⟩
 
-/-! ### Theorem 4.2 (, lines 642–645) -/
+/-! ### Theorem 4.2 (`main.tex:642-645`, Markov 1979 Theorem 9) -/
 
-/-- **Theorem 4.2 (, open interior)**:
+/-- **Theorem 4.2 (`main.tex:642-645`, open interior)**:
 if $\alpha < \beta$, $\hat{f}$ is continuous on $[\alpha, \beta]$, and $\hat{f}$ is
 gH-differentiable on $(\alpha, \beta)$, then
 $\hat{f}(\beta) \ominus_{gH} \hat{f}(\alpha) \subseteq
@@ -486,7 +487,7 @@ theorem thm4_2_meanValue_Ioo {f : ℝ → NonemptyInterval ℝ} {α β : ℝ}
       ⋃ ξ ∈ Ioo α β, (((β - α) • markovDeriv f ξ : NonemptyInterval ℝ) : Set ℝ) :=
   markovSub_subset_iUnion_smul_markovDeriv_Ioo hαβ hc fun ξ hξ ↦ (hd ξ hξ).hasMarkovDerivAt
 
-/-- **Theorem 4.2 (, closed interval)**:
+/-- **Theorem 4.2 (`main.tex:642-645`, closed interval)**:
 if $\alpha \le \beta$, $\hat{f}$ is continuous on $\Delta = [\alpha, \beta]$, and $\hat{f}$ is
 gH-differentiable on $(\alpha, \beta)$, then
 $\hat{f}(\beta) \ominus_{gH} \hat{f}(\alpha) \subseteq

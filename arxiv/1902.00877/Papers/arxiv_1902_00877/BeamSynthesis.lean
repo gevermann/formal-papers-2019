@@ -73,25 +73,24 @@ counterexample on the `2 × 1` 2D plane-stress $Q_1$ cantilever beam.
 ## Source correspondence
 
 - `TOSSE1.tex` (`arXiv:1902.00877v1`):
-  - **Sections 2–3 (, , ,
-    , , , lines 93–200)**:
+  - **Sections 2–3 (Eqs. (1)–(6), lines 93–200)**:
     `isUnitKnapsackFeasible_iff_integral_piecewiseDensity2D`,
     `sum_q1Strain_integral_eq_cantilever2D_potentialEnergy`,
     `forall_elemStrainEnergy_cantilever2x1_pos`, `cantilever2x1PrintedSensitivity`,
     `erratum1_cantilever2x1_printed_biles_counterexample`.
-  - **Section 4 (, , , lines 201–255)**:
+  - **Section 4 (Figure 1(a), Table 1, lines 201–255)**:
     `mbbStiffness2D`, `isPosDefOnAdmissible_mbb2D`, `isPosDefOnAdmissible_mbb2D_ersatz`,
     `structuralCompliance_mbb2D_pos`, `hasDerivAt_mbb2D_equilibriumPotentialEnergy`,
     `exists_mbb2D_bilevelOptimal`, `mbb2D_tosseTrajectory_guarantees`,
     `mbbTable1_tosseTrajectory_benchmark`.
-  - **Section 5.1 (, , , lines 372–428)**:
+  - **Section 5.1 (Figure 1(b), Table 4, Figure 2, lines 372–428)**:
     `cantileverStiffness2D`, `isPosDefOnAdmissible_cantilever2D`,
     `isPosDefOnAdmissible_cantilever2D_ersatz`, `structuralCompliance_cantilever2D_pos`,
     `reflectDofSigned2D_mulVec_equilibriumDisp_cantilever2D`,
     `quadSensitivity_cantilever2D_reflectElemY`, `tosseSensitivity_cantilever2D_reflectElemY`,
     `hasDerivAt_cantilever2D_equilibriumPotentialEnergy`, `exists_cantilever2D_bilevelOptimal`,
     `cantilever2D_tosseTrajectory_guarantees`, `cantileverFig2_tosseTrajectory_symmetry`.
-  - **Section 5.2 (, lines 429–447)**:
+  - **Section 5.2 (Figure 3, lines 429–447)**:
     `cantileverStiffness3D`, `isPosDefOnAdmissible_cantilever3D`,
     `isPosDefOnAdmissible_cantilever3D_ersatz`, `structuralCompliance_cantilever3D_pos`,
     `hasDerivAt_cantilever3D_equilibriumPotentialEnergy`, `exists_cantilever3D_bilevelOptimal`,
@@ -99,12 +98,12 @@ counterexample on the `2 × 1` 2D plane-stress $Q_1$ cantilever beam.
 
 ## Formalization Notes
 
-- **Section 2,  (lines 160–169) and Section 3 (line 196, `arXiv:1902.00877v1`)**:
+- **Section 2, Eq. (6) (lines 160–169) and Section 3 (line 196, `arXiv:1902.00877v1`)**:
   At true finite-element equilibrium of the all-solid `2 × 1` 2D plane-stress $Q_1$ cantilever beam
   (`E₀ = 1`, `ν = 3 / 10`), every element has strictly positive strain energy
   (`forall_elemStrainEnergy_cantilever2x1_pos`), so $c_e = -\rho_e \mathbf{u}_e^T \mathbf{K}_e
   \mathbf{u}_e < 0$ holds on every element (`cantilever2x1PrintedSensitivity_lt_zero`). Under budget
-  $V = 1$, literal maximization of $\sum_e c_e \rho_e$ in  is uniquely maximized
+  $V = 1$, literal maximization of $\sum_e c_e \rho_e$ in Eq. (6) is uniquely maximized
   by $\boldsymbol\rho = \mathbf{0}$, whereas descending-sort greedy selection is strictly suboptimal
   for $\sum_e c_e \rho_e$ and globally optimizes $\sum_e (-c_e) \rho_e$
   (`erratum1_cantilever2x1_printed_biles_counterexample`).
@@ -214,28 +213,36 @@ private lemma exists_unitBilevelOptimal_aux {E : Type*} [Fintype E] {m : ℕ}
         (fun _ ↦ 1) V K f ρ (equilibriumDisp fixed (K ρ) f) ∧
       IsBilevelKnapsackOptimal fixed (fun u' ρ' ↦ -discretePotentialEnergy (K ρ') f u')
         (fun _ ↦ 1) V K f ρ (equilibriumDisp fixed (K ρ) f) := by
+  have hPosFeas : ∀ ρ' : E → ℝ, IsWeightedKnapsackFeasible (fun _ ↦ 1) V ρ' →
+      IsPosDefOnAdmissible fixed (K ρ') :=
+    fun ρ' hρ' ↦ hPos ρ' (isWeightedKnapsackFeasible_iff.mp hρ').1
   obtain ⟨ρ, hOptC⟩ := exists_isBilevelKnapsackOptimal fixed
-    (fun _ ρ' ↦ structuralCompliance fixed (K ρ') f) (fun _ ↦ 1) hV K f
+    (fun _ ρ' ↦ structuralCompliance fixed (K ρ') f) (fun _ ↦ 1) hV K f hPosFeas
   exact ⟨ρ, isWeightedKnapsackFeasible_const_one_iff.mp (isBilevelKnapsackOptimal_iff.mp hOptC).1,
     hOptC, (isBilevelKnapsackOptimal_neg_energy_iff_compliance fixed (fun _ ↦ 1) V K f
-      (fun ρ' hρ' ↦ hPos ρ' (isWeightedKnapsackFeasible_iff.mp hρ').1) ρ _).mpr hOptC⟩
+      hPosFeas ρ _).mpr hOptC⟩
 
 private lemma tosseTrajectory_guarantees_aux {E : Type*} [Fintype E] {dLoc m : ℕ}
     (fixed : Finset (Fin m)) (L : E → Matrix (Fin dLoc) (Fin m) ℝ)
-    (Ke : Matrix (Fin dLoc) (Fin dLoc) ℝ) (f : Fin m → ℝ) (hPsd : Ke.PosSemidef)
-    {Emin volfrac mu : ℝ} (hEmin : 0 ≤ Emin) (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1)
+    (Ke : Matrix (Fin dLoc) (Fin dLoc) ℝ) (f : Fin m → ℝ) (hSymm : Ke.IsSymm)
+    (hPsd : Ke.PosSemidef)
+    (hSolid : IsPosDefOnAdmissible fixed (assembledStiffness L (fun _ ↦ Ke) (fun _ ↦ 1)))
+    {Emin volfrac mu : ℝ} (hEmin : 0 < Emin) (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1)
     (hMu0 : 0 ≤ mu) (hMu1 : mu < 1) {nElem : ℕ} (hCard : (Fintype.card E : ℝ) = (nElem : ℝ)) :
     let traj := tosseTrajectory fixed L (fun _ ↦ Ke) f Emin volfrac mu
     (∀ k : ℕ, Optimization.IsBinaryVec (traj k) ∧ Optimization.lpFractionalityRate (traj k) = 0) ∧
       (∀ k : ℕ, 1 ≤ k → IsUnitKnapsackFeasible ((nElem : ℝ) * tosseVolFrac volfrac mu k)
         (traj k)) ∧
       (∀ k : ℕ,
-        let uStar := equilibriumDisp fixed
-          (assembledStiffness L (fun _ ↦ Ke) (fun p ↦ traj k p + Emin)) f
+        let Kk := assembledStiffness L (fun _ ↦ Ke) (fun p ↦ traj k p + Emin)
+        let uStar := equilibriumDisp fixed Kk f
         let c := tosseSensitivity L (fun _ ↦ Ke) Emin uStar (traj k)
-        IsMaxOn (knapsackLinearObj c)
-          {ρ' | IsUnitKnapsackFeasible ((nElem : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
-          (traj (k + 1))) ∧
+        IsPosDefOnAdmissible fixed Kk ∧
+          IsMinOn (discretePotentialEnergy Kk f) (admissibleSubspace fixed : Set (Fin m → ℝ))
+            uStar ∧
+          IsMaxOn (knapsackLinearObj c)
+            {ρ' | IsUnitKnapsackFeasible ((nElem : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
+            (traj (k + 1))) ∧
       (∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ k ≥ K₀, IsUnitKnapsackFeasible ((nElem : ℝ) * volfrac) (traj k)) := by
   intro traj
   refine ⟨fun k ↦ ⟨isBinaryVec_tosseTrajectory _ _ _ _ _ _ _ k,
@@ -243,7 +250,8 @@ private lemma tosseTrajectory_guarantees_aux {E : Type*} [Fintype E] {dLoc m : �
     fun k hk ↦ ?_, fun k ↦ ?_, ?_⟩
   · rw [← hCard]; exact isUnitKnapsackFeasible_tosseTrajectory _ _ _ _ _ hVolPos.le k hk
   · rw [← hCard]
-    exact isMaxOn_tosseTrajectory fixed L (fun _ ↦ Ke) f hEmin hVolPos.le (fun _ ↦ hPsd) k
+    exact isMaxOn_tosseTrajectory fixed L (fun _ ↦ Ke) f hEmin hVolPos.le (fun _ ↦ hSymm)
+      (fun _ ↦ hPsd) hSolid k
   · rw [← hCard]
     exact isUnitKnapsackFeasible_tosseTrajectory_target _ _ _ _ _ hVolPos hVol1 hMu0 hMu1
 
@@ -491,11 +499,13 @@ theorem exists_cantilever2D_bilevelOptimal {nelx nely : ℕ} (hnely : 1 ≤ nely
     fun _ hρ' ↦ isPosDefOnAdmissible_cantilever2D_ersatz hnely hE₀ hν_gt hν_lt hEmin hρ'
 
 /-- End-to-end `TOSSE` trajectory guarantees for the 2D plane-stress $Q_1$ cantilever beam: pure
-void-solid `{0, 1}` iterates (`lpFractionalityRate = 0`), stagewise unit-knapsack feasibility and
-global linearized sensitivity maximization, and finite-time target volume attainment. -/
-theorem cantilever2D_tosseTrajectory_guarantees (nelx nely : ℕ) {E₀ ν Emin volfrac mu : ℝ}
-    (hE₀ : 0 < E₀) (hν_gt : -1 < ν) (hν_lt : ν < 1) (hEmin : 0 ≤ Emin)
-    (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1) (hMu0 : 0 ≤ mu) (hMu1 : mu < 1) :
+void-solid `{0, 1}` iterates (`lpFractionalityRate = 0`), stagewise unit-knapsack feasibility,
+ersatz coercivity, variational lower-level equilibrium, global linearized sensitivity maximization,
+and finite-time target volume attainment. -/
+theorem cantilever2D_tosseTrajectory_guarantees (nelx : ℕ) {nely : ℕ} (hnely : 1 ≤ nely)
+    {E₀ ν Emin volfrac mu : ℝ} (hE₀ : 0 < E₀) (hν_gt : -1 < ν) (hν_lt : ν < 1)
+    (hEmin : 0 < Emin) (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1)
+    (hMu0 : 0 ≤ mu) (hMu1 : mu < 1) :
     let traj := tosseTrajectory (cantileverFixedDofs2D nelx nely) (q1LocalToGlobal2D nelx nely)
       (fun _ ↦ q1ElemStiffness E₀ ν) (cantileverLoad2D nelx nely) Emin volfrac mu
     (∀ k : ℕ, Optimization.IsBinaryVec (traj k) ∧ Optimization.lpFractionalityRate (traj k) = 0) ∧
@@ -503,21 +513,26 @@ theorem cantilever2D_tosseTrajectory_guarantees (nelx nely : ℕ) {E₀ ν Emin 
         IsUnitKnapsackFeasible ((elemCount2D nelx nely : ℝ) * tosseVolFrac volfrac mu k)
           (traj k)) ∧
       (∀ k : ℕ,
-        let uStar := equilibriumDisp (cantileverFixedDofs2D nelx nely)
-          (cantileverStiffness2D nelx nely E₀ ν (fun p ↦ traj k p + Emin))
-          (cantileverLoad2D nelx nely)
+        let Kk := cantileverStiffness2D nelx nely E₀ ν (fun p ↦ traj k p + Emin)
+        let uStar :=
+          equilibriumDisp (cantileverFixedDofs2D nelx nely) Kk (cantileverLoad2D nelx nely)
         let c := tosseSensitivity (q1LocalToGlobal2D nelx nely) (fun _ ↦ q1ElemStiffness E₀ ν)
           Emin uStar (traj k)
-        IsMaxOn (knapsackLinearObj c)
-          {ρ' | IsUnitKnapsackFeasible
-            ((elemCount2D nelx nely : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'} (traj (k + 1))) ∧
+        IsPosDefOnAdmissible (cantileverFixedDofs2D nelx nely) Kk ∧
+          IsMinOn (discretePotentialEnergy Kk (cantileverLoad2D nelx nely))
+            (admissibleSubspace (cantileverFixedDofs2D nelx nely) : Set _) uStar ∧
+          IsMaxOn (knapsackLinearObj c)
+            {ρ' | IsUnitKnapsackFeasible
+              ((elemCount2D nelx nely : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
+            (traj (k + 1))) ∧
       (∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ k ≥ K₀,
         IsUnitKnapsackFeasible ((elemCount2D nelx nely : ℝ) * volfrac) (traj k)) := by
   simpa only [cantileverStiffness2D_def] using
     tosseTrajectory_guarantees_aux (cantileverFixedDofs2D nelx nely) (q1LocalToGlobal2D nelx nely)
-      (q1ElemStiffness E₀ ν) (cantileverLoad2D nelx nely)
-      (posSemidef_q1ElemStiffness hE₀ hν_gt hν_lt) hEmin hVolPos hVol1 hMu0 hMu1
-      (card_elem2D_cast nelx nely)
+      (q1ElemStiffness E₀ ν) (cantileverLoad2D nelx nely) (isSymm_q1ElemStiffness E₀ ν)
+      (posSemidef_q1ElemStiffness hE₀ hν_gt hν_lt)
+      (isPosDefOnAdmissible_cantilever2D hnely hE₀ hν_gt hν_lt fun _ ↦ zero_lt_one)
+      hEmin hVolPos hVol1 hMu0 hMu1 (card_elem2D_cast nelx nely)
 
 /-- **Benchmark `300 × 100` Cantilever Step-1 Symmetry vs. Step-2 Odd-Budget Symmetry Breaking**:
 on the `300 × 100` 2D cantilever mesh with `mu = 97 / 100` and any `volfrac ≤ 9409 / 10000`
@@ -709,11 +724,13 @@ theorem exists_mbb2D_bilevelOptimal {nelx nely : ℕ} (hnelx : 1 ≤ nelx) (hnel
     fun _ hρ' ↦ isPosDefOnAdmissible_mbb2D_ersatz hnelx hnely hE₀ hν_gt hν_lt hEmin hρ'
 
 /-- End-to-end `TOSSE` trajectory guarantees for the 2D half-MBB beam: pure void-solid `{0, 1}`
-iterates (`lpFractionalityRate = 0`), stagewise unit-knapsack feasibility and global linearized
-sensitivity maximization, and finite-time target volume attainment. -/
-theorem mbb2D_tosseTrajectory_guarantees (nelx nely : ℕ) {E₀ ν Emin volfrac mu : ℝ}
-    (hE₀ : 0 < E₀) (hν_gt : -1 < ν) (hν_lt : ν < 1) (hEmin : 0 ≤ Emin)
-    (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1) (hMu0 : 0 ≤ mu) (hMu1 : mu < 1) :
+iterates (`lpFractionalityRate = 0`), stagewise unit-knapsack feasibility, ersatz coercivity,
+variational lower-level equilibrium, global linearized sensitivity maximization, and finite-time
+target volume attainment. -/
+theorem mbb2D_tosseTrajectory_guarantees {nelx nely : ℕ} (hnelx : 1 ≤ nelx) (hnely : 1 ≤ nely)
+    {E₀ ν Emin volfrac mu : ℝ} (hE₀ : 0 < E₀) (hν_gt : -1 < ν) (hν_lt : ν < 1)
+    (hEmin : 0 < Emin) (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1)
+    (hMu0 : 0 ≤ mu) (hMu1 : mu < 1) :
     let traj := tosseTrajectory (mbbFixedDofs2D nelx nely) (q1LocalToGlobal2D nelx nely)
       (fun _ ↦ q1ElemStiffness E₀ ν) (mbbLoad2D nelx nely) Emin volfrac mu
     (∀ k : ℕ, Optimization.IsBinaryVec (traj k) ∧ Optimization.lpFractionalityRate (traj k) = 0) ∧
@@ -721,18 +738,24 @@ theorem mbb2D_tosseTrajectory_guarantees (nelx nely : ℕ) {E₀ ν Emin volfrac
         IsUnitKnapsackFeasible ((elemCount2D nelx nely : ℝ) * tosseVolFrac volfrac mu k)
           (traj k)) ∧
       (∀ k : ℕ,
-        let uStar := equilibriumDisp (mbbFixedDofs2D nelx nely)
-          (mbbStiffness2D nelx nely E₀ ν (fun p ↦ traj k p + Emin)) (mbbLoad2D nelx nely)
+        let Kk := mbbStiffness2D nelx nely E₀ ν (fun p ↦ traj k p + Emin)
+        let uStar := equilibriumDisp (mbbFixedDofs2D nelx nely) Kk (mbbLoad2D nelx nely)
         let c := tosseSensitivity (q1LocalToGlobal2D nelx nely) (fun _ ↦ q1ElemStiffness E₀ ν)
           Emin uStar (traj k)
-        IsMaxOn (knapsackLinearObj c)
-          {ρ' | IsUnitKnapsackFeasible
-            ((elemCount2D nelx nely : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'} (traj (k + 1))) ∧
+        IsPosDefOnAdmissible (mbbFixedDofs2D nelx nely) Kk ∧
+          IsMinOn (discretePotentialEnergy Kk (mbbLoad2D nelx nely))
+            (admissibleSubspace (mbbFixedDofs2D nelx nely) : Set _) uStar ∧
+          IsMaxOn (knapsackLinearObj c)
+            {ρ' | IsUnitKnapsackFeasible
+              ((elemCount2D nelx nely : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
+            (traj (k + 1))) ∧
       (∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ k ≥ K₀,
         IsUnitKnapsackFeasible ((elemCount2D nelx nely : ℝ) * volfrac) (traj k)) := by
   simpa only [mbbStiffness2D_def] using
     tosseTrajectory_guarantees_aux (mbbFixedDofs2D nelx nely) (q1LocalToGlobal2D nelx nely)
-      (q1ElemStiffness E₀ ν) (mbbLoad2D nelx nely) (posSemidef_q1ElemStiffness hE₀ hν_gt hν_lt)
+      (q1ElemStiffness E₀ ν) (mbbLoad2D nelx nely) (isSymm_q1ElemStiffness E₀ ν)
+      (posSemidef_q1ElemStiffness hE₀ hν_gt hν_lt)
+      (isPosDefOnAdmissible_mbb2D hnelx hnely hE₀ hν_gt hν_lt fun _ ↦ zero_lt_one)
       hEmin hVolPos hVol1 hMu0 hMu1 (card_elem2D_cast nelx nely)
 
 /-- Concrete instantiation on the `180 × 60` half-MBB benchmark mesh with `volfrac = 1 / 2` and
@@ -894,11 +917,11 @@ theorem exists_cantilever3D_bilevelOptimal {nelx nely nelz : ℕ} (hnely : 1 ≤
 
 /-- End-to-end `TOSSE3D` trajectory guarantees for the 3D trilinear hexahedral cantilever beam:
 pure void-solid `{0, 1}` iterates (`lpFractionalityRate = 0` without filtering), stagewise
-unit-knapsack feasibility and global linearized sensitivity maximization, and finite-time target
-volume attainment. -/
-theorem cantilever3D_tosseTrajectory_guarantees (nelx nely nelz : ℕ)
-    {E₀ ν Emin volfrac mu : ℝ} (hE₀ : 0 < E₀) (hν_gt : -1 < ν) (hν_lt : ν < 1 / 2)
-    (hEmin : 0 ≤ Emin) (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1)
+unit-knapsack feasibility, ersatz coercivity, variational lower-level equilibrium, global
+linearized sensitivity maximization, and finite-time target volume attainment. -/
+theorem cantilever3D_tosseTrajectory_guarantees (nelx : ℕ) {nely nelz : ℕ} (hnely : 1 ≤ nely)
+    (hnelz : 1 ≤ nelz) {E₀ ν Emin volfrac mu : ℝ} (hE₀ : 0 < E₀) (hν_gt : -1 < ν)
+    (hν_lt : ν < 1 / 2) (hEmin : 0 < Emin) (hVolPos : 0 < volfrac) (hVol1 : volfrac ≤ 1)
     (hMu0 : 0 ≤ mu) (hMu1 : mu < 1) :
     let traj := tosseTrajectory (cantileverFixedDofs3D nelx nely nelz)
       (hexQ1LocalToGlobal3D nelx nely nelz) (fun _ ↦ hexQ1ElemStiffness E₀ ν)
@@ -908,21 +931,26 @@ theorem cantilever3D_tosseTrajectory_guarantees (nelx nely nelz : ℕ)
         IsUnitKnapsackFeasible ((elemCount3D nelx nely nelz : ℝ) * tosseVolFrac volfrac mu k)
           (traj k)) ∧
       (∀ k : ℕ,
-        let uStar := equilibriumDisp (cantileverFixedDofs3D nelx nely nelz)
-          (cantileverStiffness3D nelx nely nelz E₀ ν (fun p ↦ traj k p + Emin))
+        let Kk := cantileverStiffness3D nelx nely nelz E₀ ν (fun p ↦ traj k p + Emin)
+        let uStar := equilibriumDisp (cantileverFixedDofs3D nelx nely nelz) Kk
           (cantileverLoad3D nelx nely nelz)
         let c := tosseSensitivity (hexQ1LocalToGlobal3D nelx nely nelz)
           (fun _ ↦ hexQ1ElemStiffness E₀ ν) Emin uStar (traj k)
-        IsMaxOn (knapsackLinearObj c)
-          {ρ' | IsUnitKnapsackFeasible
-            ((elemCount3D nelx nely nelz : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
-          (traj (k + 1))) ∧
+        IsPosDefOnAdmissible (cantileverFixedDofs3D nelx nely nelz) Kk ∧
+          IsMinOn (discretePotentialEnergy Kk (cantileverLoad3D nelx nely nelz))
+            (admissibleSubspace (cantileverFixedDofs3D nelx nely nelz) : Set _) uStar ∧
+          IsMaxOn (knapsackLinearObj c)
+            {ρ' | IsUnitKnapsackFeasible
+              ((elemCount3D nelx nely nelz : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
+            (traj (k + 1))) ∧
       (∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ k ≥ K₀,
         IsUnitKnapsackFeasible ((elemCount3D nelx nely nelz : ℝ) * volfrac) (traj k)) := by
   simpa only [cantileverStiffness3D_def] using
     tosseTrajectory_guarantees_aux (cantileverFixedDofs3D nelx nely nelz)
       (hexQ1LocalToGlobal3D nelx nely nelz) (hexQ1ElemStiffness E₀ ν)
-      (cantileverLoad3D nelx nely nelz) (posSemidef_hexQ1ElemStiffness hE₀ hν_gt hν_lt)
+      (cantileverLoad3D nelx nely nelz) (isSymm_hexQ1ElemStiffness E₀ ν)
+      (posSemidef_hexQ1ElemStiffness hE₀ hν_gt hν_lt)
+      (isPosDefOnAdmissible_cantilever3D hnely hnelz hE₀ hν_gt hν_lt fun _ ↦ zero_lt_one)
       hEmin hVolPos hVol1 hMu0 hMu1 (card_elem3D_cast nelx nely nelz)
 
 /-- Concrete instantiation on the `60 × 20 × 4` 3D cantilever benchmark mesh (`4800` elements,
@@ -941,8 +969,9 @@ theorem cantileverFig3_tosse3D_benchmark {E₀ ν Emin mu : ℝ} (hE₀ : 0 < E�
           (cantileverLoad3D 60 20 4)) ∧
       (∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ k ≥ K₀, IsUnitKnapsackFeasible 1440 (traj k)) := by
   intro traj
-  have hGuar := cantilever3D_tosseTrajectory_guarantees 60 20 4 hE₀ hν_gt hν_lt hEmin.le
-    (volfrac := 3 / 10) (by norm_num) (by norm_num) hMu0 hMu1
+  have hGuar := cantilever3D_tosseTrajectory_guarantees 60 (by decide : 1 ≤ 20)
+    (by decide : 1 ≤ 4) hE₀ hν_gt hν_lt hEmin (volfrac := 3 / 10) (by norm_num) (by norm_num) hMu0
+    hMu1
   refine ⟨elemCount3D_cantileverBenchmark, dofCount3D_cantileverBenchmark, fun k ↦ ?_, ?_⟩
   · have hBin := (hGuar.1 k).1
     refine ⟨hBin, (hGuar.1 k).2,

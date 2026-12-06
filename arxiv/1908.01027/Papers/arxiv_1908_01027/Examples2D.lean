@@ -29,7 +29,7 @@ Runge-Kutta method for hyperbolic systems with source terms* (`arXiv:1908.01027v
   `Papers.arxiv_1908_01027.wangEulerActTemp`, `Papers.arxiv_1908_01027.wangEulerRate`,
   `Papers.arxiv_1908_01027.wangEulerGamma_gt_one`, `Papers.arxiv_1908_01027.wangEulerGamma_ne_one`.
 - Smooth traveling-wave periodicity, slip-wall conditions, shifted mesh offsets, and rotated PDE
-  solutions (Example 4, `\eqref{2D_example0_solution}`, Fig. 6.2):
+  solutions (Example 4, Eq. (6.9), Fig. 2):
   `Papers.arxiv_1908_01027.reactiveEulerWave2D_periodic_x`,
   `Papers.arxiv_1908_01027.reactiveEulerWave2D_periodic_y`,
   `Papers.arxiv_1908_01027.reactiveEulerWave2D_periodic_time`,
@@ -50,7 +50,7 @@ Runge-Kutta method for hyperbolic systems with source terms* (`arXiv:1908.01027v
   `Papers.arxiv_1908_01027.bijective_eulerSourcePencil_of_massFrac_zero`,
   `Papers.arxiv_1908_01027.existsUnique_boundaryStage2DDerivXY_reactiveEulerWave2D`,
   `Papers.arxiv_1908_01027.existsUnique_boundaryStage2DDerivXY_wangEuler`.
-- Radial discontinuity initial data (Example 5, `\eqref{2D_example0_InitialCondition}`):
+- Radial discontinuity initial data (Example 5, Eq. (6.10)):
   `eulerExample5Init`, `eulerDensity_eulerExample5Init`,
   `eulerVelX_eulerExample5Init`, `eulerVelY_eulerExample5Init`,
   `Papers.arxiv_1908_01027.ten_le_eulerPressure_eulerExample5Init`,
@@ -76,14 +76,14 @@ Runge-Kutta method for hyperbolic systems with source terms* (`arXiv:1908.01027v
 - `BC_HRS.tex`, Subsection 6.2 (`arXiv:1908.01027v1`, lines 1026–1200):
   - Fixed reactive Euler parameters (lines 1028–1031): `wangEulerGamma`, `wangEulerHeat`,
     `wangEulerActTemp`, `wangEulerRate`.
-  - Example 4 (`\eqref{2D_example0_solution}`, `\label{fig:2D_example0_mesh}`, lines 1033–1048):
+  - Example 4 (Eq. (6.9), Fig. 2, lines 1033–1048):
     `reactiveEulerWave2D_periodic_x`, `reactiveEulerWave2D_periodic_y`,
     `eulerVelY_reactiveEulerWave2D`, `eulerPressure_reactiveEulerWave2D`,
     `eulerMassFrac_reactiveEulerWave2D`, `shiftedGridLine2D`,
     `one_sub_shiftedGridLine2D_of_mesh`, `isReactiveEulerSolution2D_rotated_reactiveEulerWave2D`,
     `bijective_eulerSourcePencil_of_massFrac_zero`,
     `existsUnique_boundaryStage2DDerivXY_reactiveEulerWave2D`.
-  - Example 5 (`\eqref{2D_example0_InitialCondition}`, lines 1078–1092): `eulerExample5Init`,
+  - Example 5 (Eq. (6.10), lines 1078–1092): `eulerExample5Init`,
     `ten_le_eulerPressure_eulerExample5Init`, `eulerTemperature_eulerExample5Init_pos`,
     `eulerExample5Init_wangEuler_energy_pos`.
   - Example 6 (lines 1130–1145): `eulerExample6Init`,
@@ -96,11 +96,11 @@ Runge-Kutta method for hyperbolic systems with source terms* (`arXiv:1908.01027v
     `normalVel_eq_zero_iff_rotated_eulerVelX_eq_zero`.
 -/
 
-@[expose] public section
-
-open scoped Matrix Topology
+public section
 
 namespace Papers.arxiv_1908_01027
+
+open scoped Matrix Topology
 
 /-! ### 1. Standard Wang–Zhang–Shu–Ning Reactive Euler Parameters -/
 
@@ -110,24 +110,24 @@ section WangEulerParameters
 benchmarks. -/
 noncomputable def wangEulerGamma : ℝ := 6 / 5
 
-lemma wangEulerGamma_def : wangEulerGamma = 6 / 5 := rfl
+lemma wangEulerGamma_def : wangEulerGamma = 6 / 5 := by rfl
 
 /-- Standard specific heat release `q = 50` for two-dimensional gaseous detonation benchmarks. -/
 noncomputable def wangEulerHeat : ℝ := 50
 
-lemma wangEulerHeat_def : wangEulerHeat = 50 := rfl
+lemma wangEulerHeat_def : wangEulerHeat = 50 := by rfl
 
 /-- Standard Arrhenius activation temperature `T̃ = 50` for two-dimensional gaseous detonation
 benchmarks. -/
 noncomputable def wangEulerActTemp : ℝ := 50
 
-lemma wangEulerActTemp_def : wangEulerActTemp = 50 := rfl
+lemma wangEulerActTemp_def : wangEulerActTemp = 50 := by rfl
 
 /-- Standard Arrhenius pre-exponential reaction rate `K̃ = 25664 / 10` (`2566.4`) for
 two-dimensional gaseous detonation benchmarks. -/
 noncomputable def wangEulerRate : ℝ := 25664 / 10
 
-lemma wangEulerRate_def : wangEulerRate = 25664 / 10 := rfl
+lemma wangEulerRate_def : wangEulerRate = 25664 / 10 := by rfl
 
 /-- The standard specific heat ratio `wangEulerGamma = 6 / 5` exceeds `1`. -/
 theorem wangEulerGamma_gt_one : 1 < wangEulerGamma := by
@@ -159,8 +159,9 @@ section SmoothWaveBenchmark
 
 /-- Unit spatial periodicity of `reactiveEulerWave2D` in the `x`-coordinate, matching periodic
 left/right boundary conditions on `[0, 1] × [0, 1]`. -/
-theorem reactiveEulerWave2D_periodic_x (γ q t x y : ℝ) :
+theorem reactiveEulerWave2D_periodic_x {γ : ℝ} (hγ : γ ≠ 1) (q t x y : ℝ) :
     reactiveEulerWave2D γ q t ![x + 1, y] = reactiveEulerWave2D γ q t ![x, y] := by
+  have hγ_ne : γ ≠ 1 := hγ
   rw [reactiveEulerWave2D_apply, reactiveEulerWave2D_apply]
   have harg : 2 * Real.pi * ((![x + 1, y] : Fin 2 → ℝ) 0 + (![x + 1, y] : Fin 2 → ℝ) 1 - t) =
       2 * Real.pi * ((![x, y] : Fin 2 → ℝ) 0 + (![x, y] : Fin 2 → ℝ) 1 - t) + 2 * Real.pi := by
@@ -169,8 +170,9 @@ theorem reactiveEulerWave2D_periodic_x (γ q t x y : ℝ) :
   rw [harg, Real.sin_add_two_pi]
 
 /-- Unit spatial periodicity of `reactiveEulerWave2D` in the `y`-coordinate. -/
-theorem reactiveEulerWave2D_periodic_y (γ q t x y : ℝ) :
+theorem reactiveEulerWave2D_periodic_y {γ : ℝ} (hγ : γ ≠ 1) (q t x y : ℝ) :
     reactiveEulerWave2D γ q t ![x, y + 1] = reactiveEulerWave2D γ q t ![x, y] := by
+  have hγ_ne : γ ≠ 1 := hγ
   rw [reactiveEulerWave2D_apply, reactiveEulerWave2D_apply]
   have harg : 2 * Real.pi * ((![x, y + 1] : Fin 2 → ℝ) 0 + (![x, y + 1] : Fin 2 → ℝ) 1 - t) =
       2 * Real.pi * ((![x, y] : Fin 2 → ℝ) 0 + (![x, y] : Fin 2 → ℝ) 1 - t) + 2 * Real.pi := by
@@ -179,8 +181,9 @@ theorem reactiveEulerWave2D_periodic_y (γ q t x y : ℝ) :
   rw [harg, Real.sin_add_two_pi]
 
 /-- Unit temporal periodicity of `reactiveEulerWave2D`. -/
-theorem reactiveEulerWave2D_periodic_time (γ q t : ℝ) (xy : Fin 2 → ℝ) :
+theorem reactiveEulerWave2D_periodic_time {γ : ℝ} (hγ : γ ≠ 1) (q t : ℝ) (xy : Fin 2 → ℝ) :
     reactiveEulerWave2D γ q (t + 1) xy = reactiveEulerWave2D γ q t xy := by
+  have hγ_ne : γ ≠ 1 := hγ
   rw [reactiveEulerWave2D_apply, reactiveEulerWave2D_apply]
   have harg : 2 * Real.pi * (xy 0 + xy 1 - (t + 1)) =
       2 * Real.pi * (xy 0 + xy 1 - t) - 2 * Real.pi := by ring
@@ -188,9 +191,9 @@ theorem reactiveEulerWave2D_periodic_time (γ q t : ℝ) (xy : Fin 2 → ℝ) :
 
 /-- Equality of `reactiveEulerWave2D` at the left (`x = 0`) and right (`x = 1`) boundaries of
 `[0, 1] × [0, 1]`. -/
-@[simp] theorem reactiveEulerWave2D_right_eq_left (γ q t y : ℝ) :
+@[simp] theorem reactiveEulerWave2D_right_eq_left {γ : ℝ} (hγ : γ ≠ 1) (q t y : ℝ) :
     reactiveEulerWave2D γ q t ![1, y] = reactiveEulerWave2D γ q t ![0, y] := by
-  simpa using reactiveEulerWave2D_periodic_x γ q t 0 y
+  simpa using reactiveEulerWave2D_periodic_x hγ q t 0 y
 
 private lemma reactiveEulerWave2D_rho_ne_zero (t : ℝ) (xy : Fin 2 → ℝ) :
     1 + (3 / 10) * Real.sin (2 * Real.pi * (xy 0 + xy 1 - t)) ≠ 0 := by
@@ -244,10 +247,10 @@ mesh spacing `dx`. -/
 noncomputable def shiftedGridLine2D (η dx : ℝ) (j : ℤ) : ℝ := ((j : ℝ) + η) * dx
 
 lemma shiftedGridLine2D_def (η dx : ℝ) (j : ℤ) :
-    shiftedGridLine2D η dx j = ((j : ℝ) + η) * dx := rfl
+    shiftedGridLine2D η dx j = ((j : ℝ) + η) * dx := by rfl
 
 @[grind =] lemma shiftedGridLine2D_apply (η dx : ℝ) (j : ℤ) :
-    shiftedGridLine2D η dx j = ((j : ℝ) + η) * dx := rfl
+    shiftedGridLine2D η dx j = ((j : ℝ) + η) * dx := by rfl
 
 /-- The first interior grid line `j = 0` sits at distance `η * dx` from the lower boundary `0`. -/
 @[simp, grind =] theorem shiftedGridLine2D_zero (η dx : ℝ) :
@@ -540,7 +543,7 @@ theorem existsUnique_boundaryStage2DDerivXY_wangEuler {dt : ℝ} (hdt : 0 ≤ dt
 
 end SmoothWaveBenchmark
 
-/-! ### 3. Radial Discontinuity Initial Data (`\eqref{2D_example0_InitialCondition}`) -/
+/-! ### 3. Radial Discontinuity Initial Data (Eq. (6.10)) -/
 
 section RadialDiscontinuityBenchmark
 
@@ -557,7 +560,7 @@ lemma eulerExample5Init_def (γ q : ℝ) (xy : Fin 2 → ℝ) :
       if xy 0 ^ 2 + xy 1 ^ 2 ≤ 36 / 100 then
         eulerConservativeState γ q 1 0 0 80 (1 / 5)
       else
-        eulerConservativeState γ q 1 0 0 10 (4 / 5) := rfl
+        eulerConservativeState γ q 1 0 0 10 (4 / 5) := by rfl
 
 /-- Core branch of `eulerExample5Init` on `x^2 + y^2 ≤ 36 / 100`. -/
 theorem eulerExample5Init_of_le (γ q : ℝ) {xy : Fin 2 → ℝ}
@@ -619,7 +622,8 @@ theorem eulerPressure_eulerExample5Init_pos {γ : ℝ} (hγ : γ ≠ 1) (q : ℝ
 theorem eulerTemperature_eulerExample5Init_pos {γ : ℝ} (hγ : γ ≠ 1) (q : ℝ) (xy : Fin 2 → ℝ) :
     0 < eulerTemperature γ q (eulerExample5Init γ q xy) := by
   rw [eulerTemperature_apply]
-  have hρ : eulerExample5Init γ q xy 0 = 1 := eulerDensity_eulerExample5Init γ q xy
+  have hρ : eulerExample5Init γ q xy 0 = 1 := by
+    simpa [eulerDensity_apply] using eulerDensity_eulerExample5Init γ q xy
   rw [hρ, div_one]
   exact eulerPressure_eulerExample5Init_pos hγ q xy
 
@@ -669,7 +673,7 @@ noncomputable def eulerExample6Init (xy : Fin 2 → ℝ) : Fin 5 → ℝ :=
 
 lemma eulerExample6Init_def (xy : Fin 2 → ℝ) :
     eulerExample6Init xy =
-      if xy 0 < 1 / 2 then ![11, 11 * (618 / 100), 0, 970, 11] else ![5, 0, 0, 400, 5] := rfl
+      if xy 0 < 1 / 2 then ![11, 11 * (618 / 100), 0, 970, 11] else ![5, 0, 0, 400, 5] := by rfl
 
 /-- Post-shock left branch `x < 1 / 2` of `eulerExample6Init`. -/
 theorem eulerExample6Init_of_lt {xy : Fin 2 → ℝ} (h : xy 0 < 1 / 2) :
@@ -743,7 +747,7 @@ theorem eulerTemperature_wangEuler_eulerExample6Init_pos (xy : Fin 2 → ℝ) :
     0 < eulerTemperature wangEulerGamma wangEulerHeat (eulerExample6Init xy) := by
   rw [eulerTemperature_apply]
   exact div_pos (eulerPressure_wangEuler_eulerExample6Init_pos xy)
-    (eulerDensity_eulerExample6Init_pos xy)
+    (by simpa [eulerDensity_apply] using eulerDensity_eulerExample6Init_pos xy)
 
 end DetonationDiffractionBenchmark
 
@@ -762,13 +766,13 @@ lemma eulerExample7Domain_def :
     eulerExample7Domain =
       {xy | xy 0 ∈ Set.Icc 0 10 ∧ xy 1 ∈ Set.Icc 0 10} \
         ({xy | xy 0 ∈ Set.Icc 1 3 ∧ xy 1 ∈ Set.Icc 0 3} ∪
-          {xy | xy 0 ∈ Set.Icc 5 10 ∧ xy 1 ∈ Set.Icc 0 5}) := rfl
+          {xy | xy 0 ∈ Set.Icc 5 10 ∧ xy 1 ∈ Set.Icc 0 5}) := by rfl
 
 @[simp, grind =] lemma mem_eulerExample7Domain_iff {xy : Fin 2 → ℝ} :
     xy ∈ eulerExample7Domain ↔
       (xy 0 ∈ Set.Icc 0 10 ∧ xy 1 ∈ Set.Icc 0 10) ∧
         ¬ ((xy 0 ∈ Set.Icc 1 3 ∧ xy 1 ∈ Set.Icc 0 3) ∨
-          (xy 0 ∈ Set.Icc 5 10 ∧ xy 1 ∈ Set.Icc 0 5)) := Iff.rfl
+          (xy 0 ∈ Set.Icc 5 10 ∧ xy 1 ∈ Set.Icc 0 5)) := by rfl
 
 /-- The origin `![0, 0]` (inside the high-pressure core `x^2 + y^2 ≤ 36 / 100`) belongs to
 `eulerExample7Domain`. -/

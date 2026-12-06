@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,8 +17,7 @@ public import Papers.arxiv_1901_10722.PalGroups
 # Batched Extension of Arithmetic-Progression Palindrome Groups (Lemma 4)
 
 This module formalizes periodic prefix matching, the ultrametric LCP lemma, and **Lemma 4**
-(`lem:batched_extension`, `main.tex:449-464`) of Funakoshi, Nakashima, Inenaga, Bannai, and Takeda
-(`arXiv:1901.10722`):
+(`main.tex:449-464`) of Funakoshi, Nakashima, Inenaga, Bannai, and Takeda (`arXiv:1901.10722v1`):
 
 - `batched_extension_literal_counterexample`: compiling counterexamples on $T = \mathtt{abbbc}$
   showing that the unguarded formula $\mathrm{Ext}(s_j) = s_j + 2 \min(\alpha, \beta + (t - j) d)$
@@ -37,7 +36,7 @@ namespace Papers.arxiv_1901_10722
 /-! ## `PalGroup` and `palGroups` convenience helpers -/
 
 theorem PalGroup.elem_last (G : PalGroup) : G.elem (G.count - 1) = G.last := by
-  rw [PalGroup.elem_eq, PalGroup.last_eq]
+  rw [PalGroup.elem_eq G, PalGroup.last_eq G]
 
 theorem palGroups_count_pos {α : Type*} [DecidableEq α] (T : List α) (i : ℕ) :
     ∀ G ∈ palGroups T i, 1 ≤ G.count := by
@@ -288,7 +287,7 @@ theorem take_reverse_eq_replicate_append {α : Type*} {Y u v : List α} {G : Pal
     rw [length_flatten_replicate, huv_len]
   rw [htake_split, hextr_eq, List.reverse_append, reverse_flatten_replicate]
 
-/-! ## Lemma 4 (`lem:batched_extension`, `main.tex:449-464`) -/
+/-! ## Lemma 4 (`main.tex:449-464`) -/
 
 /-- Counterexample for `## Formalization Notes` (Lemma 4 endpoint boundary cases,
 `main.tex:457-464`): on $T = \mathtt{abbbc}$, $i = 4$ ($Y = \mathtt{abbb}$), group $r = 1$ is
@@ -463,7 +462,7 @@ theorem batchedGroupMaxVal_of_singleton {G : PalGroup} (h : G.count ≤ 1 ∨ G.
     batchedGroupMaxVal G α β γ = G.start + 2 * α := by
   simp only [batchedGroupMaxVal, h, ↓reduceIte]
 
-/-- Core engine for **Lemma 4** (`lem:batched_extension`, `main.tex:449-464`) on any periodic
+/-- Core engine for **Lemma 4** (`main.tex:449-464`) on any periodic
 progression group `G` (applies uniformly to both `G_r` and `extendedGroup G_r`):
 1. For every strictly interior `j` (`0 < j`, `j + 1 < G.count`) with
    `G.elem j + α ≠ G.last + β`, we have `extLcp Y Z (G.elem j) = min α (β + (t - 1 - j) * d)`.
@@ -738,10 +737,10 @@ theorem batched_extension_of_periodic {α : Type*} [DecidableEq α] {Y Z u v : L
                 Nat.mul_lt_mul_of_pos_right (by omega) hd
               have hαv : extLcp Y Z G.start = pZ := by rw [hα_eq_of (by omega)]; omega
               have hβv : extLcp Y Z G.last = pR := by rw [hβ_eq_of (by omega)]; omega
-              have hdiv_zero : (extLcp Y Z G.start - extLcp Y Z G.last) % G.diff = 0 := by
+              have hmod_zero : (extLcp Y Z G.start - extLcp Y Z G.last) % G.diff = 0 := by
                 rw [show extLcp Y Z G.start - extLcp Y Z G.last = (G.count - 1 - j) * G.diff
                   by omega, Nat.mul_mod_left]
-              exact hdiv hdiv_zero
+              exact hdiv hmod_zero
         have hαv : extLcp Y Z G.start = min ((G.count - 1) * G.diff + pR) pZ :=
           hα_eq_of (by simpa using hne_all 0 (by omega))
         have hβv : extLcp Y Z G.last = min pR pZ :=
@@ -816,7 +815,7 @@ theorem batched_extension_of_periodic {α : Type*} [DecidableEq α] {Y Z u v : L
   have h1 := hpart1 j hj0 hj1 hne
   exact ⟨h1, by rw [extLen_eq, h1]⟩
 
-/-- **Lemma 4** (`lem:batched_extension`, `main.tex:449-464`) specialized to any group
+/-- **Lemma 4** (`main.tex:449-464`) specialized to any group
 `G = (palGroups T i)[r]` (`r < (palGroups T i).length`, including `r = 0`). -/
 theorem batched_extension_palGroup {α : Type*} [DecidableEq α] (T : List α) (i : ℕ)
     (hi : i ≤ T.length) (Z : List α) (r : ℕ) (hr : r < (palGroups T i).length) :
@@ -869,7 +868,7 @@ theorem batched_extension_palGroup {α : Type*} [DecidableEq α] (T : List α) (
     dsimp only at hmain
     exact ⟨fun j hj0 hj1 hne => (hmain.1 j hj0 hj1 hne).2, hmain.2.2.1, hmain.2.2.2⟩
 
-/-- **Lemma 4** (`lem:batched_extension`) specialized to the extended group
+/-- **Lemma 4** (`main.tex:449-464`) specialized to the extended group
 `G' = extendedGroup ((palGroups T i)[r])` (`r < (palGroups T i).length`). -/
 theorem batched_extension_extendedGroup {α : Type*} [DecidableEq α] (T : List α) (i : ℕ)
     (hi : i ≤ T.length) (Z : List α) (r : ℕ) (hr : r < (palGroups T i).length) :

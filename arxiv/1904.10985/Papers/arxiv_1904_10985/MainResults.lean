@@ -13,8 +13,8 @@ module
 
 public import Papers.arxiv_1904_10985.LOCC
 public import Papers.arxiv_1904_10985.Instrument
-public import Papers.arxiv_1904_10985.FirstMethod
-public import Papers.arxiv_1904_10985.ConvSlim
+import Papers.arxiv_1904_10985.FirstMethod
+import Papers.arxiv_1904_10985.ConvSlim
 import Papers.arxiv_1904_10985.Convexity
 import Papers.arxiv_1904_10985.DimensionCompress
 import Papers.arxiv_1904_10985.TreeSurgery
@@ -26,15 +26,16 @@ import Mathlib.Analysis.Matrix.Normed
 # Main results of Leung, Winter, and Yu (`arXiv:1904.10985`)
 
 This module assembles the headline theorems of Section 3 of Leung, Winter, and Yu
-(`arXiv:1904.10985`) together with the Case-1 counterexample for unconditioned Theorem 7 and
+(`arXiv:1904.10985`) together with a counterexample to unconditioned Theorem 7 and
 non-degenerate 2-party 2-qubit joint non-vacuity witnesses:
 
-- **Theorem 8 (`thm:shared-randomness`)** (`thm_shared_randomness`): exact implementation of any
+- **Theorem 8** (`thm_shared_randomness`): exact implementation of any
   terminating `n`-outcome LOCC instrument (total input dim `D₀`, output dims `D_i`) as a finite
   convex combination of `R ≤ ∑ i, D₀^2 * D_i^2 - D₀^2 + 1` terminating slim protocols.
-- **Theorem 7 (`thm:mainb`) & convex function optimization**:
-  - `thm_mainb_convex`: maximizing any convex function `F` over LOCC instruments is achieved by a
-    terminating slim protocol (`≤ d_loc^2` outcomes per measurement).
+- **Theorem 7 & convex function optimization**:
+  - `thm_mainb_convex`: maximizing any convex function `F` on the CPTP instrument set
+    `cptpChoiSet` is achieved by a terminating slim protocol (`≤ d_loc^2` outcomes per
+    measurement).
   - `thm_mainb_ge`, `thm_mainb_ge_finite_depth`: state discrimination by a terminating slim
     protocol with success probability `≥ P.successProb S` (and total width `≤ d^{2ℓ}` for depth
     `ℓ`).
@@ -42,7 +43,7 @@ non-degenerate 2-party 2-qubit joint non-vacuity witnesses:
     when `P` is optimal.
   - `thm_mainb_exact_without_optimality_counterexample`: disproof showing that literal exact
     `= t` without optimality fails (`m = 1, d₀ = ![1], n = 2, p = ![1/3, 2/3], t = 1/2`).
-- **Theorem 1 (`thm:main`, full finite- and infinite-depth)** (`thm_main`): any terminating
+- **Theorem 1** (`thm_main`, full finite- and infinite-depth): any terminating
   (possibly infinite-depth) LOCC protocol discriminating a normalized ensemble `S` with success
   probability `t` has an equivalent terminating protocol achieving exact success probability `t`
   with at most `2 * d_loc^2` outcomes per measurement (and `≤ 2^ℓ d^{2ℓ}` total width when `P`
@@ -95,14 +96,14 @@ private theorem exists_ae_le_integral {Ω : Type*} [MeasurableSpace Ω] {μ : Me
   rw [integral_neg] at hle
   exact ⟨ω, hωT, by linarith⟩
 
-/-! ### 2. Theorem 8 (`thm:shared-randomness`): finite shared-randomness implementation -/
+/-! ### 2. Theorem 8: finite shared-randomness implementation -/
 
-/-- **Theorem 8 (`thm:shared-randomness`)**:
+/-- **Theorem 8 (`main.tex:880-911`)**:
 every terminating fine-grained LOCC protocol `P` implementing an `n`-outcome instrument with
 global input dimension `D₀ = |MultiIdx d₀|` and output dimensions `D : Fin n → ℕ` can be written
 as a finite convex combination `ℐ = ∑ j : Fin R, μ j • ℐ^{(j)}` of
 `R ≤ ∑ i : Fin n, D₀^2 * (D i)^2 - D₀^2 + 1` instruments implemented by terminating slim protocols
-`Q j = P.scaleKraus (c j) (hc0 j) (hcomp j)` satisfying all conditions of Theorem 4. -/
+`Q j = P.scaleKraus (c j) (hc0 j) (hcomp j)` satisfying all conditions of `thm_conv_slim`. -/
 theorem thm_shared_randomness {m n : ℕ} {d₀ : Fin m → ℕ} {D : Fin n → ℕ}
     (P : FineGrainedLOCC m d₀ (Fin n)) (hterm : P.Terminates) (hD : P.HasOutputDims D) :
     ∃ (R : ℕ) (μ : Fin R → ℝ)
@@ -219,17 +220,18 @@ theorem thm_shared_randomness {m n : ℕ} {d₀ : Fin m → ℕ} {D : Fin n → 
       fun j v k => P.scaleKraus_edgeCP _ _ _ v k,
       fun j => hslimω (idx j), hchoi_eq, hmap_of_choi μ idx hchoi_eq⟩
 
-/-! ### 3. Theorem 7 (`thm:mainb`): convex optimization, state discrimination, and counterexample -/
+/-! ### 3. Theorem 7: convex optimization, state discrimination, and counterexample -/
 
-/-- **Theorem 7 (`thm:mainb`, convex function maximization remark, `main.tex:869-871`)**:
+/-- **Theorem 7 (`main.tex:869-871`, convex function maximization remark)**:
 for any terminating `n`-outcome fine-grained LOCC protocol `P` with output dimensions `D` and
-any convex function `F` on the affine space `tpChoiAffine (MultiIdx d₀) D` of trace-preserving
-instruments, there exists a terminating slim protocol `P'` (with the same tree structure and
-proportional edge CP maps) achieving `F (P.instrumentChoi hD) ≤ F (P'.instrumentChoi hD')`. -/
+any convex function `F` on the convex set `cptpChoiSet (MultiIdx d₀) D` of completely positive
+trace-preserving (CPTP) quantum instruments, there exists a terminating slim protocol `P'` (with
+the same tree structure and proportional edge CP maps) achieving
+`F (P.instrumentChoi hD) ≤ F (P'.instrumentChoi hD')`. -/
 theorem thm_mainb_convex {m n : ℕ} {d₀ : Fin m → ℕ} {D : Fin n → ℕ}
     (P : FineGrainedLOCC m d₀ (Fin n)) (hterm : P.Terminates) (hD : P.HasOutputDims D)
     (F : InstrumentChoiSpace (MultiIdx d₀) D → ℝ)
-    (hF : ConvexOn ℝ (tpChoiAffine (MultiIdx d₀) D : Set (InstrumentChoiSpace (MultiIdx d₀) D)) F) :
+    (hF : ConvexOn ℝ (cptpChoiSet (MultiIdx d₀) D) F) :
     ∃ (c : List ℕ → ℕ → ℝ) (hc0 : ∀ v k, 0 ≤ c v k)
       (hcomp : ∀ v, P.isLeaf v = false →
         HasSum (fun k => c v k • ((P.kraus v k)ᴴ * P.kraus v k)) 1),
@@ -259,7 +261,7 @@ theorem thm_mainb_convex {m n : ℕ} {d₀ : Fin m → ℕ} {D : Fin n → ℕ}
           simpa only [smul_eq_mul] using
             hF.map_sum_le (t := Finset.univ) (w := μ) (p := fun j => (Q j).instrumentChoi (hQD j))
               (fun j _ => (hμ_pos j).le) hμ_sum
-              (fun j _ => (Q j).instrumentChoi_mem_tpChoiAffine (hQD j) (htermQ j))
+              (fun j _ => (Q j).instrumentChoi_mem_cptpChoiSet (hQD j) (htermQ j))
       _ ≤ ∑ j : Fin R, μ j * F ((Q jmax).instrumentChoi (hQD jmax)) :=
           Finset.sum_le_sum fun j _ =>
             mul_le_mul_of_nonneg_left (hjmax j (Finset.mem_univ j)) (hμ_pos j).le
@@ -268,7 +270,7 @@ theorem thm_mainb_convex {m n : ℕ} {d₀ : Fin m → ℕ} {D : Fin n → ℕ}
   exact ⟨c jmax, hc0 jmax, hcomp jmax, htermQ jmax, P.scaleKraus_hasSameTreeStructure _ _ _,
     fun v k => P.scaleKraus_edgeCP _ _ _ v k, hslimQ jmax, hle⟩
 
-/-- **Theorem 7 (`thm:mainb`, sharp unconditional `≥ t` form, arbitrary depth)**:
+/-- **Theorem 7 (`main.tex:846-871`, sharp unconditional `≥ t` form, arbitrary depth)**:
 for any terminating fine-grained LOCC protocol `P` discriminating an ensemble `S`, there exists a
 terminating slim protocol `P'` (same tree structure, proportional edge CP maps, `≤ d_loc^2`
 outcomes per measurement) achieving `P.successProb S ≤ P'.successProb S`. -/
@@ -291,7 +293,7 @@ theorem thm_mainb_ge {m n : ℕ} {d₀ : Fin m → ℕ}
   exact ⟨cω ω, hc0ω ω, hcompω ω, hωterm, P.scaleKraus_hasSameTreeStructure _ _ _,
     fun v k => P.scaleKraus_edgeCP _ _ _ v k, hslimω ω, hle⟩
 
-/-- **Theorem 7 (`thm:mainb`, finite-depth `≥ t` form with `d^{2ℓ}` total width bound)**:
+/-- **Theorem 7 (`main.tex:846-871`, finite-depth `≥ t` form with `d^{2ℓ}` total width bound)**:
 for any normalized ensemble `S` and any `ℓ`-round LOCC protocol `P`, there exists a terminating
 `ℓ`-round slim protocol `P'` with local dimensions `≤ d₀ j`, success probability
 `P.successProb S ≤ P'.successProb S`, and at most `d^(2*ℓ)` nonzero leaves
@@ -353,7 +355,7 @@ theorem thm_mainb_ge_finite_depth {m n : ℕ} {d₀ : Fin m → ℕ}
   rw [one_pow, one_mul] at hcard
   exact ⟨P', hterm', hP'_depth, hslim', hdims_le, hP0_succ ▸ hle', hfin, hcard⟩
 
-/-- **Theorem 7 (`thm:mainb`, exact `= t` form under optimality of `P`)**:
+/-- **Theorem 7 (`main.tex:846-871`, exact `= t` form under optimality of `P`)**:
 when `P` is optimal among all terminating LOCC protocols discriminating `S`, there exists a
 terminating slim protocol `P'` achieving the exact same success probability `P.successProb S`. -/
 theorem thm_mainb_optimal {m n : ℕ} {d₀ : Fin m → ℕ}
@@ -372,9 +374,9 @@ theorem thm_mainb_optimal {m n : ℕ} {d₀ : Fin m → ℕ}
   exact ⟨c, hc0, hcomp, hterm', hsame', hedge', hslim',
     le_antisymm (hopt _ hterm') hle'⟩
 
-/-- **Theorem 7 (`thm:mainb`, finite-depth exact `= t` form under `ℓ`-round optimality of `P`)**:
-when `P` is optimal among `ℓ`-round LOCC protocols, there exists a terminating `ℓ`-round slim
-protocol `P'` achieving exact `P.successProb S` with total width `≤ d^(2*ℓ)`. -/
+/-- **Theorem 7 (`main.tex:846-871`, finite-depth exact `= t` form under `ℓ`-round optimality of
+`P`)**: when `P` is optimal among `ℓ`-round LOCC protocols, there exists a terminating `ℓ`-round
+slim protocol `P'` achieving exact `P.successProb S` with total width `≤ d^(2*ℓ)`. -/
 theorem thm_mainb_optimal_finite_depth {m n : ℕ} {d₀ : Fin m → ℕ}
     (S : StateEnsemble m d₀ n) (hS : S.IsNormalized)
     (P : FineGrainedLOCC m d₀ (Fin n)) (ℓ : ℕ) (hℓ : P.HasDepthAtMost ℓ)
@@ -393,8 +395,8 @@ theorem thm_mainb_optimal_finite_depth {m n : ℕ} {d₀ : Fin m → ℕ}
     thm_mainb_ge_finite_depth S hS P ℓ hℓ
   exact ⟨P', hterm', hdepth', hslim', hdims', le_antisymm (hopt P' hdepth') hle', hfin', hcard'⟩
 
-/-- **Counterexample to unconditioned exact `= t` in Theorem 7 (`thm:mainb`, `main.tex:846-867`)**:
-on a 1-party, 1-dimensional system (`m = 1, d₀ = ![1]`) with normalized 2-state ensemble
+/-- **Counterexample to unconditioned exact `= t` in Theorem 7 (`main.tex:846-867`)**: on a
+1-party, 1-dimensional system (`m = 1, d₀ = ![1]`) with normalized 2-state ensemble
 `p = ![1/3, 2/3]` and `ρ₀ = ρ₁ = I₁`, there exists a terminating 1-round LOCC protocol `P` with
 `P.successProb S = 1/2`, whereas:
 1. no 1-round slim protocol `P'` achieves `P'.successProb S = 1/2`, and
@@ -700,7 +702,7 @@ theorem thm_mainb_exact_without_optimality_counterexample :
       · rw [h1, localOpSame_one, Matrix.one_mul]
         exact ih hv.1
 
-/-! ### 4. Full Theorem 1 (`thm:main`, finite and infinite depth) -/
+/-! ### 4. Full Theorem 1 (finite and infinite depth) -/
 
 /-- Root-level convex mixing of two terminating slim protocols with the same tree structure:
 interleaves even root outcomes (`2k`, scaled by `√α`) from `P₁` and odd root outcomes
@@ -1194,7 +1196,7 @@ private theorem mix_two_slim_protocols {m n : ℕ} {d₀ : Fin m → ℕ}
     glueRoot_hasWidthAtMost p₀ (P₁.outcome []) nextD A hA_sum Q _ hA_width.1 hA_width.2 hQ_width,
     hG_succ⟩
 
-/-- **Theorem 1 (`thm:main`, full finite- and infinite-depth statement)**:
+/-- **Theorem 1 (`main.tex:452-464`, full finite- and infinite-depth statement)**:
 for any normalized multipartite state ensemble `S` and any terminating (possibly infinite-depth)
 LOCC protocol `P` achieving success probability `t = P.successProb S`, there exists a terminating
 LOCC protocol `P'` achieving the exact same success probability `t` in which every measurement on

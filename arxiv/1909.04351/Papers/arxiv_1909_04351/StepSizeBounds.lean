@@ -43,7 +43,7 @@ Section 3.2.2 (Theorem 2) and Appendix 7.6 of Romao, Margellos, Notarstefano, an
 Papachristodoulou (`arXiv:1909.04351v2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1909_04351
 

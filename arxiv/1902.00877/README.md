@@ -14,21 +14,21 @@ and states the corresponding amended theorem.
 
 ---
 
-### 1. Retained Negative Sign in Sensitivity Coefficients Under Maximization (`\eqref{eq: biles}`)
+### 1. Retained Negative Sign in Sensitivity Coefficients Under Maximization (Eq. (6))
 
 - **Location in `arXiv:1902.00877v1`**: `TOSSE1.tex`, Section 2, lines
   158–169, together with Section 3, line 196.
-- **Note**: In Equation `\eqref{eq: biknap}` (lines 117–124), the upper-level design problem
+- **Note**: In Eq. (2) (lines 117–124), the upper-level design problem
   is posed as a minimization $\min_{\boldsymbol{\rho}} \Phi(\mathbf{u}, \boldsymbol{\rho})$ with
   linearized objective $\Phi(\mathbf{u}, \boldsymbol{\rho}) = \sum_{e=1}^n c_e(\mathbf{u}) \rho_e$
   and negative compliance-style coefficients $c_e = -\rho_e \mathbf{u}_e^T \mathbf{K}_e
-  \mathbf{u}_e < 0$ (lines 158–160). When recasting `\eqref{eq: biknap}` into the unit-weight
-  knapsack formulation `\eqref{eq: biles}` (lines 163–169), the objective sense is changed from
+  \mathbf{u}_e < 0$ (lines 158–160). When recasting Eq. (2) into the unit-weight
+  knapsack formulation Eq. (6) (lines 163–169), the objective sense is changed from
   $\min_{\boldsymbol{\rho}}$ to $\max_{\boldsymbol{\rho}} \sum_{e=1}^n c_e(\mathbf{u}) \rho_e$
   subject to $\sum_{e=1}^n \rho_e \le V$ without flipping the minus sign in $c_e$. Under the
   stated negativity $c_e < 0$ and any nonnegative volume budget $V \ge 0$, every nonzero binary
   design yields a strictly negative objective sum, so the unique global maximizer of
-  `\eqref{eq: biles}` as printed is the all-void vector $\boldsymbol{\rho} = \mathbf{0}$ rather
+  Eq. (6) as printed is the all-void vector $\boldsymbol{\rho} = \mathbf{0}$ rather
   than the capacity-filling descending-sort vector described in Section 3, line 196.
 - **Lean 4 counterexamples**:
   - `Papers.arxiv_1902_00877.erratum1_cantilever2x1_printed_biles_counterexample`
@@ -38,7 +38,7 @@ and states the corresponding amended theorem.
     displacement $\mathbf{u}^* \in \mathcal{U}_a$, virtual work establishes strictly positive
     strain energy on both elements (`Papers.arxiv_1902_00877.forall_elemStrainEnergy_cantilever2x1_pos`),
     so $c_e = -\rho_e (\mathbf{u}_e^*)^T \mathbf{K}_e \mathbf{u}_e^* < 0$ on every element,
-    $\boldsymbol{\rho} = \mathbf{0}$ is the unique global maximizer of `\eqref{eq: biles}`, and
+    $\boldsymbol{\rho} = \mathbf{0}$ is the unique global maximizer of Eq. (6), and
     descending-sort greedy selection (`greedyUnitKnapsackDesign σ 1`) is strictly suboptimal for
     the printed maximization objective.
   - `Papers.arxiv_1902_00877.unique_zero_maximizer_of_neg_coeff` and
@@ -47,7 +47,7 @@ and states the corresponding amended theorem.
     strictly negative coefficient vector.
 - **Amended theorems**:
   - Using nonnegative strain-energy sensitivities $w_e = -c_e = \rho_e \mathbf{u}_e^T \mathbf{K}_e
-    \mathbf{u}_e \ge 0$ from Equation `\eqref{eq: c2}` (or ersatz sensitivities
+    \mathbf{u}_e \ge 0$ from Eq. (5) (or ersatz sensitivities
     $(\rho_e + E_{\min}) \mathbf{u}_e^T \mathbf{K}_e \mathbf{u}_e \ge 0$ from Section 3, line 186),
     sorting $w_e$ in descending order and setting the top $\min(n, \lfloor V \rfloor)$ entries to
     $1$ globally maximizes $\sum_{e=1}^n w_e \rho_e$ and simultaneously globally minimizes
@@ -72,7 +72,7 @@ and states the corresponding amended theorem.
   \mathbb{R}^m$ (line 112). Line 140 writes $\mathbf{K}(\boldsymbol{\rho}) \in
   \mathbb{R}^{n \times n}$ for the assembled global stiffness matrix appearing in the quadratic
   form $\frac{1}{2} \mathbf{u}^T \mathbf{K}(\boldsymbol{\rho}) \mathbf{u} - \mathbf{u}^T \mathbf{f}$
-  of `\eqref{eq: linelq}`, whereas matrix-vector compatibility with $\mathbf{u} \in \mathbb{R}^m$
+  of Eq. (3), whereas matrix-vector compatibility with $\mathbf{u} \in \mathbb{R}^m$
   requires $\mathbf{K}(\boldsymbol{\rho}) \in \mathbb{R}^{m \times m}$ ($n < m$ for all mesh sizes).
 - **Lean 4 counterexamples**:
   - `Papers.arxiv_1902_00877.elemCount2D_lt_dofCount2D`,
@@ -94,7 +94,7 @@ and states the corresponding amended theorem.
 ### 3. "Sub-Polynomial Time" Terminology for Sorting-Based Unit-Weight Knapsack Selection
 
 - **Location in `arXiv:1902.00877v1`**: `TOSSE1.tex`, Abstract (line 59), Section 1 (line 77), and
-  Section 3 (, lines 196 and 199).
+  Section 3 (lines 196 and 199).
 - **Note**: The text refers to solving the same-size-element `0-1` knapsack subproblem via
   descending sorting of $\mathbf{c} \in \mathbb{R}^n$ (`sort` in MATLAB, line 196) as running in
   "sub-polynomial time" (contrasting it with exponential/NP-hard general `0-1` knapsack). Under
@@ -131,23 +131,24 @@ and states the corresponding amended theorem.
   basis without warranties of any kind, as set out in Section 5 (Disclaimer of Warranties and
   Limitation of Liability) of the CC BY 4.0 legal code
   (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_1902_00877.lean` and
-  `Papers/arxiv_1902_00877/*.lean`) together with `README.md` constitute an
-  AI-generated formalization adapted and translated from the `arXiv:1902.00877v1` preprint into
-  machine-checked Lean 4 definitions, theorems, and proofs. No endorsement by, or affiliation with,
-  the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_1902_00877/*.lean`)
+  together with `README.md` constitute an AI-generated formalization adapted and translated from
+  the `arXiv:1902.00877v1` preprint into machine-checked Lean 4 definitions, theorems, and proofs.
+  No endorsement by, or affiliation with, the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
 - **Covered vs. empirical content**:
-  - **Formalized in Lean 4**: continuum total potential energy (`\eqref{eq: intpon}`), structured
+  - **Formalized in Lean 4**: continuum total potential energy (Eq. (1)), structured
     2D rectangular ($Q_1$ bilinear plane-stress) and 3D hexahedral ($Q_1$ trilinear isotropic
     3D elastic) finite-element discretizations and Lebesgue cell partitions, discrete quadratic
-    potential energy (`\eqref{eq: linelq}`) and reduced free-DOF linear-system (`mldivide`)
+    potential energy (Eq. (3)) and reduced free-DOF linear-system (`mldivide`)
     equivalence, Clapeyron compliance duality, partial and implicit equilibrium-manifold adjoint
-    sensitivity derivatives (`\eqref{eq: costeq}` and `\eqref{eq: c2}`), binary $p > 1$ penalization
-    invariance, general and unit-weight `0-1` knapsack formulations (`\eqref{eq: biknap}` and
-    repaired `\eqref{eq: biles}`), descending-sort greedy global optimality, the iterative `TOSSE`
+    sensitivity derivatives (Eq. (4) and Eq. (5)), binary $p > 1$ penalization
+    invariance, general and unit-weight `0-1` knapsack formulations (Eq. (2) and
+    repaired Eq. (6), with lower-level variational coercivity `IsPosDefOnAdmissible` and
+    `0 < Emin` enforced across `IsBilevelKnapsackOptimal` and all `TOSSE` trajectory guarantees),
+    descending-sort greedy global optimality, the iterative `TOSSE`
     volume-reduction algorithm and its finite-step target-volume convergence, and concrete
     half-MBB, 2D cantilever (including vertical reflection symmetry vs. odd-budget tie-breaking and
     reflection symmetrization), and 3D cantilever (`TOSSE3D`) models.
@@ -156,7 +157,7 @@ and states the corresponding amended theorem.
     `tosse.m` referenced via `\lstinputlisting{tosse.m}` in Appendix A (which is absent from the
     staged arXiv source archive).
 - **Source discrepancies**: Three statement and notation discrepancies in `arXiv:1902.00877v1` (the
-  retained minus sign in $c_e < 0$ under maximization `\eqref{eq: biles}`, the global stiffness
+  retained minus sign in $c_e < 0$ under maximization in Eq. (6), the global stiffness
   dimension $\mathbb{R}^{n \times n}$ vs. $\mathbb{R}^{m \times m}$, and "sub-polynomial time"
   terminology for sorting-based unit-weight knapsack selection) are documented with compiling
   counterexamples and amended theorems in `## Formalization Notes`.
@@ -166,9 +167,23 @@ and states the corresponding amended theorem.
 | Paper section (`TOSSE1.tex`) | Lean 4 module(s) | Formalized mathematical content |
 |:--- |:--- |:--- |
 | Section 1 (ll. 67–91) | `Papers.arxiv_1902_00877.UnitKnapsack` | Hard `{0, 1}` binary designs (`lpFractionalityRate = 0`) vs. fractional continuous relaxations |
-| Section 2 (, ll. 93–145) | `Papers.arxiv_1902_00877.ElasticDiscretization` | Continuum potential energy `\eqref{eq: intpon}`, 2D/3D mesh partitions and uniform Lebesgue cell volumes, integrated $8 \times 8$ plane-stress $Q_1$ stiffness matrix, rigid-body kernel, and reduction to `\eqref{eq: linelq}` |
-| Section 2 (–, ll. 116–175) | `Papers.arxiv_1902_00877.UnitKnapsack`, `Papers.arxiv_1902_00877.BilevelFormulation` | Kinematically admissible subspace $\mathcal{U}_a$, lower-level variational equilibrium, Clapeyron compliance identity, implicit adjoint sensitivity derivatives `\eqref{eq: costeq}` & `\eqref{eq: c2}`, $p > 1$ binary optimality invariance, coupled bilevel attainment, and `TOSSE` volume-reduction schedule |
-| Section 3 (, ll. 176–199) | `Papers.arxiv_1902_00877.UnitKnapsack`, `Papers.arxiv_1902_00877.BilevelFormulation` | Reduced free-DOF `mldivide` linear system, $E_{\min} > 0$ ersatz stiffness coercivity, descending-sort greedy global optimality, fixed-point halting criterion, and sorting/query complexity bounds |
-| Section 4 (, ll. 201–367) | `Papers.arxiv_1902_00877.BeamModels`, `Papers.arxiv_1902_00877.BeamSynthesis` | Half-MBB beam boundary conditions, unconditional stiffness positive definiteness, positive compliance, and Table 1 (`180 × 60`, $\mu = 0.97$, $V_{\mathrm{perc}} = 0.5$) trajectory properties |
-| Section 5.1 (ll. 372–428) | `Papers.arxiv_1902_00877.BeamModels`, `Papers.arxiv_1902_00877.BeamSynthesis` | 2D cantilever beam (`fixeddofs`, mid-height right-edge load), exact vertical reflection symmetry of sensitivities for even `nely`, Figure 2 (`300 × 100`, $\mu = 0.97$) step-2 odd-budget (`28227`) symmetry obstruction, `symmetrizeDesignY`, odd-`nely` load asymmetry, and `2 × 1` virtual-work equilibrium counterexample |
-| Section 5.2 (ll. 429–447) | `Papers.arxiv_1902_00877.BeamModels3D`, `Papers.arxiv_1902_00877.BeamSynthesis` | 3D isotropic Voigt elasticity, 24-DOF trilinear hexahedral $Q_1$ stiffness matrix, left-face clamped 3D cantilever coercivity, and Figure 3 (`60 × 20 × 4`, $V_{\mathrm{perc}} = 0.3$) `TOSSE3D` binary and volume guarantees |
+| Section 2 (Eqs. (1)–(3), ll. 93–145) | `Papers.arxiv_1902_00877.ElasticDiscretization` | Continuum potential energy (Eq. (1)), 2D/3D mesh partitions and uniform Lebesgue cell volumes, integrated $8 \times 8$ plane-stress $Q_1$ stiffness matrix, rigid-body kernel, and reduction to Eq. (3) |
+| Section 2 (Eqs. (2)–(6), ll. 116–175) | `Papers.arxiv_1902_00877.UnitKnapsack`, `Papers.arxiv_1902_00877.BilevelFormulation` | Kinematically admissible subspace $\mathcal{U}_a$, lower-level variational equilibrium, Clapeyron compliance identity, implicit adjoint sensitivity derivatives (Eq. (4) & Eq. (5)), $p > 1$ binary optimality invariance, coupled bilevel attainment, and `TOSSE` volume-reduction schedule |
+| Section 3 (ll. 176–199) | `Papers.arxiv_1902_00877.UnitKnapsack`, `Papers.arxiv_1902_00877.BilevelFormulation` | Reduced free-DOF `mldivide` linear system, $E_{\min} > 0$ ersatz stiffness coercivity, descending-sort greedy global optimality, fixed-point halting criterion, and sorting/query complexity bounds |
+| Section 4 (Figure 1(a), Table 1, ll. 201–367) | `Papers.arxiv_1902_00877.BeamModels`, `Papers.arxiv_1902_00877.BeamSynthesis` | Half-MBB beam boundary conditions, unconditional stiffness positive definiteness, positive compliance, and Table 1 (`180 × 60`, $\mu = 0.97$, $V_{\mathrm{perc}} = 0.5$) trajectory properties |
+| Section 5.1 (Figure 1(b), Table 4, Figure 2, ll. 372–428) | `Papers.arxiv_1902_00877.BeamModels`, `Papers.arxiv_1902_00877.BeamSynthesis` | 2D cantilever beam (`fixeddofs`, mid-height right-edge load), exact vertical reflection symmetry of sensitivities for even `nely`, Figure 2 (`300 × 100`, $\mu = 0.97$) step-2 odd-budget (`28227`) symmetry obstruction, `symmetrizeDesignY`, odd-`nely` load asymmetry, and `2 × 1` virtual-work equilibrium counterexample |
+| Section 5.2 (Figure 3, ll. 429–447) | `Papers.arxiv_1902_00877.BeamModels3D`, `Papers.arxiv_1902_00877.BeamSynthesis` | 3D isotropic Voigt elasticity, 24-DOF trilinear hexahedral $Q_1$ stiffness matrix, left-face clamped 3D cantilever coercivity, and Figure 3 (`60 × 20 × 4`, $V_{\mathrm{perc}} = 0.3$) `TOSSE3D` binary and volume guarantees |
+
+### Equation-to-Declaration Mapping
+
+| `TOSSE1.tex` item | Key Lean 4 declaration(s) |
+|:--- |:--- |
+| Eq. (1) (l. 95) | `Papers.arxiv_1902_00877.continuumPotentialEnergy`, `Papers.arxiv_1902_00877.continuumPotentialEnergy_hooke` |
+| Eq. (2) (ll. 117–124) | `Papers.arxiv_1902_00877.IsWeightedKnapsackFeasible`, `Papers.arxiv_1902_00877.IsBilevelKnapsackOptimal`, `Papers.arxiv_1902_00877.exists_isBilevelKnapsackOptimal`, `Papers.arxiv_1902_00877.isBilevelKnapsackOptimal_neg_energy_iff_compliance` |
+| Eq. (3) (l. 137) | `Papers.arxiv_1902_00877.assembledStiffness`, `Papers.arxiv_1902_00877.discretePotentialEnergy`, `Papers.arxiv_1902_00877.sum_q1Strain_integral_eq_discretePotentialEnergy` |
+| Eq. (4) (l. 147) | `Papers.arxiv_1902_00877.simpSensitivity`, `Papers.arxiv_1902_00877.hasDerivAt_discretePotentialEnergy_simpDensity`, `Papers.arxiv_1902_00877.hasDerivAt_equilibriumPotentialEnergy_simpDensity`, `Papers.arxiv_1902_00877.hasDerivAt_structuralCompliance_simpDensity` |
+| Eq. (5) (l. 153) | `Papers.arxiv_1902_00877.quadSensitivity`, `Papers.arxiv_1902_00877.simpSensitivity_two_eq_quadSensitivity`, `Papers.arxiv_1902_00877.hasDerivAt_equilibriumPotentialEnergy_quadDensity` |
+| Eq. (6) (ll. 163–169) | `Papers.arxiv_1902_00877.IsUnitKnapsackFeasible`, `Papers.arxiv_1902_00877.isMaxOn_knapsackLinearObj_greedyUnitKnapsackDesign`, `Papers.arxiv_1902_00877.isMinOn_knapsackLinearObj_greedyUnitKnapsackDesign_of_nonpos`, `Papers.arxiv_1902_00877.unique_zero_maximizer_of_neg_coeff`, `Papers.arxiv_1902_00877.erratum1_cantilever2x1_printed_biles_counterexample` |
+| Figure 1(a) & Table 1 (ll. 204, 228) | `Papers.arxiv_1902_00877.mbbFixedDofs2D`, `Papers.arxiv_1902_00877.mbbLoad2D`, `Papers.arxiv_1902_00877.mbbTable1_tosseTrajectory_benchmark` |
+| Figure 1(b) & Figure 2 (ll. 206, 413) | `Papers.arxiv_1902_00877.cantileverFixedDofs2D`, `Papers.arxiv_1902_00877.cantileverLoad2D`, `Papers.arxiv_1902_00877.cantileverFig2_tosseTrajectory_symmetry` |
+| Figure 3 (l. 430) | `Papers.arxiv_1902_00877.cantileverFixedDofs3D`, `Papers.arxiv_1902_00877.cantileverLoad3D`, `Papers.arxiv_1902_00877.cantileverFig3_tosse3D_benchmark` |

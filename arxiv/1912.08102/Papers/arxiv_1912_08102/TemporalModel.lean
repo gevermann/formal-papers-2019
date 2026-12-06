@@ -73,20 +73,23 @@ Jacobian linearization, boundary and coexistence stability, and `(0, C)` `H₂`-
 
 ## Source correspondence
 
-* `arXiv:1912.08102v1` (`DMHT_preprint.tex`): Section 1 (Eq. `(1)`, lines 53–63) and Section 2
-  (Eqs. `(2)`–`(5)` and Table 1, lines 68–120).
+* `arXiv:1912.08102v1` (`DMHT_preprint.tex`): Section 1 (Eq. `(1)` `eq01`,
+  `DMHT_preprint.tex:54-60`), Section 2 (`model`, `DMHT_preprint.tex:68-120`: Eq. `(2)` `eq03` @
+  `DMHT_preprint.tex:70-75`, Eq. `(3)` `ODEeq03` @ `DMHT_preprint.tex:77-82`, Eq. `(4)` `delta` @
+  `DMHT_preprint.tex:84-87`, Eq. `(5)` `phi` @ `DMHT_preprint.tex:89-91`, and Table 1 `T01` @
+  `DMHT_preprint.tex:92-111`).
 
 ## Formalization Notes
 
-* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2, line 88), `(0, C)` is stated to be a
-  saddle if `H₂ < 0` and a stable node if `H₂ > 0`. Its Jacobian has diagonal entries `H₂ / A` and
-  `-S` (`det = -S * H₂ / A`, `trace = H₂ / A - S`), so for `A, C, Q, S > 0` (`A < 1`), `(0, C)` is
-  locally asymptotically stable when `H₂ < 0` and not Lyapunov stable when `H₂ > 0` (matching
-  lines 115–119); see `erratum_predatorOnly_htH2_neg_not_saddle` and
-  `erratum_predatorOnly_htH2_pos_not_stable`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2 `model`, `DMHT_preprint.tex:88`),
+  `(0, C)` is stated to be a saddle if `H₂ < 0` and a stable node if `H₂ > 0`. Its Jacobian has
+  diagonal entries `H₂ / A` and `-S` (`det = -S * H₂ / A`, `trace = H₂ / A - S`), so for
+  `A, C, Q, S > 0` (`A < 1`), `(0, C)` is locally asymptotically stable when `H₂ < 0` and not
+  Lyapunov stable when `H₂ > 0` (matching `DMHT_preprint.tex:115-119`); see
+  `erratum_predatorOnly_htH2_neg_not_saddle` and `erratum_predatorOnly_htH2_pos_not_stable`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric ODE Set Topology
 
@@ -96,11 +99,15 @@ namespace Papers.arxiv_1912_08102
 
 noncomputable section VectorFields
 /-- Dimensional prey reaction rate `r N (1 - N / K) - q N P / (N + a)` on `ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def htDimPreyReaction (r K q a : ℝ) (z : ℝ × ℝ) : ℝ :=
   r * z.1 * (1 - z.1 / K) - q * z.1 * z.2 / (z.1 + a)
 /-- Dimensional predator reaction rate `s P (1 - P / (h N + c))` with alternative food `c`. -/
-def htDimPredatorReaction (s h c : ℝ) (z : ℝ × ℝ) : ℝ := s * z.2 * (1 - z.2 / (h * z.1 + c))
+@[expose, nolint defsWithUnderscore]
+def htDimPredatorReaction (s h c : ℝ) (z : ℝ × ℝ) : ℝ :=
+  s * z.2 * (1 - z.2 / (h * z.1 + c))
 /-- Dimensional modified Holling–Tanner reaction vector field on `ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def htDimVectorField (r s h K q a c : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (htDimPreyReaction r K q a z, htDimPredatorReaction s h c z)
 theorem htDimPreyReaction_def (r K q a : ℝ) (z : ℝ × ℝ) :
@@ -140,17 +147,23 @@ theorem contDiffAt_htDimVectorField_of_fst_nonneg {r s h K q a c : ℝ} {z : ℝ
       (⟨by linarith, by nlinarith⟩ : z ∈ {w : ℝ × ℝ | -a < w.1 ∧ -c < h * w.1})
 
 /-- Nondimensional per-capita prey growth rate `F(u, v) = (1 - u) - Q v / (u + A)`. -/
+@[expose, nolint defsWithUnderscore]
 def htPreyPerCapita (A Q : ℝ) (z : ℝ × ℝ) : ℝ := (1 - z.1) - Q * z.2 / (z.1 + A)
 /-- Nondimensional per-capita predator growth rate `G(u, v) = S (1 - v / (u + C))`. -/
+@[expose, nolint defsWithUnderscore]
 def htPredatorPerCapita (C S : ℝ) (z : ℝ × ℝ) : ℝ := S * (1 - z.2 / (z.1 + C))
 /-- Nondimensional prey reaction term `u F(u, v)` on `ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def htPreyReaction (A Q : ℝ) (z : ℝ × ℝ) : ℝ := z.1 * htPreyPerCapita A Q z
 /-- Nondimensional predator reaction term `v G(u, v)` on `ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def htPredatorReaction (C S : ℝ) (z : ℝ × ℝ) : ℝ := z.2 * htPredatorPerCapita C S z
 /-- Nondimensional modified Holling–Tanner planar vector field `(u F(u, v), v G(u, v))`. -/
+@[expose, nolint defsWithUnderscore]
 def htVectorField (A C Q S : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (htPreyReaction A Q z, htPredatorReaction C S z)
 /-- Natural nonsingular open domain `{z : ℝ × ℝ | -A < z.1 ∧ -C < z.1}` of `htVectorField`. -/
+@[expose, nolint defsWithUnderscore]
 def htDomain (A C : ℝ) : Set (ℝ × ℝ) := {z | -A < z.1 ∧ -C < z.1}
 theorem htPreyPerCapita_def (A Q : ℝ) (z : ℝ × ℝ) :
     htPreyPerCapita A Q z = (1 - z.1) - Q * z.2 / (z.1 + A) := rfl
@@ -204,11 +217,15 @@ end VectorFields
 
 noncomputable section InvarianceAndGlobalFlow
 /-- Closed first quadrant `{z : ℝ × ℝ | 0 ≤ z.1 ∧ 0 ≤ z.2}`. -/
+@[expose, nolint defsWithUnderscore]
 def htFirstQuadrant : Set (ℝ × ℝ) := {z | 0 ≤ z.1 ∧ 0 ≤ z.2}
 /-- Strictly positive open quadrant `{z : ℝ × ℝ | 0 < z.1 ∧ 0 < z.2}`. -/
+@[expose, nolint defsWithUnderscore]
 def htPosQuadrant : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ 0 < z.2}
 /-- Compact attracting rectangle `Φ = {z : ℝ × ℝ | 0 ≤ z.1 ∧ z.1 ≤ 1 ∧ 0 ≤ z.2 ∧ z.2 ≤ 1 + C}`. -/
-def htAttractingBox (C : ℝ) : Set (ℝ × ℝ) := {z | 0 ≤ z.1 ∧ z.1 ≤ 1 ∧ 0 ≤ z.2 ∧ z.2 ≤ 1 + C}
+@[expose, nolint defsWithUnderscore]
+def htAttractingBox (C : ℝ) : Set (ℝ × ℝ) :=
+  {z | 0 ≤ z.1 ∧ z.1 ≤ 1 ∧ 0 ≤ z.2 ∧ z.2 ≤ 1 + C}
 theorem htFirstQuadrant_def : htFirstQuadrant = {z | 0 ≤ z.1 ∧ 0 ≤ z.2} := rfl
 theorem htPosQuadrant_def : htPosQuadrant = {z | 0 < z.1 ∧ 0 < z.2} := rfl
 theorem htAttractingBox_def (C : ℝ) :
@@ -496,18 +513,25 @@ end InvarianceAndGlobalFlow
 noncomputable section Equilibria
 
 /-- Auxiliary parameter `H₁ = 1 - A - Q` in the coexistence quadratic. -/
+@[expose, nolint defsWithUnderscore]
 def htH1 (A Q : ℝ) : ℝ := 1 - A - Q
 /-- Auxiliary parameter `H₂ = A - C * Q` governing predator-only stability. -/
+@[expose, nolint defsWithUnderscore]
 def htH2 (A C Q : ℝ) : ℝ := A - C * Q
 /-- Coexistence discriminant `Δ = H₁ ^ 2 + 4 * H₂`. -/
+@[expose, nolint defsWithUnderscore]
 def htDelta (A C Q : ℝ) : ℝ := (htH1 A Q) ^ 2 + 4 * htH2 A C Q
 /-- Lower coexistence prey coordinate `u₁ = (H₁ - √Δ) / 2`. -/
+@[expose, nolint defsWithUnderscore]
 def htU1 (A C Q : ℝ) : ℝ := (htH1 A Q - Real.sqrt (htDelta A C Q)) / 2
 /-- Upper coexistence prey coordinate `u₂ = (H₁ + √Δ) / 2`. -/
+@[expose, nolint defsWithUnderscore]
 def htU2 (A C Q : ℝ) : ℝ := (htH1 A Q + Real.sqrt (htDelta A C Q)) / 2
 /-- Lower coexistence point `P₁ = (u₁, u₁ + C)`. -/
+@[expose, nolint defsWithUnderscore]
 def htP1 (A C Q : ℝ) : ℝ × ℝ := (htU1 A C Q, htU1 A C Q + C)
 /-- Upper coexistence point `P₂ = (u₂, u₂ + C)`. -/
+@[expose, nolint defsWithUnderscore]
 def htP2 (A C Q : ℝ) : ℝ × ℝ := (htU2 A C Q, htU2 A C Q + C)
 
 theorem htH1_def (A Q : ℝ) : htH1 A Q = 1 - A - Q := rfl
@@ -638,6 +662,7 @@ end Equilibria
 noncomputable section JacobianAndStability
 
 /-- Explicit `2 × 2` Jacobian matrix of `htVectorField A C Q S` at `z : ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def htJacobian (A C Q S : ℝ) (z : ℝ × ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![1 - 2 * z.1 - Q * z.2 * A / (z.1 + A) ^ 2, -Q * z.1 / (z.1 + A)],
               ![S * z.2 ^ 2 / (z.1 + C) ^ 2, S * (1 - 2 * z.2 / (z.1 + C))]]

@@ -51,9 +51,10 @@ recovery equations, proved under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- Subsection 3.2 (, Remark 3.2-1, eq. line 703,  and
-  all 6 derivative-inversion pairs lines 710–748).
-- Appendix B Case (ii) (all 12 elimination identities, lines 2537–2570).
+- Subsection 3.2 (Eq. (24a) (`M4N2mu22ym`, `main.tex:691`), Remark 3.2-1 (`main.tex:698`),
+  Eq. (24b) (`main.tex:702`), and all 6 derivative-inversion pairs, Eqs. (25a)–(25f)
+  (`M4N2mu22x12dot`, `main.tex:710–748`)).
+- Appendix B Case (ii) (all 12 elimination identities, Eqs. (102a)–(102d), `main.tex:2536–2570`).
 
 ## Formalization Notes
 

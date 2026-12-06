@@ -60,9 +60,8 @@ conditions, load, discrete rigid-motion elimination, and coercivity.
 
 ## Source correspondence
 
-- `TOSSE1.tex` (`arXiv:1902.00877v1`): Section 4 (,
-  , lines 201–225) and Section 5.1 (, ,
-  lines 372–428).
+- `TOSSE1.tex` (`arXiv:1902.00877v1`): Section 4 (Figure 1(a)–(b), Table 1, lines 201–225) and
+  Section 5.1 (Table 4, Figure 2, lines 372–428).
 
 ## Formalization Notes
 

@@ -88,10 +88,10 @@ Code"*, `arXiv:1902.00877v1`.
   Section 5.2 (lines 444–445)**:
   `lpFractionalityRate_eq_zero_of_isUnitKnapsackFeasible`,
   `lpFractionalityRate_pos_of_mem_Ioo`.
-- **Section 2,  (weighted upper-level 0–1 knapsack constraint, line 121)**:
+- **Section 2, Eq. (2) (weighted upper-level 0–1 knapsack constraint, line 121)**:
   `IsWeightedKnapsackFeasible`, `knapsackLinearObj`, `solidSupport`,
   `isWeightedKnapsackFeasible_const_one_iff`.
-- **Section 2,  &  (adjoint sensitivity for exponent `p`,
+- **Section 2, Eq. (4) & Eq. (5) (adjoint sensitivity for exponent `p`,
   `p > 1` binary invariance, `p = 1` density erasure, and `p = 2` specialization,
   lines 147–155)**:
   `simpSensitivity`, `quadSensitivity`, `simpSensitivity_two_eq_quadSensitivity`,
@@ -99,7 +99,7 @@ Code"*, `arXiv:1902.00877v1`.
   `simpSensitivity_eq_half_mul_quadSensitivity_of_isBinaryVec`,
   `isMaxOn_simpSensitivity_iff_quadSensitivity`,
   `isMinOn_neg_simpSensitivity_iff_quadSensitivity`.
-- **Section 2,  (same-size elements unit-weight knapsack problem,
+- **Section 2, Eq. (6) (same-size elements unit-weight knapsack problem,
   lines 160–169)**:
   `IsUnitKnapsackFeasible`, `sum_eq_card_solidSupport_of_isBinaryVec`,
   `isUnitKnapsackFeasible_iff_card_le_natFloor`,
@@ -119,10 +119,10 @@ Code"*, `arXiv:1902.00877v1`.
 
 ## Formalization Notes
 
-1. **Sign convention in  (`arXiv:1902.00877v1`, Section 2, lines 160–169)**:
+1. **Sign convention in Eq. (6) (`arXiv:1902.00877v1`, Section 2, lines 160–169)**:
    Line 160 defines $c_e = -\rho_e \mathbf{u}_e^T \mathbf{K}_e \mathbf{u}_e < 0$ for minimizing
-   $\Phi(\mathbf{u}, \boldsymbol\rho) = \sum_{e=1}^n c_e(\mathbf{u})\rho_e$ in ,
-   whereas  flips $\min$ to $\max \sum_{e=1}^n c_e(\mathbf{u})\rho_e$ without
+   $\Phi(\mathbf{u}, \boldsymbol\rho) = \sum_{e=1}^n c_e(\mathbf{u})\rho_e$ in Eq. (2),
+   whereas Eq. (6) flips $\min$ to $\max \sum_{e=1}^n c_e(\mathbf{u})\rho_e$ without
    negating $c_e$. Under $c_e < 0$ and $V \ge 0$, literal maximization of $\sum_e c_e \rho_e$ over
    binary designs has the all-void vector $\boldsymbol\rho = 0$ as its unique global maximizer,
    strictly dominating the descending-sort top-$K$ design whenever $n \ge 1$ and $V \ge 1$
@@ -141,7 +141,7 @@ Code"*, `arXiv:1902.00877v1`.
    $1 \le K < n$ (`not_exists_sublinear_query_unitKnapsack_solver`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -159,7 +159,8 @@ def IsWeightedKnapsackFeasible (v : E → ℝ) (V : ℝ) (ρ : E → ℝ) : Prop
   Optimization.IsBinaryVec ρ ∧ ∑ e : E, v e * ρ e ≤ V
 
 lemma isWeightedKnapsackFeasible_def (v : E → ℝ) (V : ℝ) (ρ : E → ℝ) :
-    IsWeightedKnapsackFeasible v V ρ = (Optimization.IsBinaryVec ρ ∧ ∑ e : E, v e * ρ e ≤ V) := rfl
+    IsWeightedKnapsackFeasible v V ρ =
+      (Optimization.IsBinaryVec ρ ∧ ∑ e : E, v e * ρ e ≤ V) := by rfl
 
 @[simp, grind =]
 lemma isWeightedKnapsackFeasible_iff {v : E → ℝ} {V : ℝ} {ρ : E → ℝ} :
@@ -172,7 +173,7 @@ def IsUnitKnapsackFeasible (V : ℝ) (ρ : E → ℝ) : Prop :=
   Optimization.IsBinaryVec ρ ∧ ∑ e : E, ρ e ≤ V
 
 lemma isUnitKnapsackFeasible_def (V : ℝ) (ρ : E → ℝ) :
-    IsUnitKnapsackFeasible V ρ = (Optimization.IsBinaryVec ρ ∧ ∑ e : E, ρ e ≤ V) := rfl
+    IsUnitKnapsackFeasible V ρ = (Optimization.IsBinaryVec ρ ∧ ∑ e : E, ρ e ≤ V) := by rfl
 
 @[simp, grind =]
 lemma isUnitKnapsackFeasible_iff {V : ℝ} {ρ : E → ℝ} :
@@ -183,18 +184,18 @@ def knapsackLinearObj (c : E → ℝ) (ρ : E → ℝ) : ℝ :=
   ∑ e : E, c e * ρ e
 
 lemma knapsackLinearObj_def (c : E → ℝ) (ρ : E → ℝ) :
-    knapsackLinearObj c ρ = ∑ e : E, c e * ρ e := rfl
+    knapsackLinearObj c ρ = ∑ e : E, c e * ρ e := by rfl
 
 @[simp, grind =]
 lemma knapsackLinearObj_apply (c : E → ℝ) (ρ : E → ℝ) :
-    knapsackLinearObj c ρ = ∑ e : E, c e * ρ e := rfl
+    knapsackLinearObj c ρ = ∑ e : E, c e * ρ e := by rfl
 
 /-- Finite support `{e : E | ρ e = 1}` of solid elements in a design vector `ρ`. -/
 noncomputable def solidSupport (ρ : E → ℝ) : Finset E :=
   @Finset.filter E (fun e ↦ ρ e = 1) (Classical.decPred _) Finset.univ
 
 lemma solidSupport_def (ρ : E → ℝ) :
-    solidSupport ρ = @Finset.filter E (fun e ↦ ρ e = 1) (Classical.decPred _) Finset.univ := rfl
+    solidSupport ρ = @Finset.filter E (fun e ↦ ρ e = 1) (Classical.decPred _) Finset.univ := by rfl
 
 @[simp, grind =]
 lemma mem_solidSupport_iff {ρ : E → ℝ} {e : E} :
@@ -284,11 +285,11 @@ def greedyTopKDesign (σ : Fin n ≃ E) (K : ℕ) (e : E) : ℝ :=
   if (σ.symm e).val < K then 1 else 0
 
 lemma greedyTopKDesign_def (σ : Fin n ≃ E) (K : ℕ) (e : E) :
-    greedyTopKDesign σ K e = if (σ.symm e).val < K then 1 else 0 := rfl
+    greedyTopKDesign σ K e = if (σ.symm e).val < K then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma greedyTopKDesign_apply (σ : Fin n ≃ E) (K : ℕ) (e : E) :
-    greedyTopKDesign σ K e = if (σ.symm e).val < K then 1 else 0 := rfl
+    greedyTopKDesign σ K e = if (σ.symm e).val < K then 1 else 0 := by rfl
 
 /-- Greedy unit-weight 0–1 knapsack design for volume budget `V` along enumeration `σ : Fin n ≃ E`,
 selecting the first `min n ⌊V⌋₊` elements. -/
@@ -296,11 +297,11 @@ noncomputable def greedyUnitKnapsackDesign (σ : Fin n ≃ E) (V : ℝ) : E → 
   greedyTopKDesign σ (min n ⌊V⌋₊)
 
 lemma greedyUnitKnapsackDesign_def (σ : Fin n ≃ E) (V : ℝ) :
-    greedyUnitKnapsackDesign σ V = greedyTopKDesign σ (min n ⌊V⌋₊) := rfl
+    greedyUnitKnapsackDesign σ V = greedyTopKDesign σ (min n ⌊V⌋₊) := by rfl
 
 @[simp, grind =]
 lemma greedyUnitKnapsackDesign_apply (σ : Fin n ≃ E) (V : ℝ) (e : E) :
-    greedyUnitKnapsackDesign σ V e = if (σ.symm e).val < min n ⌊V⌋₊ then 1 else 0 := rfl
+    greedyUnitKnapsackDesign σ V e = if (σ.symm e).val < min n ⌊V⌋₊ then 1 else 0 := by rfl
 
 private lemma greedyTopKDesign_min_left (σ : Fin n ≃ E) (K : ℕ) :
     greedyTopKDesign σ (min n K) = greedyTopKDesign σ K := by
@@ -508,22 +509,22 @@ noncomputable def simpSensitivity (p : ℝ) (q ρ : E → ℝ) (e : E) : ℝ :=
   (1 / 2 : ℝ) * p * (ρ e) ^ (p - 1) * q e
 
 lemma simpSensitivity_def (p : ℝ) (q ρ : E → ℝ) (e : E) :
-    simpSensitivity p q ρ e = (1 / 2 : ℝ) * p * (ρ e) ^ (p - 1) * q e := rfl
+    simpSensitivity p q ρ e = (1 / 2 : ℝ) * p * (ρ e) ^ (p - 1) * q e := by rfl
 
 @[simp, grind =]
 lemma simpSensitivity_apply (p : ℝ) (q ρ : E → ℝ) (e : E) :
-    simpSensitivity p q ρ e = (1 / 2 : ℝ) * p * (ρ e) ^ (p - 1) * q e := rfl
+    simpSensitivity p q ρ e = (1 / 2 : ℝ) * p * (ρ e) ^ (p - 1) * q e := by rfl
 
 /-- Elementwise `p = 2` sensitivity `ρ e * q e` retaining linear dependence on element density. -/
 def quadSensitivity (q ρ : E → ℝ) (e : E) : ℝ :=
   ρ e * q e
 
 lemma quadSensitivity_def (q ρ : E → ℝ) (e : E) :
-    quadSensitivity q ρ e = ρ e * q e := rfl
+    quadSensitivity q ρ e = ρ e * q e := by rfl
 
 @[simp, grind =]
 lemma quadSensitivity_apply (q ρ : E → ℝ) (e : E) :
-    quadSensitivity q ρ e = ρ e * q e := rfl
+    quadSensitivity q ρ e = ρ e * q e := by rfl
 
 /-- At exponent `p = 2`, `simpSensitivity 2 q ρ` coincides with `quadSensitivity q ρ`. -/
 theorem simpSensitivity_two_eq_quadSensitivity (q ρ : E → ℝ) :
@@ -721,11 +722,11 @@ lemma insertDesc_def (x : ℝ) (l : List ℝ) :
   cases l <;> rfl
 
 @[simp, grind =]
-lemma insertDesc_nil (x : ℝ) : insertDesc x [] = [x] := rfl
+lemma insertDesc_nil (x : ℝ) : insertDesc x [] = [x] := by rfl
 
 lemma insertDesc_cons (x y : ℝ) (ys : List ℝ) :
     insertDesc x (y :: ys) =
-      @ite _ (x ≥ y) (Classical.propDecidable _) (x :: y :: ys) (y :: insertDesc x ys) := rfl
+      @ite _ (x ≥ y) (Classical.propDecidable _) (x :: y :: ys) (y :: insertDesc x ys) := by rfl
 
 /-- Exact number of elementwise `≥`-comparisons performed by `insertDesc x l`. -/
 noncomputable def insertDescComparisons (x : ℝ) : List ℝ → ℕ
@@ -740,11 +741,11 @@ lemma insertDescComparisons_def (x : ℝ) (l : List ℝ) :
   cases l <;> rfl
 
 @[simp, grind =]
-lemma insertDescComparisons_nil (x : ℝ) : insertDescComparisons x [] = 0 := rfl
+lemma insertDescComparisons_nil (x : ℝ) : insertDescComparisons x [] = 0 := by rfl
 
 lemma insertDescComparisons_cons (x y : ℝ) (ys : List ℝ) :
     insertDescComparisons x (y :: ys) =
-      @ite _ (x ≥ y) (Classical.propDecidable _) 1 (insertDescComparisons x ys + 1) := rfl
+      @ite _ (x ≥ y) (Classical.propDecidable _) 1 (insertDescComparisons x ys + 1) := by rfl
 
 /-- Inserting one element into `l : List ℝ` performs at most `l.length` comparisons. -/
 theorem insertDescComparisons_le_length (x : ℝ) (l : List ℝ) :
@@ -771,11 +772,11 @@ lemma insertionSortDesc_def (l : List ℝ) :
   cases l <;> rfl
 
 @[simp, grind =]
-lemma insertionSortDesc_nil : insertionSortDesc [] = [] := rfl
+lemma insertionSortDesc_nil : insertionSortDesc [] = [] := by rfl
 
 @[simp, grind =]
 lemma insertionSortDesc_cons (x : ℝ) (xs : List ℝ) :
-    insertionSortDesc (x :: xs) = insertDesc x (insertionSortDesc xs) := rfl
+    insertionSortDesc (x :: xs) = insertDesc x (insertionSortDesc xs) := by rfl
 
 /-- Total elementwise comparisons performed across recursive calls of `insertionSortDesc l`. -/
 noncomputable def insertionSortComparisons : List ℝ → ℕ
@@ -790,12 +791,12 @@ lemma insertionSortComparisons_def (l : List ℝ) :
   cases l <;> rfl
 
 @[simp, grind =]
-lemma insertionSortComparisons_nil : insertionSortComparisons [] = 0 := rfl
+lemma insertionSortComparisons_nil : insertionSortComparisons [] = 0 := by rfl
 
 @[simp, grind =]
 lemma insertionSortComparisons_cons (x : ℝ) (xs : List ℝ) :
     insertionSortComparisons (x :: xs) =
-      insertionSortComparisons xs + insertDescComparisons x (insertionSortDesc xs) := rfl
+      insertionSortComparisons xs + insertDescComparisons x (insertionSortDesc xs) := by rfl
 
 private lemma insertDesc_perm (x : ℝ) (l : List ℝ) : (insertDesc x l).Perm (x :: l) := by
   induction l with

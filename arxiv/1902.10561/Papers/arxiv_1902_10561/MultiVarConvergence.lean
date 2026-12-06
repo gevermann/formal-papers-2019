@@ -48,11 +48,11 @@ lines 800–886).
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`, lines 800–886):
-  * Corollary 4.6  -> `cor4_6_remainder_norm_le`,
+  * Corollary 4.6 (`main.tex:800-812`) -> `cor4_6_remainder_norm_le`,
     `cor4_6_remainder_cauchy_norm_le`, `cor4_6_remainder_tendsto_zero`,
     `cor4_6_unfactored_tendsto_zero`
-  * Eq. (22)  -> `eq22_taylor_markovSub_tendsto`, `eq22_taylor_tendsto`
-  * Example 3  -> `example3Base₁`, `example3Base₂`, `example3Fun`,
+  * Eq. (22) (`main.tex:814-818`) -> `eq22_taylor_markovSub_tendsto`, `eq22_taylor_tendsto`
+  * Example 3 (`main.tex:823-886`) -> `example3Base₁`, `example3Base₂`, `example3Fun`,
     `example3_quadrant_I`, `example3_quadrant_II`, `example3_quadrant_III`, `example3_quadrant_IV`,
     `example3_iteratedIntervalPartial_quadrant_I`, `example3_mu_increasing_first_quadrant`,
     `example3_quadratic_taylor_at_two`, `example3_taylor_tendsto`
@@ -69,7 +69,7 @@ open scoped IntervalCalculus
 
 namespace Papers.arxiv_1902_10561
 
-/-! ### Corollary 4.6 and Equation (22) (, lines 800–818) -/
+/-! ### Corollary 4.6 and Equation (22) (`main.tex:800-818`) -/
 
 private lemma norm_add_le_interval (a b : NonemptyInterval ℝ) :
     ‖a + b‖ ≤ ‖a‖ + ‖b‖ := by
@@ -124,7 +124,7 @@ private lemma unfactored_bound_eq_factored {n s : ℕ}
   simp only [Nat.succ_sub_one, pow_succ']
   ring
 
-/-- **Corollary 4.6 (, remainder norm bound)**:
+/-- **Corollary 4.6 (`main.tex:800-812`, remainder norm bound)**:
 if $\|\partial^\alpha \hat{f}(c)\| \le k M^s$ for all multi-indices $\alpha : \mathrm{Fin}\,s \to
 \mathrm{Fin}\,n$, then
 $$\|((s - 1)!)^{-1} \sum_{\alpha} \prod_{r} (x_{\alpha_r} - a_{\alpha_r})
@@ -143,7 +143,7 @@ theorem cor4_6_remainder_norm_le {n s : ℕ}
   exact mul_le_mul_of_nonneg_left (norm_remainder_sum_le hbound)
     (inv_nonneg.mpr (Nat.cast_nonneg _))
 
-/-- **Corollary 4.6 (, Cauchy remainder norm bound for $\theta \in [0, 1]$)**:
+/-- **Corollary 4.6 (`main.tex:800-812`, Cauchy remainder norm bound for $\theta \in [0, 1]$)**:
 the $(1 - \theta)^{s-1}/(s-1)!$ Cauchy remainder enjoys the same $L^1$ factorial bound uniformly
 in $\theta \in [0, 1]$. -/
 theorem cor4_6_remainder_cauchy_norm_le {n s : ℕ}
@@ -194,7 +194,7 @@ private lemma factorial_bound_eventually_lt {n : ℕ}
         < k * M * L * (ε / (k * M * L)) := mul_lt_mul_of_pos_left hlt hc_pos
       _ = ε := mul_div_cancel₀ _ hc_pos.ne'
 
-/-- **Corollary 4.6 (, uniform convergence of Cauchy remainder)**:
+/-- **Corollary 4.6 (`main.tex:800-812`, uniform convergence of Cauchy remainder)**:
 if there exist $k > 0$ and $M > 0$ such that for sufficiently large $s$,
 $\|\partial^\alpha \hat{f}(c)\| < k M^s$ for all $c \in \mathrm{segment}\,\mathbb{R}\,a\,x$ and
 $\alpha : \mathrm{Fin}\,s \to \mathrm{Fin}\,n$, then the Cauchy remainder tends uniformly to
@@ -214,7 +214,7 @@ theorem cor4_6_remainder_tendsto_zero {n : ℕ}
   exact lt_of_le_of_lt
     (cor4_6_remainder_cauchy_norm_le hs hθ fun α ↦ (hbnd c hc α).le) hlt
 
-/-- **Corollary 4.6 (, convergence of the unfactored $((s-1)!)^{-1}$ remainder)**:
+/-- **Corollary 4.6 (`main.tex:800-812`, convergence of the unfactored $((s-1)!)^{-1}$ remainder)**:
 under the hypotheses of `cor4_6_remainder_tendsto_zero`, the unfactored remainder expression in
 Corollary 4.6 converges uniformly in $c \in \mathrm{segment}\,\mathbb{R}\,a\,x$ to $\hat{0}$ as
 $s \to \infty$. -/
@@ -239,7 +239,7 @@ private lemma affine_mem_segment_mv {n : ℕ} {a x : EuclideanSpace ℝ (Fin n)}
   ⟨1 - t, t, sub_nonneg.mpr ht.2, ht.1, sub_add_cancel 1 t, by
     rw [sub_smul, one_smul, smul_sub]; abel⟩
 
-/-- **Equation (22) (, gH-difference convergence)**:
+/-- **Equation (22) (`main.tex:814-818`, gH-difference convergence)**:
 under the repaired multivariate Taylor hypotheses on an open set $\Omega \supseteq
 \mathrm{segment}\,\mathbb{R}\,a\,x$ with $a_i \le x_i$ and the bound of Corollary 4.6,
 $\hat{f}(x) \ominus_{gH} T_{s-1}(\hat{f}; a, x) \to \hat{0}$ as $s \to \infty$. -/
@@ -274,7 +274,7 @@ theorem eq22_taylor_markovSub_tendsto {n : ℕ}
     (lt_of_le_of_lt (abs_mem_le_norm hmem₁) (hrem_s θ₁ hθ₁ _ (affine_mem_segment_mv hθ₁)))
     (lt_of_le_of_lt (abs_mem_le_norm hmem₂) (hrem_s θ₂ hθ₂ _ (affine_mem_segment_mv hθ₂)))
 
-/-- **Equation (22) (, multivariate interval Taylor series convergence)**:
+/-- **Equation (22) (`main.tex:814-818`, multivariate interval Taylor series convergence)**:
 under the hypotheses of `eq22_taylor_markovSub_tendsto`, the degree-$(s-1)$ Taylor polynomial
 $T_{s-1}(\hat{f}; a, x)$ converges to $\hat{f}(x)$ in `NonemptyInterval ℝ`. -/
 theorem eq22_taylor_tendsto {n : ℕ}
@@ -296,7 +296,7 @@ theorem eq22_taylor_tendsto {n : ℕ}
   rw [dist_comm, ← norm_markovSub, norm_eq_dist_zero]
   exact hs
 
-/-! ### Example 3 (, lines 823–846) -/
+/-! ### Example 3 (`main.tex:823-886`) -/
 
 /-- First base interval $[-2, 3]$ in Example 3. -/
 @[expose] def example3Base₁ : NonemptyInterval ℝ :=
@@ -600,7 +600,7 @@ theorem example3_iteratedIntervalPartial_quadrant_I (k : ℕ) (α : Fin k → Fi
   · ext <;> simp [ex3Factor, hc0, hc1, h1]
   · ext <;> simp [ex3Factor, hc0, h0, h1]
 
-/-- **Example 3 (, items (i)–(ii) and all higher orders, lines 836–837)**:
+/-- **Example 3 (`main.tex:836-837`, items (i)–(ii) and all higher orders)**:
 on the open first quadrant $\{y \in \mathbb{R}^2 \mid 0 < y_1 \land 0 < y_2\}$, $\hat{f}$ and
 every iterated partial gH-derivative $\partial^\alpha \hat{f}$ of every order are componentwise
 $\mu$-increasing wrt both $x_1$ and $x_2$. -/
@@ -665,8 +665,7 @@ private lemma two_smul_half_cancel (a : NonemptyInterval ℝ) :
   rw [h2, ← mul_smul_real]
   norm_num
 
-/-- **Example 3 (, explicit quadratic Taylor polynomial at $a = (2, 2)$,
-lines 840–843)**:
+/-- **Example 3 (`main.tex:840-843`, explicit quadratic Taylor polynomial at $a = (2, 2)$)**:
 $$T_2(\hat{f}; (2, 2), x) = [-4 e^4, 6 e^4] \oplus \bigl\{(x_1 - 2)[-2 e^4, 3 e^4] \oplus
 (x_2 - 2)[-8 e^4, 12 e^4]\bigr\} \oplus \bigl\{(x_1 - 2)(x_2 - 2)[-4 e^4, 6 e^4] \oplus
 \tfrac{(x_2 - 2)^2}{2}[-16 e^4, 24 e^4]\bigr\}.$$ -/
@@ -758,7 +757,7 @@ theorem example3_quadratic_taylor_at_two (x : EuclideanSpace ℝ (Fin 2)) :
     multiVarTaylorTerm example3Fun 2 a x = _
   rw [h0, ht1, ht2]
 
-/-- **Example 3 (, Taylor series convergence on $[2, \infty)^2$)**:
+/-- **Example 3 (`main.tex:844-886`, Taylor series convergence on $[2, \infty)^2$)**:
 for $x_1 \ge 2, x_2 \ge 2$, the multivariate interval Taylor polynomials of `example3Fun` about
 $(2, 2)$ converge to $\hat{f}(x_1, x_2)$. -/
 theorem example3_taylor_tendsto {x : EuclideanSpace ℝ (Fin 2)}

@@ -47,8 +47,9 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`, Section 5,
-Remarks 5-2 and 5-4: , ; lines 1938–1960 and 2042–2056).
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Section 5, Remarks 5-2 and 5-4: Eqs. (74)–(75)
+(`5Xx`, `5Isochr`, `main.tex:1941–1949`) and Eqs. (80a)–(80b) (`5Zz`, `52zndot`,
+`main.tex:2046–2053`); lines 1938–1960 and 2042–2056).
 
 ## Formalization Notes
 

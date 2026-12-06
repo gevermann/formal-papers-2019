@@ -18,22 +18,22 @@ import Mathlib.Analysis.Calculus.Taylor
 # Local Normal–Tangent 2D IMEX-RK Boundary Treatment and Taylor Ghost Reconstruction
 
 Formalization of the 2D IMEX-RK semi-discretization, normal-ray Taylor ghost reconstruction, and
-first-stage boundary value and derivative equations from Section 5 (`\eqref{eq:IMEX-2D}`,
-`\eqref{eq:IMEX-2D-2-hat}`, `\eqref{eq:U2}`, lines 702–766) of Weifeng Zhao and Juntao Huang,
+first-stage boundary value and derivative equations from Section 5 (Eqs. (5.2),
+(5.5), (5.7), lines 702–766) of Weifeng Zhao and Juntao Huang,
 *Boundary treatment of implicit-explicit Runge-Kutta method for hyperbolic systems with source
 terms* (`arXiv:1908.01027v1`).
 
 ## Main declarations
 
-- Two-dimensional IMEX-RK stage and step schemes and rotational invariance (`\eqref{eq:IMEX-2D}`,
-  `\eqref{eq:IMEX-2D-2-hat}`):
+- Two-dimensional IMEX-RK stage and step schemes and rotational invariance (Eqs. (5.2),
+  (5.5)):
   `Papers.arxiv_1908_01027.IsIMEXReactiveEulerStage2D`,
   `Papers.arxiv_1908_01027.isIMEXReactiveEulerStage2D_iff_of_isDIRKExplicit`,
   `Papers.arxiv_1908_01027.imexReactiveEulerStep2D`,
   `Papers.arxiv_1908_01027.imexReactiveEulerStep2D_rotatedSpatialField`,
   `Papers.arxiv_1908_01027.isIMEXReactiveEulerStage2D_univ_rotatedSpatialField_iff`,
   `Papers.arxiv_1908_01027.isIMEXReactiveEulerStage2D_rotatedSpatialField_image_iff`.
-- Third-order normal-ray Taylor ghost-point reconstruction (`\eqref{eq:U2}`):
+- Third-order normal-ray Taylor ghost-point reconstruction (Eq. (5.7)):
   `Papers.arxiv_1908_01027.normalTaylorGhost2D`,
   `Papers.arxiv_1908_01027.normalTaylorGhost2D_isBigO_localX`,
   `Papers.arxiv_1908_01027.normalTaylorGhost2D_isBigO_normalRay`,
@@ -50,15 +50,15 @@ terms* (`arXiv:1908.01027v1`).
 
 ## Source correspondence
 
-- `BC_HRS.tex`, Section 5 (`\label{sec5}`, `arXiv:1908.01027v1`):
-  - `\eqref{eq:IMEX-2D}`, `\eqref{24a-2d}`, `\eqref{24b-2d}`, `\eqref{eq:IMEX-2D-2-hat}`,
-    `\eqref{24a-hat}`, `\eqref{24b-hat}` (lines 643–654, 702–712):
+- `BC_HRS.tex`, Section 5 (`arXiv:1908.01027v1`):
+  - Eqs. (5.2), (5.2a), (5.2b), (5.5),
+    (5.5a), (5.5b) (lines 643–654, 702–712):
     `IsIMEXReactiveEulerStage2D`, `imexReactiveEulerStep2D`,
     `isIMEXReactiveEulerStage2D_iff_of_isDIRKExplicit`,
     `imexReactiveEulerStep2D_rotatedSpatialField`,
     `isIMEXReactiveEulerStage2D_univ_rotatedSpatialField_iff`,
     `isIMEXReactiveEulerStage2D_rotatedSpatialField_image_iff`.
-  - `\eqref{eq:U2}` and boundary first-stage / derivative equations (lines 718–766):
+  - Eq. (5.7) and boundary first-stage / derivative equations (lines 718–766):
     `normalTaylorGhost2D`, `normalTaylorGhost2D_isBigO_normalRay`,
     `normalTaylorGhost2D_isBigO_localX`, `invRot_normalTaylorGhost2D_isBigO_normalRay`,
     `IsBoundaryStage2DVal`, `IsBoundaryStage2DDerivX`, `IsBoundaryStage2DDerivY`,
@@ -68,11 +68,11 @@ terms* (`arXiv:1908.01027v1`).
     `existsUnique_isBoundaryStage2DDerivXY`.
 -/
 
-@[expose] public section
-
-open scoped Asymptotics Matrix Topology
+public section
 
 namespace Papers.arxiv_1908_01027
+
+open scoped Asymptotics Matrix Topology
 
 /-! ### 1. Two-Dimensional IMEX-RK Stage and Step Schemes with Rotational Covariance -/
 
@@ -83,37 +83,49 @@ domain `Ω`. -/
 noncomputable def IsIMEXReactiveEulerStage2D {s : ℕ} (T : IMEXButcherTableau s)
     (γ q Ktilde Ttilde dt : ℝ) (U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ))
     (U_stage : Fin s → (Fin 2 → ℝ) → (Fin 5 → ℝ)) (Ω : Set (Fin 2 → ℝ)) : Prop :=
-  ∀ i : Fin s, ∀ xy ∈ Ω,
-    U_stage i xy = U_n xy -
-      dt • ∑ j : Fin s, T.explicit.matrix i j •
-        (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
-          deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
-      dt • ∑ j : Fin s, T.implicit.matrix i j •
-        eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy)
+  γ ≠ 1 ∧ ∀ i : Fin s, ∀ xy ∈ Ω,
+    U_stage i xy 0 ≠ 0 ∧
+      eulerTemperature γ q (U_stage i xy) ≠ 0 ∧
+      DifferentiableAt ℝ (fun ξ ↦ eulerFluxX γ q (U_stage i ![ξ, xy 1])) (xy 0) ∧
+      DifferentiableAt ℝ (fun η ↦ eulerFluxY γ q (U_stage i ![xy 0, η])) (xy 1) ∧
+      U_stage i xy = U_n xy -
+        dt • ∑ j : Fin s, T.explicit.matrix i j •
+          (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
+            deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
+        dt • ∑ j : Fin s, T.implicit.matrix i j •
+          eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy)
 
 lemma isIMEXReactiveEulerStage2D_def {s : ℕ} (T : IMEXButcherTableau s)
     (γ q Ktilde Ttilde dt : ℝ) (U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ))
     (U_stage : Fin s → (Fin 2 → ℝ) → (Fin 5 → ℝ)) (Ω : Set (Fin 2 → ℝ)) :
     IsIMEXReactiveEulerStage2D T γ q Ktilde Ttilde dt U_n U_stage Ω =
-      ∀ i : Fin s, ∀ xy ∈ Ω,
-        U_stage i xy = U_n xy -
-          dt • ∑ j : Fin s, T.explicit.matrix i j •
-            (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
-              deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
-          dt • ∑ j : Fin s, T.implicit.matrix i j •
-            eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy) := rfl
+      (γ ≠ 1 ∧ ∀ i : Fin s, ∀ xy ∈ Ω,
+        U_stage i xy 0 ≠ 0 ∧
+          eulerTemperature γ q (U_stage i xy) ≠ 0 ∧
+          DifferentiableAt ℝ (fun ξ ↦ eulerFluxX γ q (U_stage i ![ξ, xy 1])) (xy 0) ∧
+          DifferentiableAt ℝ (fun η ↦ eulerFluxY γ q (U_stage i ![xy 0, η])) (xy 1) ∧
+          U_stage i xy = U_n xy -
+            dt • ∑ j : Fin s, T.explicit.matrix i j •
+              (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
+                deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
+            dt • ∑ j : Fin s, T.implicit.matrix i j •
+              eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy)) := by rfl
 
 @[simp, grind =] lemma isIMEXReactiveEulerStage2D_iff {s : ℕ} {T : IMEXButcherTableau s}
     {γ q Ktilde Ttilde dt : ℝ} {U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ)}
     {U_stage : Fin s → (Fin 2 → ℝ) → (Fin 5 → ℝ)} {Ω : Set (Fin 2 → ℝ)} :
     IsIMEXReactiveEulerStage2D T γ q Ktilde Ttilde dt U_n U_stage Ω ↔
-      ∀ i : Fin s, ∀ xy ∈ Ω,
-        U_stage i xy = U_n xy -
-          dt • ∑ j : Fin s, T.explicit.matrix i j •
-            (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
-              deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
-          dt • ∑ j : Fin s, T.implicit.matrix i j •
-            eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy) := Iff.rfl
+      γ ≠ 1 ∧ ∀ i : Fin s, ∀ xy ∈ Ω,
+        U_stage i xy 0 ≠ 0 ∧
+          eulerTemperature γ q (U_stage i xy) ≠ 0 ∧
+          DifferentiableAt ℝ (fun ξ ↦ eulerFluxX γ q (U_stage i ![ξ, xy 1])) (xy 0) ∧
+          DifferentiableAt ℝ (fun η ↦ eulerFluxY γ q (U_stage i ![xy 0, η])) (xy 1) ∧
+          U_stage i xy = U_n xy -
+            dt • ∑ j : Fin s, T.explicit.matrix i j •
+              (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
+                deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
+            dt • ∑ j : Fin s, T.implicit.matrix i j •
+              eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy) := by rfl
 
 /-- Explicit reduction of `IsIMEXReactiveEulerStage2D` when `T` is DIRK–explicit, with sums
 restricted to `j < i` for the flux divergence and `j ≤ i` for the Arrhenius source. -/
@@ -122,15 +134,21 @@ theorem isIMEXReactiveEulerStage2D_iff_of_isDIRKExplicit {s : ℕ} {T : IMEXButc
     (U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ)) (U_stage : Fin s → (Fin 2 → ℝ) → (Fin 5 → ℝ))
     (Ω : Set (Fin 2 → ℝ)) :
     IsIMEXReactiveEulerStage2D T γ q Ktilde Ttilde dt U_n U_stage Ω ↔
-      ∀ i : Fin s, ∀ xy ∈ Ω,
-        U_stage i xy = U_n xy -
-          dt • ∑ j ∈ Finset.univ.filter (· < i), T.explicit.matrix i j •
-            (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
-              deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
-          dt • ∑ j ∈ Finset.univ.filter (· ≤ i), T.implicit.matrix i j •
-            eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy) := by
+      γ ≠ 1 ∧ ∀ i : Fin s, ∀ xy ∈ Ω,
+        U_stage i xy 0 ≠ 0 ∧
+          eulerTemperature γ q (U_stage i xy) ≠ 0 ∧
+          DifferentiableAt ℝ (fun ξ ↦ eulerFluxX γ q (U_stage i ![ξ, xy 1])) (xy 0) ∧
+          DifferentiableAt ℝ (fun η ↦ eulerFluxY γ q (U_stage i ![xy 0, η])) (xy 1) ∧
+          U_stage i xy = U_n xy -
+            dt • ∑ j ∈ Finset.univ.filter (· < i), T.explicit.matrix i j •
+              (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
+                deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1)) +
+            dt • ∑ j ∈ Finset.univ.filter (· ≤ i), T.implicit.matrix i j •
+              eulerArrheniusSource Ktilde Ttilde γ q (U_stage j xy) := by
   rw [isIMEXReactiveEulerStage2D_iff]
-  refine forall_congr' fun i ↦ forall₂_congr fun xy _ ↦ ?_
+  refine and_congr_right fun _ ↦ forall_congr' fun i ↦ forall₂_congr fun xy _ ↦ ?_
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   have hE : (∑ j : Fin s, T.explicit.matrix i j •
       (deriv (fun ξ ↦ eulerFluxX γ q (U_stage j ![ξ, xy 1])) (xy 0) +
         deriv (fun η ↦ eulerFluxY γ q (U_stage j ![xy 0, η])) (xy 1))) =
@@ -169,7 +187,7 @@ lemma imexReactiveEulerStep2D_def {s : ℕ} (T : IMEXButcherTableau s)
           (deriv (fun ξ ↦ eulerFluxX γ q (U_stage i ![ξ, xy 1])) (xy 0) +
             deriv (fun η ↦ eulerFluxY γ q (U_stage i ![xy 0, η])) (xy 1)) +
         dt • ∑ i : Fin s, T.implicit.weights i •
-          eulerArrheniusSource Ktilde Ttilde γ q (U_stage i xy) := rfl
+          eulerArrheniusSource Ktilde Ttilde γ q (U_stage i xy) := by rfl
 
 @[simp, grind =] lemma imexReactiveEulerStep2D_apply {s : ℕ} (T : IMEXButcherTableau s)
     (γ q Ktilde Ttilde dt : ℝ) (U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ))
@@ -180,7 +198,7 @@ lemma imexReactiveEulerStep2D_def {s : ℕ} (T : IMEXButcherTableau s)
           (deriv (fun ξ ↦ eulerFluxX γ q (U_stage i ![ξ, xy 1])) (xy 0) +
             deriv (fun η ↦ eulerFluxY γ q (U_stage i ![xy 0, η])) (xy 1)) +
         dt • ∑ i : Fin s, T.implicit.weights i •
-          eulerArrheniusSource Ktilde Ttilde γ q (U_stage i xy) := rfl
+          eulerArrheniusSource Ktilde Ttilde γ q (U_stage i xy) := by rfl
 
 private lemma mulVec_sum_smul {n : Type*} [Fintype n] {ι : Type*} (s : Finset ι)
     (M : Matrix n n ℝ) (w : ι → ℝ) (v : ι → (n → ℝ)) :
@@ -222,6 +240,34 @@ theorem imexReactiveEulerStep2D_rotatedSpatialField {s : ℕ} (T : IMEXButcherTa
   simp_rw [hdiv, hsrc, ← mulVec_sum_smul, ← Matrix.mulVec_smul, ← Matrix.mulVec_sub,
     ← Matrix.mulVec_add]
   rfl
+
+private lemma differentiableAt_rotatedSpatialField (θ : ℝ) {V : (Fin 2 → ℝ) → (Fin 5 → ℝ)}
+    {xyHat : Fin 2 → ℝ} (hV : DifferentiableAt ℝ V (coordRotMatrix (-θ) *ᵥ xyHat)) :
+    DifferentiableAt ℝ (rotatedSpatialField θ V) xyHat := by
+  rw [rotatedSpatialField_def]
+  exact (((stateRotMatrix θ).mulVecLin.toContinuousLinearMap.differentiableAt.comp
+    (coordRotMatrix (-θ) *ᵥ xyHat) hV).comp xyHat
+    (coordRotMatrix (-θ)).mulVecLin.toContinuousLinearMap.differentiableAt)
+
+private lemma differentiableAt_eulerFluxX_xSlice (γ q : ℝ) {V : (Fin 2 → ℝ) → (Fin 5 → ℝ)}
+    {xy : Fin 2 → ℝ} (hV : DifferentiableAt ℝ V xy) (hρ : V xy 0 ≠ 0) :
+    DifferentiableAt ℝ (fun ξ ↦ eulerFluxX γ q (V ![ξ, xy 1])) (xy 0) := by
+  have hxy : ![xy 0, xy 1] = xy := by ext i; fin_cases i <;> rfl
+  have hx : DifferentiableAt ℝ (fun ξ : ℝ ↦ (![ξ, xy 1] : Fin 2 → ℝ)) (xy 0) :=
+    differentiableAt_pi.mpr fun k ↦ by
+      fin_cases k <;> [exact differentiableAt_id; exact differentiableAt_const _]
+  exact (differentiableAt_eulerFluxX γ q (by simpa [hxy] using hρ)).comp (xy 0)
+    ((hxy ▸ hV).comp (xy 0) hx)
+
+private lemma differentiableAt_eulerFluxY_ySlice (γ q : ℝ) {V : (Fin 2 → ℝ) → (Fin 5 → ℝ)}
+    {xy : Fin 2 → ℝ} (hV : DifferentiableAt ℝ V xy) (hρ : V xy 0 ≠ 0) :
+    DifferentiableAt ℝ (fun η ↦ eulerFluxY γ q (V ![xy 0, η])) (xy 1) := by
+  have hxy : ![xy 0, xy 1] = xy := by ext i; fin_cases i <;> rfl
+  have hy : DifferentiableAt ℝ (fun η : ℝ ↦ (![xy 0, η] : Fin 2 → ℝ)) (xy 1) :=
+    differentiableAt_pi.mpr fun k ↦ by
+      fin_cases k <;> [exact differentiableAt_const _; exact differentiableAt_id]
+  exact (differentiableAt_eulerFluxY γ q (by simpa [hxy] using hρ)).comp (xy 1)
+    ((hxy ▸ hV).comp (xy 1) hy)
 
 /-- **Global rotational invariance of 2D IMEX-RK stages**: `U_stage` satisfies
 `IsIMEXReactiveEulerStage2D` on `ℝ^2` if and only if `fun i ↦ rotatedSpatialField θ (U_stage i)`
@@ -280,12 +326,33 @@ theorem isIMEXReactiveEulerStage2D_univ_rotatedSpatialField_iff {s : ℕ}
         Matrix.mulVec_mulVec, stateRotMatrix_neg_mul, Matrix.one_mulVec] at h'
     · intro h; exact congrArg (stateRotMatrix θ *ᵥ ·) h
   constructor
-  · intro h i xyHat _; exact (heq i xyHat).mpr (h i (coordRotMatrix (-θ) *ᵥ xyHat) (Set.mem_univ _))
-  · intro h i xy _
+  · intro h
+    refine ⟨h.1, fun i xyHat _ ↦ ?_⟩
+    let xy : Fin 2 → ℝ := coordRotMatrix (-θ) *ᵥ xyHat
+    have hmem := h.2 i xy (Set.mem_univ _)
+    have hdiff_rot : DifferentiableAt ℝ (rotatedSpatialField θ (U_stage i)) xyHat :=
+      differentiableAt_rotatedSpatialField θ (hdiff i xy)
+    have hρ_rot : rotatedSpatialField θ (U_stage i) xyHat 0 ≠ 0 := by
+      simpa [rotatedSpatialField_apply, xy] using hρ i xy
+    have hT_rot : eulerTemperature γ q (rotatedSpatialField θ (U_stage i) xyHat) ≠ 0 := by
+      simpa [rotatedSpatialField_apply, xy] using hmem.2.1
+    exact ⟨hρ_rot, hT_rot,
+      differentiableAt_eulerFluxX_xSlice γ q hdiff_rot hρ_rot,
+      differentiableAt_eulerFluxY_ySlice γ q hdiff_rot hρ_rot,
+      (heq i xyHat).mpr hmem.2.2.2.2⟩
+  · intro h
+    refine ⟨h.1, fun i xy _ ↦ ?_⟩
     have hback : coordRotMatrix (-θ) *ᵥ (coordRotMatrix θ *ᵥ xy) = xy := by
       rw [Matrix.mulVec_mulVec, coordRotMatrix_neg_mul, Matrix.one_mulVec]
-    have h1 := (heq i (coordRotMatrix θ *ᵥ xy)).mp (h i (coordRotMatrix θ *ᵥ xy) (Set.mem_univ _))
-    rwa [hback] at h1
+    have hmem := h.2 i (coordRotMatrix θ *ᵥ xy) (Set.mem_univ _)
+    have hT : eulerTemperature γ q (U_stage i xy) ≠ 0 := by
+      simpa [rotatedSpatialField_apply, hback] using hmem.2.1
+    have h1 := (heq i (coordRotMatrix θ *ᵥ xy)).mp hmem.2.2.2.2
+    rw [hback] at h1
+    exact ⟨hρ i xy, hT,
+      differentiableAt_eulerFluxX_xSlice γ q (hdiff i xy) (hρ i xy),
+      differentiableAt_eulerFluxY_ySlice γ q (hdiff i xy) (hρ i xy),
+      h1⟩
 
 /-- **Domain-local rotational invariance of 2D IMEX-RK stages**: `U_stage` satisfies
 `IsIMEXReactiveEulerStage2D` on `Ω` iff `fun i ↦ rotatedSpatialField θ (U_stage i)` satisfies
@@ -325,30 +392,39 @@ theorem isIMEXReactiveEulerStage2D_rotatedSpatialField_image_iff {s : ℕ}
     rw [rotatedSpatialField_apply, hback]
     exact eulerArrheniusSource_stateRotMatrix Ktilde Ttilde γ q θ (U_stage j xy)
   constructor
-  · intro h i xyHat hmem
+  · intro h
+    refine ⟨h.1, fun i xyHat hmem ↦ ?_⟩
     rcases hmem with ⟨xy, hxy_mem, rfl⟩
+    have hmem0 := h.2 i xy hxy_mem
+    have hdiff_rot : DifferentiableAt ℝ (rotatedSpatialField θ (U_stage i))
+        (coordRotMatrix θ *ᵥ xy) :=
+      differentiableAt_rotatedSpatialField θ (by rw [hback]; exact hdiff i xy hxy_mem)
+    have hρ_rot : rotatedSpatialField θ (U_stage i) (coordRotMatrix θ *ᵥ xy) 0 ≠ 0 := by
+      simpa [rotatedSpatialField_apply, hback] using hρ i xy hxy_mem
+    have hT_rot :
+        eulerTemperature γ q (rotatedSpatialField θ (U_stage i) (coordRotMatrix θ *ᵥ xy)) ≠ 0 := by
+      simpa [rotatedSpatialField_apply, hback] using hmem0.2.1
+    refine ⟨hρ_rot, hT_rot,
+      differentiableAt_eulerFluxX_xSlice γ q hdiff_rot hρ_rot,
+      differentiableAt_eulerFluxY_ySlice γ q hdiff_rot hρ_rot, ?_⟩
     have hUstage : rotatedSpatialField θ (U_stage i) (coordRotMatrix θ *ᵥ xy) =
         stateRotMatrix θ *ᵥ U_stage i xy := by rw [rotatedSpatialField_apply, hback]
     have hUn : rotatedSpatialField θ U_n (coordRotMatrix θ *ᵥ xy) =
         stateRotMatrix θ *ᵥ U_n xy := by rw [rotatedSpatialField_apply, hback]
-    change rotatedSpatialField θ (U_stage i) (coordRotMatrix θ *ᵥ xy) =
-      rotatedSpatialField θ U_n (coordRotMatrix θ *ᵥ xy) -
-        dt • ∑ j : Fin s, T.explicit.matrix i j •
-          (deriv (fun ξ ↦ eulerFluxX γ q
-              (rotatedSpatialField θ (U_stage j) ![ξ, (coordRotMatrix θ *ᵥ xy) 1]))
-              ((coordRotMatrix θ *ᵥ xy) 0) +
-            deriv (fun η ↦ eulerFluxY γ q
-              (rotatedSpatialField θ (U_stage j) ![(coordRotMatrix θ *ᵥ xy) 0, η]))
-              ((coordRotMatrix θ *ᵥ xy) 1)) +
-        dt • ∑ j : Fin s, T.implicit.matrix i j •
-          eulerArrheniusSource Ktilde Ttilde γ q
-            (rotatedSpatialField θ (U_stage j) (coordRotMatrix θ *ᵥ xy))
+    dsimp only
     rw [hUstage, hUn]
     simp_rw [fun j ↦ hdiv j xy hxy_mem, fun j ↦ hsrc j xy hxy_mem, ← mulVec_sum_smul,
       ← Matrix.mulVec_smul, ← Matrix.mulVec_sub, ← Matrix.mulVec_add]
-    exact congrArg (stateRotMatrix θ *ᵥ ·) (h i xy hxy_mem)
-  · intro h i xy hxy_mem
-    have hrot := h i (coordRotMatrix θ *ᵥ xy) ⟨xy, hxy_mem, rfl⟩
+    exact congrArg (stateRotMatrix θ *ᵥ ·) hmem0.2.2.2.2
+  · intro h
+    refine ⟨h.1, fun i xy hxy_mem ↦ ?_⟩
+    have hrot_mem := h.2 i (coordRotMatrix θ *ᵥ xy) ⟨xy, hxy_mem, rfl⟩
+    have hT : eulerTemperature γ q (U_stage i xy) ≠ 0 := by
+      simpa [rotatedSpatialField_apply, hback] using hrot_mem.2.1
+    refine ⟨hρ i xy hxy_mem, hT,
+      differentiableAt_eulerFluxX_xSlice γ q (hdiff i xy hxy_mem) (hρ i xy hxy_mem),
+      differentiableAt_eulerFluxY_ySlice γ q (hdiff i xy hxy_mem) (hρ i xy hxy_mem), ?_⟩
+    have hrot := hrot_mem.2.2.2.2
     have hUstage : rotatedSpatialField θ (U_stage i) (coordRotMatrix θ *ᵥ xy) =
         stateRotMatrix θ *ᵥ U_stage i xy := by rw [rotatedSpatialField_apply, hback]
     have hUn : rotatedSpatialField θ U_n (coordRotMatrix θ *ᵥ xy) =
@@ -374,7 +450,7 @@ theorem isIMEXReactiveEulerStage2D_rotatedSpatialField_image_iff {s : ℕ}
 
 end IMEX2D
 
-/-! ### 2. Third-Order Normal-Ray Taylor Ghost Reconstruction (`\eqref{eq:U2}`) -/
+/-! ### 2. Third-Order Normal-Ray Taylor Ghost Reconstruction (Eq. (5.7)) -/
 
 section NormalTaylorGhost2D
 
@@ -384,10 +460,10 @@ noncomputable def normalTaylorGhost2D (Δ : ℝ) (d0 d1 d2 : Fin 5 → ℝ) : Fi
   d0 + Δ • d1 + (Δ ^ 2 / 2) • d2
 
 lemma normalTaylorGhost2D_def (Δ : ℝ) (d0 d1 d2 : Fin 5 → ℝ) :
-    normalTaylorGhost2D Δ d0 d1 d2 = d0 + Δ • d1 + (Δ ^ 2 / 2) • d2 := rfl
+    normalTaylorGhost2D Δ d0 d1 d2 = d0 + Δ • d1 + (Δ ^ 2 / 2) • d2 := by rfl
 
 @[grind =] lemma normalTaylorGhost2D_apply (Δ : ℝ) (d0 d1 d2 : Fin 5 → ℝ) :
-    normalTaylorGhost2D Δ d0 d1 d2 = d0 + Δ • d1 + (Δ ^ 2 / 2) • d2 := rfl
+    normalTaylorGhost2D Δ d0 d1 d2 = d0 + Δ • d1 + (Δ ^ 2 / 2) • d2 := by rfl
 
 @[simp, grind =] lemma normalTaylorGhost2D_zero (d0 d1 d2 : Fin 5 → ℝ) :
     normalTaylorGhost2D 0 d0 d1 d2 = d0 := by simp [normalTaylorGhost2D]
@@ -502,7 +578,7 @@ theorem normalTaylorGhost2D_isBigO_normalRay (θ : ℝ) {U : (Fin 2 → ℝ) →
   have hUhat : ContDiff ℝ 3 (rotatedSpatialField θ U) := by
     have hrot : rotatedSpatialField θ U =
         fun z ↦ N.mulVecLin.toContinuousLinearMap (U (M.mulVecLin.toContinuousLinearMap z)) := by
-      ext z k; rfl
+      ext z k; simp [rotatedSpatialField_apply, M, N]
     rw [hrot]
     exact (N.mulVecLin.toContinuousLinearMap.contDiff.comp hU).comp
       M.mulVecLin.toContinuousLinearMap.contDiff
@@ -566,7 +642,7 @@ lemma isBoundaryStage2DVal_def (γ q Ktilde Ttilde dt ahat11 a11 : ℝ)
       (U1_P0 = U_n xyHat -
         (dt * ahat11) • deriv (fun ξ ↦ eulerFluxX γ q (U_n ![ξ, xyHat 1])) (xyHat 0) -
         (dt * ahat11) • deriv (fun η ↦ eulerFluxY γ q (U_n ![xyHat 0, η])) (xyHat 1) +
-        (dt * a11) • eulerArrheniusSource Ktilde Ttilde γ q U1_P0) := rfl
+        (dt * a11) • eulerArrheniusSource Ktilde Ttilde γ q U1_P0) := by rfl
 
 @[simp, grind =] lemma isBoundaryStage2DVal_iff {γ q Ktilde Ttilde dt ahat11 a11 : ℝ}
     {U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ)} {U1_P0 : Fin 5 → ℝ} {xyHat : Fin 2 → ℝ} :
@@ -574,7 +650,7 @@ lemma isBoundaryStage2DVal_def (γ q Ktilde Ttilde dt ahat11 a11 : ℝ)
       U1_P0 = U_n xyHat -
         (dt * ahat11) • deriv (fun ξ ↦ eulerFluxX γ q (U_n ![ξ, xyHat 1])) (xyHat 0) -
         (dt * ahat11) • deriv (fun η ↦ eulerFluxY γ q (U_n ![xyHat 0, η])) (xyHat 1) +
-        (dt * a11) • eulerArrheniusSource Ktilde Ttilde γ q U1_P0 := Iff.rfl
+        (dt * a11) • eulerArrheniusSource Ktilde Ttilde γ q U1_P0 := by rfl
 
 /-- Boundary normal derivative equation for `dUx1 = ∂_{x̂} Û^(1)(P_0)` in local normal–tangent
 coordinates. -/
@@ -593,7 +669,7 @@ lemma isBoundaryStage2DDerivX_def (γ q Ktilde Ttilde dt ahat11 a11 : ℝ)
         (dt * ahat11) • deriv (deriv (fun ξ ↦ eulerFluxX γ q (U_n ![ξ, xyHat 1]))) (xyHat 0) -
         (dt * ahat11) •
           deriv (fun ξ ↦ deriv (fun η ↦ eulerFluxY γ q (U_n ![ξ, η])) (xyHat 1)) (xyHat 0) +
-        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUx1) := rfl
+        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUx1) := by rfl
 
 @[simp, grind =] lemma isBoundaryStage2DDerivX_iff {γ q Ktilde Ttilde dt ahat11 a11 : ℝ}
     {U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ)} {U1_P0 dUx1 : Fin 5 → ℝ} {xyHat : Fin 2 → ℝ} :
@@ -602,7 +678,7 @@ lemma isBoundaryStage2DDerivX_def (γ q Ktilde Ttilde dt ahat11 a11 : ℝ)
         (dt * ahat11) • deriv (deriv (fun ξ ↦ eulerFluxX γ q (U_n ![ξ, xyHat 1]))) (xyHat 0) -
         (dt * ahat11) •
           deriv (fun ξ ↦ deriv (fun η ↦ eulerFluxY γ q (U_n ![ξ, η])) (xyHat 1)) (xyHat 0) +
-        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUx1 := Iff.rfl
+        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUx1 := by rfl
 
 /-- Boundary tangential derivative equation for `dUy1 = ∂_{ŷ} Û^(1)(P_0)` in local normal–tangent
 coordinates. -/
@@ -621,7 +697,7 @@ lemma isBoundaryStage2DDerivY_def (γ q Ktilde Ttilde dt ahat11 a11 : ℝ)
         (dt * ahat11) •
           deriv (fun η ↦ deriv (fun ξ ↦ eulerFluxX γ q (U_n ![ξ, η])) (xyHat 0)) (xyHat 1) -
         (dt * ahat11) • deriv (deriv (fun η ↦ eulerFluxY γ q (U_n ![xyHat 0, η]))) (xyHat 1) +
-        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUy1) := rfl
+        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUy1) := by rfl
 
 @[simp, grind =] lemma isBoundaryStage2DDerivY_iff {γ q Ktilde Ttilde dt ahat11 a11 : ℝ}
     {U_n : (Fin 2 → ℝ) → (Fin 5 → ℝ)} {U1_P0 dUy1 : Fin 5 → ℝ} {xyHat : Fin 2 → ℝ} :
@@ -630,7 +706,7 @@ lemma isBoundaryStage2DDerivY_def (γ q Ktilde Ttilde dt ahat11 a11 : ℝ)
         (dt * ahat11) •
           deriv (fun η ↦ deriv (fun ξ ↦ eulerFluxX γ q (U_n ![ξ, η])) (xyHat 0)) (xyHat 1) -
         (dt * ahat11) • deriv (deriv (fun η ↦ eulerFluxY γ q (U_n ![xyHat 0, η]))) (xyHat 1) +
-        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUy1 := Iff.rfl
+        (dt * a11) • fderiv ℝ (eulerArrheniusSource Ktilde Ttilde γ q) U1_P0 dUy1 := by rfl
 
 /-- For a DIRK–explicit IMEX tableau with `U_stage 0 = U_n` and `a_{1,0} = 0` (such as
 `ars111Tableau` or `ars443Tableau`), stage `1` satisfies `IsBoundaryStage2DVal` at every point of
@@ -645,7 +721,7 @@ theorem isBoundaryStage2DVal_of_isIMEXReactiveEulerStage2D {s : ℕ}
     IsBoundaryStage2DVal γ q Ktilde Ttilde dt (T.explicit.matrix 1 0) (T.implicit.matrix 1 1)
       U_n (U_stage 1 xyHat) xyHat := by
   have h1 := ((isIMEXReactiveEulerStage2D_iff_of_isDIRKExplicit hDIRK γ q Ktilde Ttilde dt
-    U_n U_stage Ω).mp hstage) 1 xyHat hxy
+    U_n U_stage Ω).mp hstage).2 1 xyHat hxy
   have h1_val : (1 : Fin (s + 2)).1 = 1 := by simp
   have hf_lt : Finset.univ.filter (· < (1 : Fin (s + 2))) = {0} := by
     ext j
@@ -669,16 +745,17 @@ theorem isBoundaryStage2DVal_of_isIMEXReactiveEulerStage2D {s : ℕ}
       rcases hj with hj | hj
       · rw [hj]; exact Fin.zero_le 1
       · rw [hj]
-  rw [hf_lt, hf_le] at h1
+  have h1_eq := h1.2.2.2.2
+  rw [hf_lt, hf_le] at h1_eq
   have hne : (0 : Fin (s + 2)) ∉ ({1} : Finset (Fin (s + 2))) := by
     intro hmem
     have h01 := congrArg Fin.val (Finset.mem_singleton.mp hmem)
     rw [Fin.val_zero, h1_val] at h01
     exact Nat.zero_ne_one h01
   rw [Finset.sum_singleton, Finset.sum_insert hne, Finset.sum_singleton, h0, hcol0, zero_smul,
-    zero_add] at h1
+    zero_add] at h1_eq
   rw [IsBoundaryStage2DVal]
-  conv_lhs => rw [h1]
+  conv_lhs => rw [h1_eq]
   rw [smul_add, smul_add, smul_smul, smul_smul, smul_smul, sub_add_eq_sub_sub]
 
 private lemma hasDerivAt_xSlice2 (y : ℝ) (s : ℝ) : HasDerivAt (fun ξ ↦ ![ξ, y]) ![1, 0] s := by

@@ -27,10 +27,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Counterexamples to the Unamended Multivariate Taylor Theorem (Theorem 4.5)
 
-This module formalizes four counterexamples and sharpness witnesses for Theorem 4.5 (,
-Equation (19)) of Priyanka Roy and Geetanjali Panda, *"Expansion of Generalized Hukuhara
-Differentiable Interval Valued Function"*, `arXiv:1902.10561` (`main.tex`, lines 763–774), paired
-with the repaired multivariate Taylor expansions in `Papers.arxiv_1902_10561.MultiVarTaylor`.
+This module formalizes four counterexamples and sharpness witnesses for Theorem 4.5 (Eq. (19),
+`main.tex:764-774`) of Priyanka Roy and Geetanjali Panda, *"Expansion of Generalized Hukuhara
+Differentiable Interval Valued Function"*, `arXiv:1902.10561`, paired with the repaired
+multivariate Taylor expansions in `Papers.arxiv_1902_10561.MultiVarTaylor`.
 
 ## Main declarations
 
@@ -48,10 +48,9 @@ with the repaired multivariate Taylor expansions in `Papers.arxiv_1902_10561.Mul
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`, lines 764–774):
-  * Theorem 4.5  &
-    Eq. (19)  -> `thm4_5_counterexample_missing_factor`,
-    `thm4_5_counterexample_mixed_mu`, `thm4_5_counterexample_mu_decreasing`,
-    `thm4_5_counterexample_order_inversion`
+  * Theorem 4.5 (`main.tex:764-774`) & Eq. (19) (`main.tex:767-772`) ->
+    `thm4_5_counterexample_missing_factor`, `thm4_5_counterexample_mixed_mu`,
+    `thm4_5_counterexample_mu_decreasing`, `thm4_5_counterexample_order_inversion`
 
 ## Formalization Notes
 
@@ -117,7 +116,8 @@ private lemma multiVarTaylorPoly_two_fin2
   simp only [prod_fin_one, Fin.sum_univ_two]
   rfl
 
-/-- **Counterexample 1 to Theorem 4.5 (, missing `(1 - θ)^(s-1)` / `1/s` factor)**:
+/-- **Counterexample 1 to Theorem 4.5 (`main.tex:764-774`, missing `(1 - θ)^(s-1)` / `1/s`
+factor)**:
 for $n = 2$, $s = 2$, $\hat{f}(x_1, x_2) = [x_1^2, x_1^2 + 1]$ on $\Omega = \mathbb{R}^2$,
 $a = (0, 0)$, and $x = (1, 0)$, every endpoint is $C^\infty$, $\hat{f}$ satisfies
 `HasGHErrorFunctionAt` everywhere, all iterated partials up to order $2$ exist and are
@@ -361,7 +361,8 @@ theorem thm4_5_counterexample_missing_factor :
     rw [hrhs, coe_pure, mem_singleton_iff] at hc
     norm_num at hc
 
-/-- **Counterexample 2 to Theorem 4.5 (, mixed componentwise $\mu$-monotonicity)**:
+/-- **Counterexample 2 to Theorem 4.5 (`main.tex:764-774`, mixed componentwise
+$\mu$-monotonicity)**:
 for $n = 2$, $s = 2$, $\hat{f}(x_1, x_2) = [0 \vee (x_1 - x_2)]$ on the open convex half-plane
 $\Omega = \{x \in \mathbb{R}^2 \mid x_2 < x_1\}$, $a = (1, 0)$, and $x = (2, 1)$, endpoints are
 $C^\infty$ on $\Omega$, $\hat{f}$ is Osuna-G\'omez gH-differentiable everywhere on $\Omega$,
@@ -642,7 +643,8 @@ theorem thm4_5_counterexample_mixed_mu :
       Set.mem_zero] at hc
     norm_num at hc
 
-/-- **Counterexample 3 to Theorem 4.5 (, componentwise $\mu$-decreasing fails)**:
+/-- **Counterexample 3 to Theorem 4.5 (`main.tex:764-774`, componentwise $\mu$-decreasing
+fails)**:
 for $n = 2$, $s = 2$, $\hat{f}(x_1, x_2) = [x_1 \vee (4 - x_1)]$ on
 $\Omega = \{x \in \mathbb{R}^2 \mid x_1 < 2\}$, $a = (0, 0)$, and $x = (1, 0)$, endpoints are
 $C^\infty$ on $\Omega$, $\hat{f}$ satisfies `HasGHErrorFunctionAt` everywhere on $\Omega$,

@@ -47,7 +47,7 @@ proof in `theo1_convergence` bypasses this step by identifying the zero-converge
 directly on `∑ i, ‖x k i - xStar‖ ^ 2`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 

@@ -65,7 +65,7 @@ state-dependent eigendecomposition).
 
 - Section 6 double Butcher tableau (lines 783–803):
   `Papers.arxiv_1908_01027.ars443Tableau_entries_spec`.
-- Example 1, `\eqref{528}`: `Papers.arxiv_1908_01027.example1ScalarFlux`,
+- Example 1, Eq. (6.1): `Papers.arxiv_1908_01027.example1ScalarFlux`,
   `Papers.arxiv_1908_01027.example1ScalarSource`, `Papers.arxiv_1908_01027.example1ExactSol`,
   `Papers.arxiv_1908_01027.example1ExactSol_pde`,
   `Papers.arxiv_1908_01027.isHyperbolicSourceSolution1D_example1`,
@@ -75,8 +75,8 @@ state-dependent eigendecomposition).
   `Papers.arxiv_1908_01027.fderiv_example1ScalarFlux_apply`,
   `Papers.arxiv_1908_01027.bijective_ilwKreissLinearMap_example1`,
   `Papers.arxiv_1908_01027.existsUnique_isILWBoundaryFirst_example1`.
-- Example 2, `\eqref{415}`–`\eqref{418}` (`\eqref{416}`, `\eqref{417}`, `\eqref{418_0}`,
-  `\eqref{418}`): `Papers.arxiv_1908_01027.relaxationJacobian1D`,
+- Example 2, Eqs. (6.3)–(6.7) (Eqs. (6.4), (6.5), (6.6),
+  (6.7)): `Papers.arxiv_1908_01027.relaxationJacobian1D`,
   `Papers.arxiv_1908_01027.fderiv_relaxationFlux1D_apply`,
   `relaxationLeftEig1D_diagonalize`, `relaxationLayerSol1D`,
   `relaxationLayerInflowBC1D`, `relaxationOutflowRightBC1D`,
@@ -87,7 +87,7 @@ state-dependent eigendecomposition).
   `Papers.arxiv_1908_01027.bijective_shiftedSourceOp_ars443_relaxation`,
   `Papers.arxiv_1908_01027.existsUnique_isFirstBoundaryStageVal_relaxation`,
   `Papers.arxiv_1908_01027.existsUnique_isFirstBoundaryStageDeriv_relaxation`.
-- Example 3, `\eqref{420}`: `Papers.arxiv_1908_01027.nonlinearRelaxationFlux1D`,
+- Example 3, Eq. (6.8): `Papers.arxiv_1908_01027.nonlinearRelaxationFlux1D`,
   `Papers.arxiv_1908_01027.nonlinearRelaxationSource1D`,
   `Papers.arxiv_1908_01027.nonlinearRelaxationJacobian1D`,
   `Papers.arxiv_1908_01027.nonlinearRelaxationLeftEig1D`,
@@ -105,11 +105,11 @@ state-dependent eigendecomposition).
   `Papers.arxiv_1908_01027.existsUnique_isILWBoundaryFirst_nonlinearRelaxation`.
 -/
 
-@[expose] public section
-
-open Filter Matrix Topology
+public section
 
 namespace Papers.arxiv_1908_01027
+
+open Filter Matrix Topology
 
 private lemma hasDerivAt_exp_add_left (t x : ℝ) :
     HasDerivAt (fun τ ↦ Real.exp (τ + x)) (Real.exp (t + x)) t := by
@@ -172,24 +172,24 @@ section Example1Scalar
 /-- Scalar nonlinear quadratic flux `F(u) = (1 / 2) u^2` (`M = 1`). -/
 noncomputable def example1ScalarFlux (u : Fin 1 → ℝ) : Fin 1 → ℝ := ![(1 / 2) * u 0 ^ 2]
 lemma example1ScalarFlux_def :
-    example1ScalarFlux = fun u : Fin 1 → ℝ ↦ ![(1 / 2) * u 0 ^ 2] := rfl
+    example1ScalarFlux = fun u : Fin 1 → ℝ ↦ ![(1 / 2) * u 0 ^ 2] := by rfl
 @[simp, grind =] lemma example1ScalarFlux_apply (u : Fin 1 → ℝ) :
-    example1ScalarFlux u = ![(1 / 2) * u 0 ^ 2] := rfl
+    example1ScalarFlux u = ![(1 / 2) * u 0 ^ 2] := by rfl
 
 /-- Scalar nonlinear source `Q(u) = u^2 + u` (`M = 1`). -/
 def example1ScalarSource (u : Fin 1 → ℝ) : Fin 1 → ℝ := ![u 0 ^ 2 + u 0]
 lemma example1ScalarSource_def :
-    example1ScalarSource = fun u : Fin 1 → ℝ ↦ ![u 0 ^ 2 + u 0] := rfl
+    example1ScalarSource = fun u : Fin 1 → ℝ ↦ ![u 0 ^ 2 + u 0] := by rfl
 @[simp, grind =] lemma example1ScalarSource_apply (u : Fin 1 → ℝ) :
-    example1ScalarSource u = ![u 0 ^ 2 + u 0] := rfl
+    example1ScalarSource u = ![u 0 ^ 2 + u 0] := by rfl
 
 /-- Analytical exponential solution `u(t, x) = exp(t + x)` for the scalar nonlinear balance
 law. -/
 noncomputable def example1ExactSol (t x : ℝ) : ℝ := Real.exp (t + x)
 lemma example1ExactSol_def :
-    example1ExactSol = fun t x : ℝ ↦ Real.exp (t + x) := rfl
+    example1ExactSol = fun t x : ℝ ↦ Real.exp (t + x) := by rfl
 @[simp, grind =] lemma example1ExactSol_apply (t x : ℝ) :
-    example1ExactSol t x = Real.exp (t + x) := rfl
+    example1ExactSol t x = Real.exp (t + x) := by rfl
 
 /-- Direct scalar PDE identity `∂_t u + u ∂_x u = u^2 + u` satisfied by `example1ExactSol`
 everywhere on `ℝ × ℝ`. -/
@@ -209,6 +209,7 @@ theorem example1ExactSol_pde (t x : ℝ) :
 theorem isHyperbolicSourceSolution1D_example1 :
     IsHyperbolicSourceSolution1D example1ScalarFlux example1ScalarSource
       (fun t x _ ↦ example1ExactSol t x) Set.univ := by
+  rw [isHyperbolicSourceSolution1D_iff]
   intro t x _
   have hdt : HasDerivAt (fun τ (_ : Fin 1) ↦ example1ExactSol τ x) ![Real.exp (t + x)] t := by
     rw [hasDerivAt_pi]
@@ -222,6 +223,7 @@ theorem isHyperbolicSourceSolution1D_example1 :
     rw [hasDerivAt_pi]
     intro m; fin_cases m
     exact hx_sc
+  refine ⟨hdt.differentiableAt, hdx.differentiableAt, ?_⟩
   rw [hdt.deriv, hdx.deriv]
   ext m; fin_cases m
   simp [example1ScalarSource_apply, example1ExactSol_apply, add_comm]
@@ -231,7 +233,8 @@ theorem isHyperbolicSourceSolution1D_example1 :
 theorem isHyperbolicSourceSolution1D_example1_Icc :
     IsHyperbolicSourceSolution1D example1ScalarFlux example1ScalarSource
       (fun t x _ ↦ example1ExactSol t x) (Set.Icc 0 1) :=
-  fun t x _ ↦ isHyperbolicSourceSolution1D_example1 t x trivial
+  isHyperbolicSourceSolution1D_iff.mpr fun t x _ ↦
+    (isHyperbolicSourceSolution1D_iff.mp isHyperbolicSourceSolution1D_example1) t x trivial
 
 /-- Strict positivity of `example1ExactSol` at every spacetime point `(t, x)`. -/
 theorem example1ExactSol_pos (t x : ℝ) : 0 < example1ExactSol t x := by
@@ -356,9 +359,9 @@ section Example2LinearRelaxation
 def relaxationJacobian1D : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i ≠ j then 1 else 0
 lemma relaxationJacobian1D_def :
-    relaxationJacobian1D = Matrix.of fun i j : Fin 2 ↦ if i ≠ j then 1 else 0 := rfl
+    relaxationJacobian1D = Matrix.of fun i j : Fin 2 ↦ if i ≠ j then 1 else 0 := by rfl
 @[simp, grind =] lemma relaxationJacobian1D_apply (i j : Fin 2) :
-    relaxationJacobian1D i j = if i ≠ j then 1 else 0 := rfl
+    relaxationJacobian1D i j = if i ≠ j then 1 else 0 := by rfl
 
 /-- Fréchet derivative bridge: `fderiv ℝ relaxationFlux1D U0 v = relaxationJacobian1D *ᵥ v`. -/
 theorem fderiv_relaxationFlux1D_apply (U0 v : Fin 2 → ℝ) :
@@ -392,27 +395,28 @@ noncomputable def relaxationLayerSol1D (ε t x : ℝ) : Fin 2 → ℝ :=
   ![Real.exp (t + x) + Real.exp (-x / ε), -Real.exp (t + x)]
 lemma relaxationLayerSol1D_def (ε : ℝ) :
     relaxationLayerSol1D ε =
-      fun t x : ℝ ↦ ![Real.exp (t + x) + Real.exp (-x / ε), -Real.exp (t + x)] := rfl
+      fun t x : ℝ ↦ ![Real.exp (t + x) + Real.exp (-x / ε), -Real.exp (t + x)] := by rfl
 @[simp, grind =] lemma relaxationLayerSol1D_apply (ε t x : ℝ) :
-    relaxationLayerSol1D ε t x = ![Real.exp (t + x) + Real.exp (-x / ε), -Real.exp (t + x)] := rfl
+    relaxationLayerSol1D ε t x =
+      ![Real.exp (t + x) + Real.exp (-x / ε), -Real.exp (t + x)] := by rfl
 
 /-- Left-boundary inflow condition `B(u, t) = ![u 0 - (exp t + 1)]` at `x_b = 0` for
 `relaxationLayerSol1D`. -/
 noncomputable def relaxationLayerInflowBC1D (u : Fin 2 → ℝ) (t : ℝ) : Fin 1 → ℝ :=
   ![u 0 - (Real.exp t + 1)]
 lemma relaxationLayerInflowBC1D_def :
-    relaxationLayerInflowBC1D = fun (u : Fin 2 → ℝ) (t : ℝ) ↦ ![u 0 - (Real.exp t + 1)] := rfl
+    relaxationLayerInflowBC1D = fun (u : Fin 2 → ℝ) (t : ℝ) ↦ ![u 0 - (Real.exp t + 1)] := by rfl
 @[simp, grind =] lemma relaxationLayerInflowBC1D_apply (u : Fin 2 → ℝ) (t : ℝ) :
-    relaxationLayerInflowBC1D u t = ![u 0 - (Real.exp t + 1)] := rfl
+    relaxationLayerInflowBC1D u t = ![u 0 - (Real.exp t + 1)] := by rfl
 
 /-- Right-boundary outflow condition `B_R(u, t) = ![u 1 + exp(t + 1)]` at `x_b = 1`
 (`v = -exp(t + 1)`). -/
 noncomputable def relaxationOutflowRightBC1D (u : Fin 2 → ℝ) (t : ℝ) : Fin 1 → ℝ :=
   ![u 1 + Real.exp (t + 1)]
 lemma relaxationOutflowRightBC1D_def :
-    relaxationOutflowRightBC1D = fun (u : Fin 2 → ℝ) (t : ℝ) ↦ ![u 1 + Real.exp (t + 1)] := rfl
+    relaxationOutflowRightBC1D = fun (u : Fin 2 → ℝ) (t : ℝ) ↦ ![u 1 + Real.exp (t + 1)] := by rfl
 @[simp, grind =] lemma relaxationOutflowRightBC1D_apply (u : Fin 2 → ℝ) (t : ℝ) :
-    relaxationOutflowRightBC1D u t = ![u 1 + Real.exp (t + 1)] := rfl
+    relaxationOutflowRightBC1D u t = ![u 1 + Real.exp (t + 1)] := by rfl
 
 /-- Smooth equilibrium solution `relaxationSol1D` satisfies both the left inflow condition at
 `x = 0` (`u(t, 0) = exp t`) and the right inflow condition at `x = 1` (`v(t, 1) = -exp(t + 1)`). -/
@@ -427,10 +431,10 @@ theorem relaxationSol1D_boundary (t : ℝ) :
   · ext m; fin_cases m; simp [relaxationInflowBC1D_apply, relaxationSol1D_apply]
   · ext m; fin_cases m; simp [relaxationOutflowRightBC1D_apply, relaxationSol1D_apply]
 
-/-- For every relaxation parameter `ε : ℝ`, `relaxationLayerSol1D ε` solves the linear relaxation
-balance law on `Set.univ` and satisfies both the left boundary condition `u(t, 0) = exp t + 1` and
-the right boundary condition `v(t, 1) = -exp(t + 1)`. -/
-theorem isHyperbolicSourceSolution1D_relaxationLayer (ε : ℝ) :
+/-- For every positive relaxation parameter `0 < ε`, `relaxationLayerSol1D ε` solves the linear
+relaxation balance law on `Set.univ` and satisfies both the left boundary condition
+`u(t, 0) = exp t + 1` and the right boundary condition `v(t, 1) = -exp(t + 1)`. -/
+theorem isHyperbolicSourceSolution1D_relaxationLayer {ε : ℝ} (hε : 0 < ε) :
     IsHyperbolicSourceSolution1D relaxationFlux1D (relaxationSource1D ε)
         (relaxationLayerSol1D ε) Set.univ ∧
       ∀ t : ℝ,
@@ -438,7 +442,8 @@ theorem isHyperbolicSourceSolution1D_relaxationLayer (ε : ℝ) :
         relaxationLayerSol1D ε t 1 1 = -Real.exp (t + 1) ∧
         relaxationLayerInflowBC1D (relaxationLayerSol1D ε t 0) t = 0 ∧
         relaxationOutflowRightBC1D (relaxationLayerSol1D ε t 1) t = 0 := by
-  refine ⟨fun t x _ ↦ ?_, fun t ↦ ⟨?_, ?_, ?_, ?_⟩⟩
+  have hε_pos : 0 < ε := hε
+  refine ⟨isHyperbolicSourceSolution1D_iff.mpr fun t x _ ↦ ?_, fun t ↦ ⟨?_, ?_, ?_, ?_⟩⟩
   · have ht0 := hasDerivAt_exp_add_left t x
     have hx0 := hasDerivAt_exp_add_right t x
     have hlayer := hasDerivAt_exp_neg_div ε x
@@ -450,8 +455,9 @@ theorem isHyperbolicSourceSolution1D_relaxationLayer (ε : ℝ) :
     have hdx : HasDerivAt (fun ξ ↦ relaxationFlux1D (relaxationLayerSol1D ε t ξ))
         ![-Real.exp (t + x), Real.exp (t + x) + -(1 / ε) * Real.exp (-x / ε)] x := by
       rw [hasDerivAt_pi]; intro m; fin_cases m
-      · exact hx0.fun_neg
-      · exact hx0.fun_add hlayer
+      · simp_rw [relaxationFlux1D_apply]; exact hx0.fun_neg
+      · simp_rw [relaxationFlux1D_apply]; exact hx0.fun_add hlayer
+    refine ⟨hdt.differentiableAt, hdx.differentiableAt, ?_⟩
     rw [hdt.deriv, hdx.deriv]
     ext m; fin_cases m
     · simp [relaxationSource1D_apply]
@@ -463,12 +469,12 @@ theorem isHyperbolicSourceSolution1D_relaxationLayer (ε : ℝ) :
 
 /-- Boundary-layer structure at `x = 0`: for every `t : ℝ` and `0 < x`, `relaxationLayerSol1D ε t x`
 converges to the smooth equilibrium `relaxationSol1D t x` as `ε → 0+` while maintaining the unit
-jump `relaxationLayerSol1D ε t 0 0 - relaxationSol1D t 0 0 = 1` at `x = 0`. -/
+jump `relaxationLayerSol1D ε t 0 0 - relaxationSol1D t 0 0 = 1` at `x = 0` for all `0 < ε`. -/
 theorem tendsto_relaxationLayerSol1D_pos (t : ℝ) {x : ℝ} (hx : 0 < x) :
     Tendsto (fun ε ↦ relaxationLayerSol1D ε t x) (nhdsWithin 0 (Set.Ioi 0))
         (nhds (relaxationSol1D t x)) ∧
-      ∀ ε : ℝ, relaxationLayerSol1D ε t 0 0 - relaxationSol1D t 0 0 = 1 := by
-  refine ⟨tendsto_pi_nhds.mpr fun m ↦ ?_, fun ε ↦ ?_⟩
+      ∀ ε : ℝ, 0 < ε → relaxationLayerSol1D ε t 0 0 - relaxationSol1D t 0 0 = 1 := by
+  refine ⟨tendsto_pi_nhds.mpr fun m ↦ ?_, fun ε _ ↦ ?_⟩
   · fin_cases m
     · have hexp0 : Tendsto (fun ε : ℝ ↦ Real.exp (-x / ε)) (nhdsWithin 0 (Set.Ioi 0))
           (nhds 0) :=
@@ -477,8 +483,10 @@ theorem tendsto_relaxationLayerSol1D_pos (t : ℝ) {x : ℝ} (hx : 0 < x) :
           fun ε ↦ congrArg Real.exp (div_eq_mul_inv (-x) ε).symm
       have hsum := (tendsto_const_nhds (x := Real.exp (t + x))).add hexp0
       rw [add_zero] at hsum
+      simp only [relaxationSol1D_apply]
       exact hsum
-    · exact tendsto_const_nhds
+    · simp only [relaxationSol1D_apply]
+      exact tendsto_const_nhds
   · simp [relaxationLayerSol1D_apply, relaxationSol1D_apply, zero_div]
 
 private noncomputable def projFirstCLM : (Fin 2 → ℝ) →L[ℝ] (Fin 1 → ℝ) :=
@@ -525,7 +533,7 @@ private lemma fderiv_relaxationSource1D_apply (ε : ℝ) (U0 v : Fin 2 → ℝ) 
         map_smul' := fun c a ↦ by ext m; fin_cases m <;> simp [relaxationSource1D_apply]; ring }
   have hQ : fderiv ℝ (relaxationSource1D ε) U0 = srcCLM := srcCLM.hasFDerivAt.fderiv
   rw [hQ]
-  rfl
+  simp [srcCLM, relaxationSource1D_apply]
 
 private lemma bijective_shiftedRelaxationPencil {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε)
     (U0 : Fin 2 → ℝ) :
@@ -618,18 +626,18 @@ noncomputable def nonlinearRelaxationFlux1D (u : Fin 2 → ℝ) : Fin 2 → ℝ 
   ![u 1, u 0 + (1 / 2) * (u 0 + u 1) ^ 2]
 lemma nonlinearRelaxationFlux1D_def :
     nonlinearRelaxationFlux1D =
-      fun u : Fin 2 → ℝ ↦ ![u 1, u 0 + (1 / 2) * (u 0 + u 1) ^ 2] := rfl
+      fun u : Fin 2 → ℝ ↦ ![u 1, u 0 + (1 / 2) * (u 0 + u 1) ^ 2] := by rfl
 @[simp, grind =] lemma nonlinearRelaxationFlux1D_apply (u : Fin 2 → ℝ) :
-    nonlinearRelaxationFlux1D u = ![u 1, u 0 + (1 / 2) * (u 0 + u 1) ^ 2] := rfl
+    nonlinearRelaxationFlux1D u = ![u 1, u 0 + (1 / 2) * (u 0 + u 1) ^ 2] := by rfl
 
 /-- Nonlinear stiff relaxation source `Q_ε(u, v) = (0, -(1 / ε)(u + v + (u + v)^2))` (`M = 2`). -/
 noncomputable def nonlinearRelaxationSource1D (ε : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![0, -(1 / ε) * (u 0 + u 1 + (u 0 + u 1) ^ 2)]
 lemma nonlinearRelaxationSource1D_def (ε : ℝ) :
     nonlinearRelaxationSource1D ε =
-      fun u : Fin 2 → ℝ ↦ ![0, -(1 / ε) * (u 0 + u 1 + (u 0 + u 1) ^ 2)] := rfl
+      fun u : Fin 2 → ℝ ↦ ![0, -(1 / ε) * (u 0 + u 1 + (u 0 + u 1) ^ 2)] := by rfl
 @[simp, grind =] lemma nonlinearRelaxationSource1D_apply (ε : ℝ) (u : Fin 2 → ℝ) :
-    nonlinearRelaxationSource1D ε u = ![0, -(1 / ε) * (u 0 + u 1 + (u 0 + u 1) ^ 2)] := rfl
+    nonlinearRelaxationSource1D ε u = ![0, -(1 / ε) * (u 0 + u 1 + (u 0 + u 1) ^ 2)] := by rfl
 
 /-- State-dependent flux Jacobian matrix `[[0, 1], [1 + u_0 + u_1, u_0 + u_1]]` of
 `nonlinearRelaxationFlux1D`. -/
@@ -638,10 +646,10 @@ def nonlinearRelaxationJacobian1D (u : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) �
     | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 + u 0 + u 1 | _, _ => u 0 + u 1
 lemma nonlinearRelaxationJacobian1D_def (u : Fin 2 → ℝ) :
     nonlinearRelaxationJacobian1D u = Matrix.of fun i j ↦ match i.1, j.1 with
-      | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 + u 0 + u 1 | _, _ => u 0 + u 1 := rfl
+      | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 + u 0 + u 1 | _, _ => u 0 + u 1 := by rfl
 @[simp, grind =] lemma nonlinearRelaxationJacobian1D_apply (u : Fin 2 → ℝ) (i j : Fin 2) :
     nonlinearRelaxationJacobian1D u i j = match i.1, j.1 with
-      | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 + u 0 + u 1 | _, _ => u 0 + u 1 := rfl
+      | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 + u 0 + u 1 | _, _ => u 0 + u 1 := by rfl
 
 /-- State-dependent left-eigenvector matrix `[[1, 1], [1, -1 / (1 + u_0 + u_1)]]` of the
 nonlinear relaxation system. -/
@@ -650,10 +658,10 @@ noncomputable def nonlinearRelaxationLeftEig1D (u : Fin 2 → ℝ) : Matrix (Fin
     | 0, _ => 1 | _, 0 => 1 | _, _ => -1 / (1 + u 0 + u 1)
 lemma nonlinearRelaxationLeftEig1D_def (u : Fin 2 → ℝ) :
     nonlinearRelaxationLeftEig1D u = Matrix.of fun i j ↦ match i.1, j.1 with
-      | 0, _ => 1 | _, 0 => 1 | _, _ => -1 / (1 + u 0 + u 1) := rfl
+      | 0, _ => 1 | _, 0 => 1 | _, _ => -1 / (1 + u 0 + u 1) := by rfl
 @[simp, grind =] lemma nonlinearRelaxationLeftEig1D_apply (u : Fin 2 → ℝ) (i j : Fin 2) :
     nonlinearRelaxationLeftEig1D u i j = match i.1, j.1 with
-      | 0, _ => 1 | _, 0 => 1 | _, _ => -1 / (1 + u 0 + u 1) := rfl
+      | 0, _ => 1 | _, 0 => 1 | _, _ => -1 / (1 + u 0 + u 1) := by rfl
 
 /-- State-dependent right-eigenvector matrix `R = L⁻¹` with entries
 `[[1 / (2 + s), (1 + s) / (2 + s)], [(1 + s) / (2 + s), -(1 + s) / (2 + s)]]` where
@@ -666,12 +674,12 @@ lemma nonlinearRelaxationRightEig1D_def (u : Fin 2 → ℝ) :
     nonlinearRelaxationRightEig1D u = Matrix.of fun i j ↦ match i.1, j.1 with
       | 0, 0 => 1 / (2 + u 0 + u 1) | 0, _ => (1 + u 0 + u 1) / (2 + u 0 + u 1)
       | _, 0 => (1 + u 0 + u 1) / (2 + u 0 + u 1)
-      | _, _ => -(1 + u 0 + u 1) / (2 + u 0 + u 1) := rfl
+      | _, _ => -(1 + u 0 + u 1) / (2 + u 0 + u 1) := by rfl
 @[simp, grind =] lemma nonlinearRelaxationRightEig1D_apply (u : Fin 2 → ℝ) (i j : Fin 2) :
     nonlinearRelaxationRightEig1D u i j = match i.1, j.1 with
       | 0, 0 => 1 / (2 + u 0 + u 1) | 0, _ => (1 + u 0 + u 1) / (2 + u 0 + u 1)
       | _, 0 => (1 + u 0 + u 1) / (2 + u 0 + u 1)
-      | _, _ => -(1 + u 0 + u 1) / (2 + u 0 + u 1) := rfl
+      | _, _ => -(1 + u 0 + u 1) / (2 + u 0 + u 1) := by rfl
 
 private lemma hasFDerivAt_nonlinearRelaxationFlux1D (u : Fin 2 → ℝ) :
     HasFDerivAt nonlinearRelaxationFlux1D
@@ -740,10 +748,12 @@ theorem one_add_sum_relaxationSol1D_pos (t x : ℝ) :
   simp [relaxationSol1D_apply]
 
 /-- `relaxationSol1D` solves the nonlinear relaxation balance law on `Set.univ` for every
-parameter `ε : ℝ`. -/
-theorem isHyperbolicSourceSolution1D_nonlinearRelaxation (ε : ℝ) :
+positive parameter `0 < ε`. -/
+theorem isHyperbolicSourceSolution1D_nonlinearRelaxation {ε : ℝ} (hε : 0 < ε) :
     IsHyperbolicSourceSolution1D nonlinearRelaxationFlux1D (nonlinearRelaxationSource1D ε)
       relaxationSol1D Set.univ := by
+  have hε_pos : 0 < ε := hε
+  rw [isHyperbolicSourceSolution1D_iff]
   intro t x _
   have ht0 := hasDerivAt_exp_add_left t x
   have hx0 := hasDerivAt_exp_add_right t x
@@ -751,32 +761,38 @@ theorem isHyperbolicSourceSolution1D_nonlinearRelaxation (ε : ℝ) :
       ![Real.exp (t + x), -Real.exp (t + x)] t := by
     rw [hasDerivAt_pi]
     intro m; fin_cases m
-    · exact ht0
-    · exact ht0.fun_neg
+    · simp_rw [relaxationSol1D_apply]; exact ht0
+    · simp_rw [relaxationSol1D_apply]; exact ht0.fun_neg
   have hdx : HasDerivAt (fun ξ ↦ nonlinearRelaxationFlux1D (relaxationSol1D t ξ))
       ![-Real.exp (t + x), Real.exp (t + x)] x := by
     rw [hasDerivAt_pi]
     intro m; fin_cases m
-    · exact hx0.fun_neg
+    · simp_rw [nonlinearRelaxationFlux1D_apply, relaxationSol1D_apply]
+      exact hx0.fun_neg
     · simp only [nonlinearRelaxationFlux1D_apply, relaxationSol1D_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, add_neg_cancel, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
         zero_pow, mul_zero, add_zero]
       exact hx0
+  refine ⟨hdt.differentiableAt, hdx.differentiableAt, ?_⟩
   rw [hdt.deriv, hdx.deriv]
   ext m; fin_cases m <;>
     simp [nonlinearRelaxationSource1D_apply, relaxationSol1D_apply]
 
-/-- Hyperbolicity positivity condition `0 < 1 + u + v` along `relaxationLayerSol1D ε`. -/
-theorem one_add_sum_relaxationLayerSol1D_pos (ε t x : ℝ) :
+/-- Hyperbolicity positivity condition `0 < 1 + u + v` along `relaxationLayerSol1D ε` for
+`0 < ε`. -/
+theorem one_add_sum_relaxationLayerSol1D_pos {ε : ℝ} (hε : 0 < ε) (t x : ℝ) :
     0 < 1 + relaxationLayerSol1D ε t x 0 + relaxationLayerSol1D ε t x 1 := by
+  have hε_pos : 0 < ε := hε
   simp only [relaxationLayerSol1D_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
   linarith [Real.exp_pos (-x / ε)]
 
-/-- For every relaxation parameter `ε : ℝ`, `relaxationLayerSol1D ε` solves the nonlinear relaxation
-balance law on `Set.univ`. -/
-theorem isHyperbolicSourceSolution1D_nonlinearRelaxationLayer (ε : ℝ) :
+/-- For every positive relaxation parameter `0 < ε`, `relaxationLayerSol1D ε` solves the nonlinear
+relaxation balance law on `Set.univ`. -/
+theorem isHyperbolicSourceSolution1D_nonlinearRelaxationLayer {ε : ℝ} (hε : 0 < ε) :
     IsHyperbolicSourceSolution1D nonlinearRelaxationFlux1D (nonlinearRelaxationSource1D ε)
       (relaxationLayerSol1D ε) Set.univ := by
+  have hε_pos : 0 < ε := hε
+  rw [isHyperbolicSourceSolution1D_iff]
   intro t x _
   have ht0 := hasDerivAt_exp_add_left t x
   have hx0 := hasDerivAt_exp_add_right t x
@@ -797,6 +813,7 @@ theorem isHyperbolicSourceSolution1D_nonlinearRelaxationLayer (ε : ℝ) :
     · simp only [nonlinearRelaxationFlux1D_apply, relaxationLayerSol1D_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, add_neg_cancel_comm]
       exact (hx0.fun_add hlayer).fun_add hsq
+  refine ⟨hdt.differentiableAt, hdx.differentiableAt, ?_⟩
   rw [hdt.deriv, hdx.deriv]
   ext m; fin_cases m
   · simp [nonlinearRelaxationSource1D_apply]
@@ -847,8 +864,9 @@ theorem bijective_ilwKreissLinearMap_nonlinearRelaxation (tn : ℝ) (U0 : Fin 2 
 
 /-- Direct instantiation of `existsUnique_isILWBoundaryFirst` and `isILWBoundaryFirst_of_solution`
 for both analytical solutions (`relaxationSol1D` and `relaxationLayerSol1D ε`) of the nonlinear
-stiff relaxation system at `x_b = 0`. -/
-theorem existsUnique_isILWBoundaryFirst_nonlinearRelaxation (ε tn : ℝ) (Vstar1 : Fin 2 → ℝ) :
+stiff relaxation system at `x_b = 0` for `0 < ε`. -/
+theorem existsUnique_isILWBoundaryFirst_nonlinearRelaxation {ε : ℝ} (hε : 0 < ε) (tn : ℝ)
+    (Vstar1 : Fin 2 → ℝ) :
     (∃! U1 : Fin 2 → ℝ,
         IsILWBoundaryFirst (nonlinearRelaxationLeftEig1D (relaxationSol1D tn 0))
           nonlinearRelaxationFlux1D (nonlinearRelaxationSource1D ε)
@@ -876,19 +894,25 @@ theorem existsUnique_isILWBoundaryFirst_nonlinearRelaxation (ε tn : ℝ) (Vstar
   have hsnd : Differentiable ℝ (fun p : (Fin 2 → ℝ) × ℝ ↦ Real.exp p.2) :=
     Real.differentiable_exp.comp differentiable_snd
   have hB1 : DifferentiableAt ℝ (Function.uncurry relaxationInflowBC1D)
-      (relaxationSol1D tn 0, tn) :=
-    (differentiable_pi.mpr fun m ↦ by fin_cases m; exact hfst.fun_sub hsnd).differentiableAt
+      (relaxationSol1D tn 0, tn) := by
+    have hfun : Function.uncurry relaxationInflowBC1D =
+        fun p : (Fin 2 → ℝ) × ℝ ↦ ![p.1 0 - Real.exp p.2] := by
+      ext ⟨u, t⟩ m; fin_cases m; simp [relaxationInflowBC1D_apply]
+    rw [hfun]
+    exact (differentiable_pi.mpr fun m ↦ by fin_cases m; exact hfst.fun_sub hsnd).differentiableAt
   have hB2 : DifferentiableAt ℝ (Function.uncurry relaxationLayerInflowBC1D)
       (relaxationLayerSol1D ε tn 0, tn) :=
     (differentiable_pi.mpr fun m ↦ by
       fin_cases m; exact hfst.fun_sub (hsnd.add_const 1)).differentiableAt
-  have hUt1 : DifferentiableAt ℝ (fun t ↦ relaxationSol1D t 0) tn :=
-    differentiableAt_pi.mpr fun m ↦ by
+  have hUt1 : DifferentiableAt ℝ (fun t ↦ relaxationSol1D t 0) tn := by
+    rw [relaxationSol1D_def]
+    exact differentiableAt_pi.mpr fun m ↦ by
       fin_cases m
       · exact (hasDerivAt_exp_add_left tn 0).differentiableAt
       · exact (hasDerivAt_exp_add_left tn 0).fun_neg.differentiableAt
-  have hUx1 : DifferentiableAt ℝ (relaxationSol1D tn) 0 :=
-    differentiableAt_pi.mpr fun m ↦ by
+  have hUx1 : DifferentiableAt ℝ (relaxationSol1D tn) 0 := by
+    rw [relaxationSol1D_def]
+    exact differentiableAt_pi.mpr fun m ↦ by
       fin_cases m
       · exact (hasDerivAt_exp_add_right tn 0).differentiableAt
       · exact (hasDerivAt_exp_add_right tn 0).fun_neg.differentiableAt
@@ -906,16 +930,16 @@ theorem existsUnique_isILWBoundaryFirst_nonlinearRelaxation (ε tn : ℝ) (Vstar
   have hKreiss1 := (bijective_ilwKreissLinearMap_nonlinearRelaxation tn (relaxationSol1D tn 0)
     (one_add_sum_relaxationSol1D_pos tn 0)).1
   have hKreiss2 := (bijective_ilwKreissLinearMap_nonlinearRelaxation tn
-    (relaxationLayerSol1D ε tn 0) (one_add_sum_relaxationLayerSol1D_pos ε tn 0)).2
+    (relaxationLayerSol1D ε tn 0) (one_add_sum_relaxationLayerSol1D_pos hε tn 0)).2
   refine ⟨existsUnique_isILWBoundaryFirst (nonlinearRelaxationSource1D ε) Vstar1 hKreiss1, ?_,
     existsUnique_isILWBoundaryFirst (nonlinearRelaxationSource1D ε) Vstar1 hKreiss2, ?_⟩
   · exact (isILWBoundaryFirst_of_solution (nonlinearRelaxationLeftEig1D (relaxationSol1D tn 0))
-      (isHyperbolicSourceSolution1D_nonlinearRelaxation ε) (Set.mem_univ 0)
+      (isHyperbolicSourceSolution1D_nonlinearRelaxation hε) (Set.mem_univ 0)
       (fun t ↦ (relaxationSol1D_boundary t).2.2.1) (hF _) hB1 hUt1 hUx1).2
   · exact (isILWBoundaryFirst_of_solution
       (nonlinearRelaxationLeftEig1D (relaxationLayerSol1D ε tn 0))
-      (isHyperbolicSourceSolution1D_nonlinearRelaxationLayer ε) (Set.mem_univ 0)
-      (fun t ↦ ((isHyperbolicSourceSolution1D_relaxationLayer ε).2 t).2.2.1)
+      (isHyperbolicSourceSolution1D_nonlinearRelaxationLayer hε) (Set.mem_univ 0)
+      (fun t ↦ ((isHyperbolicSourceSolution1D_relaxationLayer hε).2 t).2.2.1)
       (hF _) hB2 hUt2 hUx2).2
 
 end Example3NonlinearRelaxation

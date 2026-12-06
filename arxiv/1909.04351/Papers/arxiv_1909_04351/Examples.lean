@@ -40,7 +40,7 @@ Margellos, Notarstefano, and Papachristodoulou (`arXiv:1909.04351v2`), building 
 existence and network families in `NetworkExamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -51,7 +51,7 @@ namespace Papers.arxiv_1909_04351
 section Example3
 
 /-- Closed coordinatewise box `{x | ∀ j, l j ≤ x j ∧ x j ≤ u j}` in `EuclideanSpace ℝ (Fin n)`. -/
-def boxSet {n : ℕ} (l u : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def boxSet {n : ℕ} (l u : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ j, l j ≤ x j ∧ x j ≤ u j}
 
 /-- Definitional unfolding of `boxSet`. -/
@@ -66,7 +66,7 @@ theorem mem_boxSet_iff {n : ℕ} {l u : Fin n → ℝ} {x : EuclideanSpace ℝ (
 
 /-- Symmetric local splitting of the `ℓ₂-ℓ₁` regularized regression objective:
 `(y i - ⟪b i, x⟫_ℝ) ^ 2 + (lam / m) * ∑ j, |x j|`. -/
-noncomputable def regL2L1SymObj {m n : ℕ} (y : Fin m → ℝ)
+@[expose] noncomputable def regL2L1SymObj {m n : ℕ} (y : Fin m → ℝ)
     (b : Fin m → EuclideanSpace ℝ (Fin n)) (lam : ℝ) (i : Fin m)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (y i - ⟪b i, x⟫_ℝ) ^ 2 + (lam / (m : ℝ)) * ∑ j, |x j|
@@ -360,7 +360,7 @@ end Example3
 section JointWitness
 
 /-- Distinct nonsmooth convex local objectives on `ℝ²` for the three-agent joint witness. -/
-noncomputable def jointWitnessF (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def jointWitnessF (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if i = 0 then |x 0 - 1| + x 1 ^ 2
   else if i = 1 then |x 1 + 1| + (x 0 - 1 / 2) ^ 2
   else |x 0 + x 1| + 2 * x 0 ^ 2
@@ -382,7 +382,7 @@ theorem jointWitnessF_apply (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Coordinate lower bounds for the heterogeneous boxes `[-1, 1]×[-1, 2]`, `[0, 2]×[-1, 1]`,
 and `[-2, 3]×[0, 3]`. -/
-def jointWitnessL (i : Fin 3) : Fin 2 → ℝ :=
+@[expose] def jointWitnessL (i : Fin 3) : Fin 2 → ℝ :=
   if i = 0 then ![-1, -1] else if i = 1 then ![0, -1] else ![-2, 0]
 
 /-- Definitional unfolding of `jointWitnessL`. -/
@@ -397,7 +397,7 @@ theorem jointWitnessL_apply (i : Fin 3) (j : Fin 2) :
 
 /-- Coordinate upper bounds for the heterogeneous boxes `[-1, 1]×[-1, 2]`, `[0, 2]×[-1, 1]`,
 and `[-2, 3]×[0, 3]`. -/
-def jointWitnessU (i : Fin 3) : Fin 2 → ℝ :=
+@[expose] def jointWitnessU (i : Fin 3) : Fin 2 → ℝ :=
   if i = 0 then ![1, 2] else if i = 1 then ![2, 1] else ![3, 3]
 
 /-- Definitional unfolding of `jointWitnessU`. -/
@@ -411,7 +411,7 @@ theorem jointWitnessU_apply (i : Fin 3) (j : Fin 2) :
       (if i = 0 then ![1, 2] else if i = 1 then ![2, 1] else ![3, 3]) j := rfl
 
 /-- Heterogeneous compact convex box constraint sets for the three-agent joint witness. -/
-def jointWitnessX (i : Fin 3) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def jointWitnessX (i : Fin 3) : Set (EuclideanSpace ℝ (Fin 2)) :=
   boxSet (jointWitnessL i) (jointWitnessU i)
 
 /-- Definitional unfolding of `jointWitnessX`. -/
@@ -426,7 +426,7 @@ theorem mem_jointWitnessX_iff (i : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Locally feasible initial iterates `[-1, 2]ᵀ`, `[2, -1]ᵀ`, `[3, 3]ᵀ` lying strictly outside the
 common feasible intersection `[0, 1]²`. -/
-def jointWitnessX0 (i : Fin 3) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def jointWitnessX0 (i : Fin 3) : EuclideanSpace ℝ (Fin 2) :=
   if i = 0 then !₂[-1, 2] else if i = 1 then !₂[2, -1] else !₂[3, 3]
 
 /-- Definitional unfolding of `jointWitnessX0`. -/

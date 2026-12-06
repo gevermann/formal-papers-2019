@@ -80,21 +80,21 @@ with Bilevel Knapsack: An Efficient 51 Lines MATLAB Code"*, `arXiv:1902.00877v1`
 
 ## Source correspondence
 
-- **Section 2,  (lines 117–128)**:
+- **Section 2, Eq. (2) (lines 117–128)**:
   `admissibleSubspace`, `IsBilevelKnapsackOptimal`, `exists_isBilevelKnapsackOptimal`,
   `isBilevelKnapsackOptimal_neg_energy_iff_compliance`.
-- **Section 2,  (lines 138–140) and Section 3 (line 186)**:
+- **Section 2, Eq. (3) (lines 138–140) and Section 3 (line 186)**:
   `admissibleEquivFreeDofs`, `reducedStiffness`, `reducedLoad`, `IsPosDefOnAdmissible`,
   `isPosDefOnAdmissible_iff_posDef_reducedStiffness`, `isPosDefOnAdmissible_ersatz`,
   `equilibriumDisp`, `discretePotentialEnergy_sub_equilibriumDisp`,
   `isMinOn_discretePotentialEnergy_admissibleSubspace_iff`, `structuralCompliance`,
   `discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance`.
-- **Section 2,  &  (lines 146–155)**:
+- **Section 2, Eq. (4) & Eq. (5) (lines 146–155)**:
   `simpAssembledStiffness`, `hasDerivAt_discretePotentialEnergy_simpDensity`,
   `hasDerivAt_equilibriumPotentialEnergy_simpDensity`,
   `hasDerivAt_equilibriumPotentialEnergy_quadDensity`,
   `hasDerivAt_structuralCompliance_simpDensity`.
-- **Section 2,  and iterative loop (lines 163–175), Section 3 (lines 180–198)**:
+- **Section 2, Eq. (6) and iterative loop (lines 163–175), Section 3 (lines 180–198)**:
   `tosseVolFrac`, `tosseSensitivity`, `tosseStep`, `tosseTrajectory`,
   `isBinaryVec_tosseTrajectory`, `isUnitKnapsackFeasible_tosseTrajectory`,
   `isMaxOn_tosseTrajectory`, `isUnitKnapsackFeasible_tosseTrajectory_target`,
@@ -102,17 +102,16 @@ with Bilevel Knapsack: An Efficient 51 Lines MATLAB Code"*, `arXiv:1902.00877v1`
 
 ## Formalization Notes
 
-- Section 2,  (line 127) and  (lines 160–169,
-  `arXiv:1902.00877v1`):
+- Section 2, Eq. (2) (line 127) and Eq. (6) (lines 160–169, `arXiv:1902.00877v1`):
   line 127 writes $\Phi(\mathbf{u}, \boldsymbol\rho) = -\Pi_r(\mathbf{v}, \boldsymbol\rho)$ (with
-  dummy variable $\mathbf{v}$ instead of $\mathbf{u}$), while  maximizes
+  dummy variable $\mathbf{v}$ instead of $\mathbf{u}$), while Eq. (6) maximizes
   $\sum_e c_e(\mathbf{u})\rho_e$ with $c_e < 0$. Here the repaired minimization of $-\Pi_r$ at
   equilibrium $\mathbf{u}^*(\boldsymbol\rho)$ (equivalently minimizing compliance
   $C(\boldsymbol\rho) = \mathbf{f}^T \mathbf{u}^*(\boldsymbol\rho)$) and the positive ersatz
   sensitivities `tosseSensitivity` matching Section 3 (lines 186–196) are formalized.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1902_00877
 
@@ -129,12 +128,12 @@ variable {m : ℕ} (fixedDofs : Finset (Fin m))
 consisting of displacement vectors vanishing on `fixedDofs`. -/
 def admissibleSubspace : Submodule ℝ (Fin m → ℝ) where
   carrier := {v | ∀ i ∈ fixedDofs, v i = 0}
-  zero_mem' _ _ := rfl
+  zero_mem' _ _ := by rfl
   add_mem' {a b} ha hb i hi := by simp [ha i hi, hb i hi]
   smul_mem' c {a} ha i hi := by simp [ha i hi]
 
 lemma admissibleSubspace_def :
-    (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) = {v | ∀ i ∈ fixedDofs, v i = 0} := rfl
+    (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) = {v | ∀ i ∈ fixedDofs, v i = 0} := by rfl
 
 @[simp, grind =]
 lemma mem_admissibleSubspace_iff {v : Fin m → ℝ} :
@@ -146,8 +145,8 @@ lemma mem_admissibleSubspace_iff {v : Fin m → ℝ} :
 noncomputable def admissibleEquivFreeDofs :
     admissibleSubspace fixedDofs ≃ₗ[ℝ] ({i : Fin m // i ∉ fixedDofs} → ℝ) where
   toFun v i := v.1 i.1
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   invFun w := ⟨fun i ↦ @dite ℝ (i ∈ fixedDofs) (Classical.propDecidable _) (fun _ ↦ 0)
       (fun hi ↦ w ⟨i, hi⟩), fun i hi ↦ by simp [hi]⟩
   left_inv v := by
@@ -162,13 +161,13 @@ noncomputable def admissibleEquivFreeDofs :
 @[simp, grind =]
 lemma admissibleEquivFreeDofs_apply (v : admissibleSubspace fixedDofs)
     (i : {i : Fin m // i ∉ fixedDofs}) :
-    admissibleEquivFreeDofs fixedDofs v i = v.1 i.1 := rfl
+    admissibleEquivFreeDofs fixedDofs v i = v.1 i.1 := by rfl
 
 @[simp, grind =]
 lemma admissibleEquivFreeDofs_symm_apply (w : {i : Fin m // i ∉ fixedDofs} → ℝ) (i : Fin m) :
     ((admissibleEquivFreeDofs fixedDofs).symm w).1 i =
       @dite ℝ (i ∈ fixedDofs) (Classical.propDecidable _) (fun _ ↦ 0)
-        (fun hi ↦ w ⟨i, hi⟩) := rfl
+        (fun hi ↦ w ⟨i, hi⟩) := by rfl
 
 lemma admissibleEquivFreeDofs_symm_of_notMem (w : {i : Fin m // i ∉ fixedDofs} → ℝ)
     {i : Fin m} (hi : i ∉ fixedDofs) :
@@ -185,23 +184,23 @@ def reducedStiffness (K : Matrix (Fin m) (Fin m) ℝ) :
   Matrix.of fun i j ↦ K i.1 j.1
 
 lemma reducedStiffness_def (K : Matrix (Fin m) (Fin m) ℝ) :
-    reducedStiffness fixedDofs K = Matrix.of fun i j ↦ K i.1 j.1 := rfl
+    reducedStiffness fixedDofs K = Matrix.of fun i j ↦ K i.1 j.1 := by rfl
 
 @[simp, grind =]
 lemma reducedStiffness_apply (K : Matrix (Fin m) (Fin m) ℝ)
     (i j : {i : Fin m // i ∉ fixedDofs}) :
-    reducedStiffness fixedDofs K i j = K i.1 j.1 := rfl
+    reducedStiffness fixedDofs K i j = K i.1 j.1 := by rfl
 
 /-- Restriction of global load vector `f` to free DOFs `{i : Fin m // i ∉ fixedDofs}`. -/
 def reducedLoad (f : Fin m → ℝ) : {i : Fin m // i ∉ fixedDofs} → ℝ :=
   fun i ↦ f i.1
 
 lemma reducedLoad_def (f : Fin m → ℝ) :
-    reducedLoad fixedDofs f = fun i ↦ f i.1 := rfl
+    reducedLoad fixedDofs f = fun i ↦ f i.1 := by rfl
 
 @[simp, grind =]
 lemma reducedLoad_apply (f : Fin m → ℝ) (i : {i : Fin m // i ∉ fixedDofs}) :
-    reducedLoad fixedDofs f i = f i.1 := rfl
+    reducedLoad fixedDofs f i = f i.1 := by rfl
 
 private lemma sum_subtype_of_mem_admissible (g : Fin m → ℝ)
     (hg : ∀ i ∈ fixedDofs, g i = 0) :
@@ -236,7 +235,7 @@ def IsPosDefOnAdmissible (K : Matrix (Fin m) (Fin m) ℝ) : Prop :=
 lemma isPosDefOnAdmissible_def (K : Matrix (Fin m) (Fin m) ℝ) :
     IsPosDefOnAdmissible fixedDofs K =
       (K.IsSymm ∧ ∀ u ∈ admissibleSubspace fixedDofs, u ≠ 0 →
-        0 < dotProduct u (K.mulVec u)) := rfl
+        0 < dotProduct u (K.mulVec u)) := by rfl
 
 @[simp, grind =]
 lemma isPosDefOnAdmissible_iff {K : Matrix (Fin m) (Fin m) ℝ} :
@@ -325,7 +324,7 @@ noncomputable def equilibriumDisp (K : Matrix (Fin m) (Fin m) ℝ) (f : Fin m �
 lemma equilibriumDisp_def (K : Matrix (Fin m) (Fin m) ℝ) (f : Fin m → ℝ) :
     equilibriumDisp fixedDofs K f =
       ((admissibleEquivFreeDofs fixedDofs).symm
-        ((reducedStiffness fixedDofs K)⁻¹.mulVec (reducedLoad fixedDofs f))).1 := rfl
+        ((reducedStiffness fixedDofs K)⁻¹.mulVec (reducedLoad fixedDofs f))).1 := by rfl
 
 /-- `equilibriumDisp fixedDofs K f` lies in `admissibleSubspace fixedDofs`. -/
 theorem equilibriumDisp_mem_admissibleSubspace (K : Matrix (Fin m) (Fin m) ℝ) (f : Fin m → ℝ) :
@@ -506,7 +505,7 @@ theorem admissible_equilibrium_tfae {K : Matrix (Fin m) (Fin m) ℝ}
       simp [eiSub]
     rw [hSingle] at hEi
     have hVFree : admissibleEquivFreeDofs fixedDofs vSub =
-        (fun j : {j : Fin m // j ∉ fixedDofs} ↦ v j.1) := rfl
+        (fun j : {j : Fin m // j ∉ fixedDofs} ↦ v j.1) := by rfl
     rw [hVFree] at hEi
     simpa [reducedLoad_apply] using hEi
   tfae_have 4 → 2 := fun hSys ↦ by
@@ -540,7 +539,7 @@ noncomputable def structuralCompliance (K : Matrix (Fin m) (Fin m) ℝ) (f : Fin
   dotProduct f (equilibriumDisp fixedDofs K f)
 
 lemma structuralCompliance_def (K : Matrix (Fin m) (Fin m) ℝ) (f : Fin m → ℝ) :
-    structuralCompliance fixedDofs K f = dotProduct f (equilibriumDisp fixedDofs K f) := rfl
+    structuralCompliance fixedDofs K f = dotProduct f (equilibriumDisp fixedDofs K f) := by rfl
 
 /-- Clapeyron work-energy identity: at equilibrium, `structuralCompliance fixedDofs K f` equals
 the quadratic strain energy `(u*)ᵀ K u*`. -/
@@ -608,7 +607,7 @@ noncomputable def simpAssembledStiffness (L : E → Matrix (Fin dLoc) (Fin m) �
 
 lemma simpAssembledStiffness_def (L : E → Matrix (Fin dLoc) (Fin m) ℝ)
     (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ) (p : ℝ) (ρ : E → ℝ) :
-    simpAssembledStiffness L Ke p ρ = assembledStiffness L Ke (fun e ↦ (ρ e) ^ p) := rfl
+    simpAssembledStiffness L Ke p ρ = assembledStiffness L Ke (fun e ↦ (ρ e) ^ p) := by rfl
 
 /-- On any binary design `ρ` and positive exponent `0 < p`, `simpAssembledStiffness L Ke p ρ`
 coincides with `assembledStiffness L Ke ρ`. -/
@@ -744,7 +743,7 @@ private lemma norm_sub_equilibrium_tendsto_zero [DecidableEq E]
         dotProduct (admissibleEquivFreeDofs fixedDofs wSub)
           (admissibleEquivFreeDofs fixedDofs wSub) := by
       have hId := dotProduct_admissible_eq_reduced fixedDofs w w hw
-      have hEqLoad : reducedLoad fixedDofs w = admissibleEquivFreeDofs fixedDofs wSub := rfl
+      have hEqLoad : reducedLoad fixedDofs w = admissibleEquivFreeDofs fixedDofs wSub := by rfl
       rw [hEqLoad] at hId
       exact hId
     rw [hDotEq]
@@ -932,7 +931,7 @@ private lemma norm_sub_equilibrium_tendsto_zero [DecidableEq E]
 /-- **True Adjoint / Envelope Derivative Along Equilibrium**: for SIMP-assembled stiffness
 `K(ρ) = simpAssembledStiffness L Ke p ρ`, differentiating `r ↦ Π_r(u*(ρ[e := r]), ρ[e := r])` at
 `ρ e` (including the implicit dependence of `u*` on `r`) produces the exact sensitivity
-`(1 / 2) * p * (ρ e) ^ (p - 1) * (u*_e)ᵀ K_e u*_e`, matching  without
+`(1 / 2) * p * (ρ e) ^ (p - 1) * (u*_e)ᵀ K_e u*_e`, matching Eq. (4) without
 requiring differentiation of `u*(r)`. -/
 theorem hasDerivAt_equilibriumPotentialEnergy_simpDensity [DecidableEq E]
     (fixedDofs : Finset (Fin m)) (L : E → Matrix (Fin dLoc) (Fin m) ℝ)
@@ -1024,7 +1023,7 @@ theorem hasDerivAt_equilibriumPotentialEnergy_simpDensity [DecidableEq E]
   rw [simpSensitivity_apply]
   ring
 
-/-- Quadratic specialization `p = 2` ( line 154) of
+/-- Quadratic specialization `p = 2` (Eq. (5), line 154) of
 `hasDerivAt_equilibriumPotentialEnergy_simpDensity`: the equilibrium derivative equals
 `quadSensitivity (fun e' ↦ elemStrainEnergy (Ke e') (elemDisp L uStar e')) ρ e`. -/
 theorem hasDerivAt_equilibriumPotentialEnergy_quadDensity [DecidableEq E]
@@ -1087,19 +1086,23 @@ section BilevelFormulation
 
 variable {E : Type*} [Fintype E] {m : ℕ}
 
-/-- Coupled bilevel 0–1 knapsack optimality: `ρ` is feasible for the
-weighted knapsack constraint `IsWeightedKnapsackFeasible v V ρ`,
-`u = equilibriumDisp fixedDofs (K ρ) f` solves the lower-level variational equilibrium problem,
-and `ρ` globally minimizes `ρ' ↦ Φ (equilibriumDisp fixedDofs (K ρ') f) ρ'` over all
-knapsack-feasible binary designs. -/
+/-- Coupled bilevel 0–1 knapsack optimality: `ρ` is feasible for `IsWeightedKnapsackFeasible v V`,
+`K ρ` is positive definite on `admissibleSubspace fixedDofs`,
+`u = equilibriumDisp fixedDofs (K ρ) f` is the unique variational minimizer of
+`discretePotentialEnergy (K ρ) f` on `admissibleSubspace fixedDofs`, and `ρ` minimizes
+`ρ' ↦ Φ (equilibriumDisp fixedDofs (K ρ') f) ρ'` over feasible coercive designs. -/
 def IsBilevelKnapsackOptimal (fixedDofs : Finset (Fin m))
     (Φ : (Fin m → ℝ) → (E → ℝ) → ℝ) (v : E → ℝ) (V : ℝ)
     (K : (E → ℝ) → Matrix (Fin m) (Fin m) ℝ) (f : Fin m → ℝ)
     (ρ : E → ℝ) (u : Fin m → ℝ) : Prop :=
   IsWeightedKnapsackFeasible v V ρ ∧
+    IsPosDefOnAdmissible fixedDofs (K ρ) ∧
+    u ∈ admissibleSubspace fixedDofs ∧
+    IsMinOn (discretePotentialEnergy (K ρ) f)
+      (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) u ∧
     u = equilibriumDisp fixedDofs (K ρ) f ∧
     IsMinOn (fun ρ' ↦ Φ (equilibriumDisp fixedDofs (K ρ') f) ρ')
-      {ρ' | IsWeightedKnapsackFeasible v V ρ'} ρ
+      {ρ' | IsWeightedKnapsackFeasible v V ρ' ∧ IsPosDefOnAdmissible fixedDofs (K ρ')} ρ
 
 lemma isBilevelKnapsackOptimal_def (fixedDofs : Finset (Fin m))
     (Φ : (Fin m → ℝ) → (E → ℝ) → ℝ) (v : E → ℝ) (V : ℝ)
@@ -1107,9 +1110,14 @@ lemma isBilevelKnapsackOptimal_def (fixedDofs : Finset (Fin m))
     (ρ : E → ℝ) (u : Fin m → ℝ) :
     IsBilevelKnapsackOptimal fixedDofs Φ v V K f ρ u =
       (IsWeightedKnapsackFeasible v V ρ ∧
+        IsPosDefOnAdmissible fixedDofs (K ρ) ∧
+        u ∈ admissibleSubspace fixedDofs ∧
+        IsMinOn (discretePotentialEnergy (K ρ) f)
+          (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) u ∧
         u = equilibriumDisp fixedDofs (K ρ) f ∧
         IsMinOn (fun ρ' ↦ Φ (equilibriumDisp fixedDofs (K ρ') f) ρ')
-          {ρ' | IsWeightedKnapsackFeasible v V ρ'} ρ) := rfl
+          {ρ' | IsWeightedKnapsackFeasible v V ρ' ∧ IsPosDefOnAdmissible fixedDofs (K ρ')} ρ) :=
+  by rfl
 
 @[simp, grind =]
 lemma isBilevelKnapsackOptimal_iff {fixedDofs : Finset (Fin m)}
@@ -1118,28 +1126,38 @@ lemma isBilevelKnapsackOptimal_iff {fixedDofs : Finset (Fin m)}
     {ρ : E → ℝ} {u : Fin m → ℝ} :
     IsBilevelKnapsackOptimal fixedDofs Φ v V K f ρ u ↔
       IsWeightedKnapsackFeasible v V ρ ∧
+        IsPosDefOnAdmissible fixedDofs (K ρ) ∧
+        u ∈ admissibleSubspace fixedDofs ∧
+        IsMinOn (discretePotentialEnergy (K ρ) f)
+          (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) u ∧
         u = equilibriumDisp fixedDofs (K ρ) f ∧
         IsMinOn (fun ρ' ↦ Φ (equilibriumDisp fixedDofs (K ρ') f) ρ')
-          {ρ' | IsWeightedKnapsackFeasible v V ρ'} ρ := Iff.rfl
+          {ρ' | IsWeightedKnapsackFeasible v V ρ' ∧ IsPosDefOnAdmissible fixedDofs (K ρ')} ρ :=
+  by rfl
 
-/-- Global existence of a coupled bilevel 0–1 knapsack optimum whenever the knapsack budget is
-nonnegative (`0 ≤ V`), since `{ρ | IsWeightedKnapsackFeasible v V ρ}` is finite and contains `0`.
--/
+/-- Global existence of a coupled bilevel 0–1 knapsack optimum whenever `0 ≤ V` and `K` is
+coercive on `admissibleSubspace fixedDofs` for every feasible binary design. -/
 theorem exists_isBilevelKnapsackOptimal (fixedDofs : Finset (Fin m))
     (Φ : (Fin m → ℝ) → (E → ℝ) → ℝ) (v : E → ℝ) {V : ℝ} (hV : 0 ≤ V)
-    (K : (E → ℝ) → Matrix (Fin m) (Fin m) ℝ) (f : Fin m → ℝ) :
+    (K : (E → ℝ) → Matrix (Fin m) (Fin m) ℝ) (f : Fin m → ℝ)
+    (hPos : ∀ ρ' : E → ℝ, IsWeightedKnapsackFeasible v V ρ' →
+      IsPosDefOnAdmissible fixedDofs (K ρ')) :
     ∃ ρ : E → ℝ, IsBilevelKnapsackOptimal fixedDofs Φ v V K f
       ρ (equilibriumDisp fixedDofs (K ρ) f) := by
   classical
   let Fset : Set (E → ℝ) := {ρ | IsWeightedKnapsackFeasible v V ρ}
-  have hFin : Fset.Finite :=
-    (Optimization.Bilevel.finite_isBinaryVec (ι := E)).subset fun _ h ↦ h.1
-  have hZeroMem : (0 : E → ℝ) ∈ Fset := ⟨Optimization.isBinaryVec_zero, by simpa using hV⟩
+  have hFin : Fset.Finite := (Optimization.Bilevel.finite_isBinaryVec (ι := E)).subset
+    fun _ h ↦ (isWeightedKnapsackFeasible_iff.mp h).1
+  have hZeroMem : (0 : E → ℝ) ∈ Fset :=
+    isWeightedKnapsackFeasible_iff.mpr ⟨Optimization.isBinaryVec_zero, by simpa using hV⟩
   have hNe : hFin.toFinset.Nonempty := ⟨0, hFin.mem_toFinset.mpr hZeroMem⟩
   obtain ⟨ρStar, hρStarMem, hρStarMin⟩ := Finset.exists_min_image hFin.toFinset
     (fun ρ' ↦ Φ (equilibriumDisp fixedDofs (K ρ') f) ρ') hNe
-  refine ⟨ρStar, hFin.mem_toFinset.mp hρStarMem, rfl, fun ρ' hρ' ↦ ?_⟩
-  exact hρStarMin ρ' (hFin.mem_toFinset.mpr hρ')
+  have hFeas : IsWeightedKnapsackFeasible v V ρStar := hFin.mem_toFinset.mp hρStarMem
+  have hPosStar : IsPosDefOnAdmissible fixedDofs (K ρStar) := hPos ρStar hFeas
+  refine ⟨ρStar, hFeas, hPosStar, equilibriumDisp_mem_admissibleSubspace fixedDofs (K ρStar) f,
+    isMinOn_discretePotentialEnergy_equilibriumDisp fixedDofs hPosStar f, rfl, fun ρ' hρ' ↦ ?_⟩
+  exact hρStarMin ρ' (hFin.mem_toFinset.mpr hρ'.1)
 
 /-- Equivalence of minimizing `-Π_r(u*(ρ), ρ)` at equilibrium (line 127) and minimizing
 `structuralCompliance fixedDofs (K ρ) f` over all knapsack-feasible binary designs. -/
@@ -1154,17 +1172,19 @@ theorem isBilevelKnapsackOptimal_neg_energy_iff_compliance
       IsBilevelKnapsackOptimal fixedDofs
         (fun _ ρ' ↦ structuralCompliance fixedDofs (K ρ') f) v V K f ρ u := by
   simp only [isBilevelKnapsackOptimal_iff]
-  refine and_congr_right fun hFeas ↦ and_congr_right fun _ ↦ ?_
-  simp only [isMinOn_iff, Set.mem_ofPred_eq]
+  refine and_congr_right fun hFeas ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   refine ⟨fun h ρ' hρ' ↦ ?_, fun h ρ' hρ' ↦ ?_⟩
-  · have hMin := h ρ' hρ'
+  · have hMin := h hρ'
+    simp only [Set.mem_ofPred_eq] at hMin ⊢
     rw [discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance fixedDofs (hPos ρ hFeas) f,
-      discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance fixedDofs (hPos ρ' hρ') f]
+      discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance fixedDofs (hPos ρ' hρ'.1) f]
       at hMin
     linarith
-  · have hMin := h ρ' hρ'
+  · have hMin := h hρ'
+    simp only [Set.mem_ofPred_eq] at hMin ⊢
     rw [discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance fixedDofs (hPos ρ hFeas) f,
-      discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance fixedDofs (hPos ρ' hρ') f]
+      discretePotentialEnergy_equilibriumDisp_eq_neg_half_compliance fixedDofs (hPos ρ' hρ'.1) f]
     linarith
 
 end BilevelFormulation
@@ -1185,11 +1205,11 @@ lemma tosseVolFrac_def (volfrac mu : ℝ) :
   ⟨rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =]
-lemma tosseVolFrac_zero (volfrac mu : ℝ) : tosseVolFrac volfrac mu 0 = 1 := rfl
+lemma tosseVolFrac_zero (volfrac mu : ℝ) : tosseVolFrac volfrac mu 0 = 1 := by rfl
 
 @[simp, grind =]
 lemma tosseVolFrac_succ (volfrac mu : ℝ) (k : ℕ) :
-    tosseVolFrac volfrac mu (k + 1) = max volfrac (mu * tosseVolFrac volfrac mu k) := rfl
+    tosseVolFrac volfrac mu (k + 1) = max volfrac (mu * tosseVolFrac volfrac mu k) := by rfl
 
 /-- Lower bound: for `volfrac ≤ 1`, every iterate satisfies `volfrac ≤ tosseVolFrac volfrac mu k`.
 -/
@@ -1257,13 +1277,13 @@ def tosseSensitivity (L : E → Matrix (Fin dLoc) (Fin m) ℝ)
 lemma tosseSensitivity_def (L : E → Matrix (Fin dLoc) (Fin m) ℝ)
     (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ) (Emin : ℝ) (u : Fin m → ℝ) (ρ : E → ℝ) (e : E) :
     tosseSensitivity L Ke Emin u ρ e =
-      (ρ e + Emin) * elemStrainEnergy (Ke e) (elemDisp L u e) := rfl
+      (ρ e + Emin) * elemStrainEnergy (Ke e) (elemDisp L u e) := by rfl
 
 @[simp, grind =]
 lemma tosseSensitivity_apply (L : E → Matrix (Fin dLoc) (Fin m) ℝ)
     (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ) (Emin : ℝ) (u : Fin m → ℝ) (ρ : E → ℝ) (e : E) :
     tosseSensitivity L Ke Emin u ρ e =
-      (ρ e + Emin) * elemStrainEnergy (Ke e) (elemDisp L u e) := rfl
+      (ρ e + Emin) * elemStrainEnergy (Ke e) (elemDisp L u e) := by rfl
 
 /-- Nonnegativity of `tosseSensitivity` whenever all element stiffness matrices are positive
 semidefinite, `0 ≤ Emin`, and `∀ e, 0 ≤ ρ e`. -/
@@ -1287,7 +1307,7 @@ noncomputable def tosseSortEquiv (w : E → ℝ) : Fin (Fintype.card E) ≃ E :=
   (exists_equiv_antitone w).choose
 
 lemma tosseSortEquiv_def (w : E → ℝ) :
-    tosseSortEquiv w = (exists_equiv_antitone w).choose := rfl
+    tosseSortEquiv w = (exists_equiv_antitone w).choose := by rfl
 
 /-- `tosseSortEquiv w` orders `w` nonincreasingly. -/
 theorem antitone_comp_tosseSortEquiv (w : E → ℝ) : Antitone (w ∘ tosseSortEquiv w) :=
@@ -1311,7 +1331,7 @@ lemma tosseStep_def (fixedDofs : Finset (Fin m))
       greedyUnitKnapsackDesign
         (tosseSortEquiv (tosseSensitivity L Ke Emin
           (equilibriumDisp fixedDofs (assembledStiffness L Ke (fun e ↦ ρ e + Emin)) f) ρ))
-        ((Fintype.card E : ℝ) * Vk) := rfl
+        ((Fintype.card E : ℝ) * Vk) := by rfl
 
 /-- Full `TOSSE` design trajectory `(ρ^k)_{k ∈ ℕ}` initialized at the all-solid design `ρ^0 = 1`
 with step `(k + 1)` using volume fraction `tosseVolFrac volfrac mu (k + 1)`. -/
@@ -1336,7 +1356,7 @@ lemma tosseTrajectory_def (fixedDofs : Finset (Fin m))
 lemma tosseTrajectory_zero (fixedDofs : Finset (Fin m))
     (L : E → Matrix (Fin dLoc) (Fin m) ℝ) (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ)
     (f : Fin m → ℝ) (Emin volfrac mu : ℝ) :
-    tosseTrajectory fixedDofs L Ke f Emin volfrac mu 0 = 1 := rfl
+    tosseTrajectory fixedDofs L Ke f Emin volfrac mu 0 = 1 := by rfl
 
 @[simp, grind =]
 lemma tosseTrajectory_succ (fixedDofs : Finset (Fin m))
@@ -1344,7 +1364,7 @@ lemma tosseTrajectory_succ (fixedDofs : Finset (Fin m))
     (f : Fin m → ℝ) (Emin volfrac mu : ℝ) (k : ℕ) :
     tosseTrajectory fixedDofs L Ke f Emin volfrac mu (k + 1) =
       tosseStep fixedDofs L Ke f Emin (tosseVolFrac volfrac mu (k + 1))
-        (tosseTrajectory fixedDofs L Ke f Emin volfrac mu k) := rfl
+        (tosseTrajectory fixedDofs L Ke f Emin volfrac mu k) := by rfl
 
 /-- Every iterate of `tosseTrajectory` is a pure `{0, 1}` binary design vector. -/
 theorem isBinaryVec_tosseTrajectory (fixedDofs : Finset (Fin m))
@@ -1384,31 +1404,36 @@ theorem isUnitKnapsackFeasible_tosseTrajectory (fixedDofs : Finset (Fin m))
     exact isUnitKnapsackFeasible_greedyUnitKnapsackDesign _
       (mul_nonneg (Nat.cast_nonneg _) (tosseVolFrac_nonneg hVol0 (k' + 1)))
 
-/-- Every iterate `k + 1` of `tosseTrajectory` globally maximizes the linearized positive
-ersatz sensitivity objective `knapsackLinearObj (tosseSensitivity ...)` over the stage-`(k + 1)`
-unit-weight 0–1 knapsack feasible set. -/
+/-- Every iterate `k + 1` of `tosseTrajectory` is backed by coercive ersatz stiffness, variational
+lower-level equilibrium `uStar`, and globally maximizes `knapsackLinearObj (tosseSensitivity ...)`
+over the stage-`(k + 1)` unit-weight 0–1 knapsack feasible set. -/
 theorem isMaxOn_tosseTrajectory (fixedDofs : Finset (Fin m))
     (L : E → Matrix (Fin dLoc) (Fin m) ℝ) (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ)
-    (f : Fin m → ℝ) {Emin volfrac mu : ℝ} (hEmin : 0 ≤ Emin)
-    (hVol0 : 0 ≤ volfrac) (hKePsd : ∀ e : E, (Ke e).PosSemidef) (k : ℕ) :
+    (f : Fin m → ℝ) {Emin volfrac mu : ℝ} (hEmin : 0 < Emin) (hVol0 : 0 ≤ volfrac)
+    (hKeSymm : ∀ e : E, (Ke e).IsSymm) (hKePsd : ∀ e : E, (Ke e).PosSemidef)
+    (hSolid : IsPosDefOnAdmissible fixedDofs (assembledStiffness L Ke (fun _ ↦ 1))) (k : ℕ) :
     let ρPrev := tosseTrajectory fixedDofs L Ke f Emin volfrac mu k
-    let uStar := equilibriumDisp fixedDofs (assembledStiffness L Ke (fun e ↦ ρPrev e + Emin)) f
+    let KPrev := assembledStiffness L Ke (fun e ↦ ρPrev e + Emin)
+    let uStar := equilibriumDisp fixedDofs KPrev f
     let c := tosseSensitivity L Ke Emin uStar ρPrev
-    IsMaxOn (knapsackLinearObj c)
-      {ρ' | IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
-      (tosseTrajectory fixedDofs L Ke f Emin volfrac mu (k + 1)) := by
-  intro ρPrev uStar c
-  have hρNonneg : ∀ e : E, 0 ≤ ρPrev e := fun e ↦
-    ((isBinaryVec_tosseTrajectory fixedDofs L Ke f Emin volfrac mu k).isUnitIntervalVec e).1
+    IsPosDefOnAdmissible fixedDofs KPrev ∧
+      IsMinOn (discretePotentialEnergy KPrev f)
+        (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) uStar ∧
+      IsMaxOn (knapsackLinearObj c)
+        {ρ' | IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * tosseVolFrac volfrac mu (k + 1)) ρ'}
+        (tosseTrajectory fixedDofs L Ke f Emin volfrac mu (k + 1)) := by
+  intro ρPrev KPrev uStar c
+  have hBin := isBinaryVec_tosseTrajectory fixedDofs L Ke f Emin volfrac mu k
+  have hPos := isPosDefOnAdmissible_ersatz_of_isBinaryVec fixedDofs L Ke hEmin hBin hKeSymm hKePsd
+    hSolid
+  refine ⟨hPos, isMinOn_discretePotentialEnergy_equilibriumDisp fixedDofs hPos f, ?_⟩
   rw [tosseTrajectory_succ, tosseStep_def]
-  exact isMaxOn_knapsackLinearObj_greedyUnitKnapsackDesign
-    (antitone_comp_tosseSortEquiv c)
-    (tosseSensitivity_nonneg L Ke hEmin uStar hρNonneg hKePsd)
+  exact isMaxOn_knapsackLinearObj_greedyUnitKnapsackDesign (antitone_comp_tosseSortEquiv c)
+    (tosseSensitivity_nonneg L Ke hEmin.le uStar (fun e ↦ (hBin.isUnitIntervalVec e).1) hKePsd)
     (mul_nonneg (Nat.cast_nonneg _) (tosseVolFrac_nonneg hVol0 (k + 1)))
 
-/-- Once `tosseVolFrac volfrac mu k` reaches `volfrac` (all `k ≥ K₀` with `K₀ ≥ 1` when
-`0 < volfrac ≤ 1` and `0 ≤ mu < 1`), every `tosseTrajectory` iterate satisfies the target volume
-constraint `IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * volfrac)`. -/
+/-- Once `tosseVolFrac volfrac mu k` reaches `volfrac` (`k ≥ K₀ ≥ 1`), every `tosseTrajectory`
+iterate satisfies `IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * volfrac)`. -/
 theorem isUnitKnapsackFeasible_tosseTrajectory_target (fixedDofs : Finset (Fin m))
     (L : E → Matrix (Fin dLoc) (Fin m) ℝ) (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ)
     (f : Fin m → ℝ) (Emin : ℝ) {volfrac mu : ℝ}
@@ -1422,9 +1447,7 @@ theorem isUnitKnapsackFeasible_tosseTrajectory_target (fixedDofs : Finset (Fin m
     k (le_trans (le_max_left _ _) hk)
   rwa [hK₁ k (le_trans (le_max_right _ _) hk)] at hFeas
 
-/-- Pointwise fixed-point halting characterization (Section 3, line 197): `tosseStep ... ρ = ρ`
-holds if and only if every element `e` satisfies `ρ e = 1` on the top `min n ⌊n * Vk⌋₊` positions
-of `tosseSortEquiv` for its own ersatz sensitivity vector and `ρ e = 0` elsewhere. -/
+/-- Pointwise fixed-point halting characterization (Section 3, line 197). -/
 theorem tosseStep_eq_self_iff (fixedDofs : Finset (Fin m))
     (L : E → Matrix (Fin dLoc) (Fin m) ℝ) (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ)
     (f : Fin m → ℝ) (Emin Vk : ℝ) (ρ : E → ℝ) :
@@ -1437,29 +1460,33 @@ theorem tosseStep_eq_self_iff (fixedDofs : Finset (Fin m))
   rw [tosseStep_def, funext_iff]
   exact forall_congr' fun e ↦ by rw [greedyUnitKnapsackDesign_apply, eq_comm]
 
-/-- Self-consistency of any halting fixed point `tosseStep fixedDofs L Ke f Emin Vk ρ = ρ`
-for `0 ≤ Vk`, `0 ≤ Emin`, and positive-semidefinite element matrices: `ρ` is binary,
-unit-knapsack feasible, and globally maximizes its own ersatz linearized sensitivity objective. -/
+/-- Self-consistency of any halting fixed point `tosseStep fixedDofs L Ke f Emin Vk ρ = ρ` for
+`0 < Emin`, `0 ≤ Vk`, and coercive element matrices. -/
 theorem isMaxOn_of_tosseStep_eq_self (fixedDofs : Finset (Fin m))
     (L : E → Matrix (Fin dLoc) (Fin m) ℝ) (Ke : E → Matrix (Fin dLoc) (Fin dLoc) ℝ)
-    (f : Fin m → ℝ) {Emin Vk : ℝ} (hEmin : 0 ≤ Emin) (hVk : 0 ≤ Vk)
-    (hKePsd : ∀ e : E, (Ke e).PosSemidef) {ρ : E → ℝ}
-    (hFix : tosseStep fixedDofs L Ke f Emin Vk ρ = ρ) :
-    Optimization.IsBinaryVec ρ ∧
-      IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * Vk) ρ ∧
-      IsMaxOn (knapsackLinearObj (tosseSensitivity L Ke Emin
-        (equilibriumDisp fixedDofs (assembledStiffness L Ke (fun e ↦ ρ e + Emin)) f) ρ))
+    (f : Fin m → ℝ) {Emin Vk : ℝ} (hEmin : 0 < Emin) (hVk : 0 ≤ Vk)
+    (hKeSymm : ∀ e : E, (Ke e).IsSymm) (hKePsd : ∀ e : E, (Ke e).PosSemidef)
+    (hSolid : IsPosDefOnAdmissible fixedDofs (assembledStiffness L Ke (fun _ ↦ 1)))
+    {ρ : E → ℝ} (hFix : tosseStep fixedDofs L Ke f Emin Vk ρ = ρ) :
+    let Kρ := assembledStiffness L Ke (fun e ↦ ρ e + Emin)
+    let uStar := equilibriumDisp fixedDofs Kρ f
+    Optimization.IsBinaryVec ρ ∧ IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * Vk) ρ ∧
+      IsPosDefOnAdmissible fixedDofs Kρ ∧
+      IsMinOn (discretePotentialEnergy Kρ f)
+        (admissibleSubspace fixedDofs : Set (Fin m → ℝ)) uStar ∧
+      IsMaxOn (knapsackLinearObj (tosseSensitivity L Ke Emin uStar ρ))
         {ρ' | IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * Vk) ρ'} ρ := by
   rw [tosseStep_def] at hFix
   have hBin : Optimization.IsBinaryVec ρ := hFix ▸ isBinaryVec_greedyUnitKnapsackDesign _ _
   have hFeas : IsUnitKnapsackFeasible ((Fintype.card E : ℝ) * Vk) ρ :=
     hFix ▸ isUnitKnapsackFeasible_greedyUnitKnapsackDesign _ (mul_nonneg (Nat.cast_nonneg _) hVk)
-  refine ⟨hBin, hFeas, ?_⟩
+  have hPos := isPosDefOnAdmissible_ersatz_of_isBinaryVec fixedDofs L Ke hEmin hBin hKeSymm hKePsd
+    hSolid
+  refine ⟨hBin, hFeas, hPos, isMinOn_discretePotentialEnergy_equilibriumDisp fixedDofs hPos f, ?_⟩
   let uStar := equilibriumDisp fixedDofs (assembledStiffness L Ke (fun e ↦ ρ e + Emin)) f
   let c := tosseSensitivity L Ke Emin uStar ρ
-  have hMax := isMaxOn_knapsackLinearObj_greedyUnitKnapsackDesign
-    (antitone_comp_tosseSortEquiv c)
-    (tosseSensitivity_nonneg L Ke hEmin uStar (fun e ↦ (hBin.isUnitIntervalVec e).1) hKePsd)
+  have hMax := isMaxOn_knapsackLinearObj_greedyUnitKnapsackDesign (antitone_comp_tosseSortEquiv c)
+    (tosseSensitivity_nonneg L Ke hEmin.le uStar (fun e ↦ (hBin.isUnitIntervalVec e).1) hKePsd)
     (mul_nonneg (Nat.cast_nonneg _) hVk) (V := (Fintype.card E : ℝ) * Vk)
   change greedyUnitKnapsackDesign (tosseSortEquiv c) ((Fintype.card E : ℝ) * Vk) = ρ at hFix
   rwa [hFix] at hMax

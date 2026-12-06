@@ -21,17 +21,12 @@ import Papers.arxiv_1901_10722.PalGroups
 /-!
 # Efficient Batched Extension (Lemma 3)
 
-This module formalizes the two query-side suffix/LCE algorithms of Funakoshi et al.:
+This module formalizes the batched-extension query algorithm of Funakoshi et al.:
 
-* **Lemma 3** (`lem:efficient_batched_extension`, `main.tex:364-372`): given any list of `f`
+* **Lemma 3** (`main.tex:364-372`): given any list of `f`
   palindrome lengths `s ≤ i_b` in arbitrary order, `efficientBatchedExtensionT` computes all `f`
   extension lengths `extLcp (T[0..i_b)) (X ++ T[i_e..n)) s` in `O(f + |X|)` total time using
   `O(1)` leftward and outward LCE queries (`LCEIndex`).
-* **Lemma 7** (`lem:find_W`, `main.tex:669-672`): `buildSparseSAT` constructs in `O(n)` total time
-  and space the sparse suffix arrays `A_i` and sparse LCP arrays `L_i` of the group-prefix strings
-  `W_r` for all `0 ≤ i ≤ n` by one bucketed scan over `lce.saRev`, and `findWT` locates an argmax
-  `jStar` maximizing `lcp(W_{A_i[j]}, X ++ T[i_e..n))` in `O(|X| + log log n)` time via
-  Manber–Myers binary search accelerated by `leftLCET` and `outLCET`.
 * Also exports the shared array-update helper `arrGetD_set_eq_s` used across `SparseSuffixSearch`,
   `BitmaskTable`, and `GroupTreeBuild`.
 -/
@@ -450,7 +445,7 @@ private def batchExtAux (lce : LCEIndex) (i_b i_e : ℕ) (X S : Array ℕ) :
         let acc' ← arrPushT acc lam
         batchExtAux lce i_b i_e X S (idx + 1) fuel pos lam acc'
 
-/-- **Lemma 3** (`lem:efficient_batched_extension`, `main.tex:364-372`): compute the extension
+/-- **Lemma 3** (`main.tex:364-372`): compute the extension
 radii `extLcp (T[0..i_b)) (X ++ T[i_e..n)) s` for an arbitrary array `S` of `f` palindrome lengths
 `s ≤ i_b` in `O(f + |X|)` time. -/
 def efficientBatchedExtensionT (lce : LCEIndex) (i_b i_e : ℕ) (X S : Array ℕ) :
@@ -558,7 +553,7 @@ private theorem batchExtAux_spec {T : Array ℕ} {lce : LCEIndex} (hlce : LCEVal
         dsimp only [pos, s] at ht0 ht1 ht2 ⊢
         exact ⟨hsub.1, by omega, hsub.2.2⟩
 
-/-- **Lemma 3** (`lem:efficient_batched_extension`, `main.tex:364-372`):
+/-- **Lemma 3** (`main.tex:364-372`):
 given any `S` of `f` palindrome lengths `≤ i_b` in arbitrary order, `efficientBatchedExtensionT`
 computes `extLcp (T[0..i_b)) (X ++ T[i_e..n)) (S[k])` for every `k < f` in
 `≤ 46 * f + 2 * |X|` time. -/

@@ -13,8 +13,9 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
 
 1. **Remark 3.1-2, sign of $y_2$ coefficient (`main.tex`, line 669)**
    - **Printed statement**: $\dot{y}_1 = \frac{4}{3}\beta_0 - \frac{32\beta_1}{9} y_2$.
-   - **Discrepancy and repair**: Together with  ($\alpha_1 = \frac{32\beta_1}{9}$)
-     and , differentiating $y_1 = -(3 x_1 + x_2)$ gives
+   - **Discrepancy and repair**: Together with Eqs. (20a)–(20b) (`M4N2f12a`, `M4N2falphabeta`,
+     `main.tex:621–629`; $\alpha_1 = \frac{32\beta_1}{9}$) and Eqs. (21a)–(21b) (`311x1x2dot`,
+     `main.tex:640–648`), differentiating $y_1 = -(3 x_1 + x_2)$ gives
      $\dot{y}_1 = \frac{4}{3}\beta_0 + \frac{32\beta_1}{9} y_2$ with a plus sign.
    - **Formalization**: Repaired equivalence in
      `Papers.arxiv_1904_00496.case1_example_ode_iff` (`QuarticPolynomiality.lean`);
@@ -110,14 +111,15 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
 
 10. **Subsection 4.29, Model `4.(i)2.3c`, parameter $\beta_3$ (`main.tex`, line 1536)**
     - **Printed statement**: $\beta_1 = 2 a$, $\beta_2 = -2 b$, $\beta_3 = 3 c$.
-    - **Discrepancy and repair**: Differentiating $y_2 = 3 x_1(x_1 + x_2)$ along 
-      gives $\beta_3 = 2 c$ rather than $3 c$.
+    - **Discrepancy and repair**: Differentiating $y_2 = 3 x_1(x_1 + x_2)$ along Eq. (56)
+      (`4i23cc`, `main.tex:1525–1536`) gives $\beta_3 = 2 c$ rather than $3 c$.
     - **Formalization**: Repaired equivalence in `Papers.arxiv_1904_00496.model4i23c_ode_iff`
       (`Models23.lean`); counterexample in
       `Papers.arxiv_1904_00496.model4i23c_printed_beta3_counterexample` (`Models23.lean`).
 
 11. **Subsection 4.31, Model `4.(i)2.4a`, reduced Case A.1 exponents for $(\tilde{m}_1, \tilde{m}_2) = (2, 4)$ (`main.tex`, lines 1582–1586)**
-    - **Printed statement**: The text refers to  with $\tilde{m}_1 = 2$,
+    - **Printed statement**: The text refers to Case A.1 Eq. (82) (`A1SolvSyst`,
+      `main.tex:2152–2156`) with $\tilde{m}_1 = 2$,
       $\tilde{m}_2 = 4$, $L = 2$, whose literal exponent formulas yield
       $\dot{y}_2 = \sum_{\ell=0}^{2} \alpha_\ell y_2^{4\ell + 1}$ and
       $\dot{y}_4 = \sum_{\ell=0}^{2} \beta_\ell y_4^{2\ell + 1}$.
@@ -130,9 +132,10 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
       `Papers.arxiv_1904_00496.model4i24a_literal_A1_exponents_counterexample` (`Models24.lean`).
 
 12. **Subsection 4.32, Model `4.(ii)2.4a`, signs of $\alpha_2, \beta_2$ and reduced exponents (`main.tex`, lines 1612–1617)**
-    - **Printed statement**: Refers to  (unreduced exponents) with
-      $\alpha_2 = -2 c$ and $\beta_2 = -2^6 3^4 c = -5184 c$.
-    - **Discrepancy and repair**: Differentiating $y_2$ and $y_4$ along  gives the
+    - **Printed statement**: Refers to Case A.1 Eq. (82) (`A1SolvSyst`, `main.tex:2152–2156`)
+      (unreduced exponents) with $\alpha_2 = -2 c$ and $\beta_2 = -2^6 3^4 c = -5184 c$.
+    - **Discrepancy and repair**: Differentiating $y_2$ and $y_4$ along Eq. (59) (`4ii24a`,
+      `main.tex:1593–1609`) gives the
       reduced-exponent system with positive signs $\alpha_2 = +2 c$ and $\beta_2 = +5184 c$:
       $\dot{y}_2 = 2 a y_2 + 2 b y_2^3 + 2 c y_2^5$,
       $\dot{y}_4 = 4 a y_4 + 144 b y_4^2 + 5184 c y_4^3$.
@@ -155,7 +158,8 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
 14. **Subsection 4.38, Model `4.(ii)2.4d`, parameter $\beta_1$ (`main.tex`, line 1762)**
     - **Printed statement**: $\alpha_0 = -36 a$, $\alpha_1 = -1296 b$, $\beta_0 = -2 a$,
       $\beta_1 = -9 b$.
-    - **Discrepancy and repair**: Differentiating $y_4 = (x_1 x_2)^2$ along 
+    - **Discrepancy and repair**: Differentiating $y_4 = (x_1 x_2)^2$ along Eq. (65) (`4ii24d`,
+      `main.tex:1744–1758`)
       yields $\dot{y}_4 = -2 a y_2 - 2 b y_2^3$, so $\beta_1 = -2 b$ rather than $-9 b$.
     - **Formalization**: Repaired equivalence in `Papers.arxiv_1904_00496.model4ii24d_ode_iff`
       (`Models24.lean`); counterexample in
@@ -180,31 +184,36 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
 
 ### Appendix A (`SeparableQuadrature.lean`, `RiccatiLinearSystem.lean`, `EllipticQuadrature.lean`)
 
-16. **Case A.1, implicit integral right-hand side (`main.tex`, line 2182)**
+16. **Case A.1, implicit integral right-hand side (`main.tex`, Eq. (85), line 2182)**
     - **Printed statement**:
       $\prod_{n=1}^{L \tilde{m}_2 + 1} \left[\frac{y_{\tilde{m}_1}(t) - \bar{y}_n}{y_{\tilde{m}_1}(0) - \bar{y}_n}\right]^{r_n} = \exp(t / \alpha_L)$.
     - **Discrepancy and repair**: Integrating $\dot{y} / \prod_n (y - \bar{y}_n) = \alpha_L$ gives
       $\exp(\alpha_L t)$ rather than $\exp(t / \alpha_L)$.
-    - **Formalization**: Amended identity in
-      `Papers.arxiv_1904_00496.caseA1_implicit_integral` (`SeparableQuadrature.lean`);
+    - **Formalization**: Amended identities in
+      `Papers.arxiv_1904_00496.caseA1_implicit_integral` ($\mathbb{R}$),
+      `Papers.arxiv_1904_00496.caseA1_implicit_integral_complex` ($\mathbb{C}$, branch-free
+      exponential form), and `Papers.arxiv_1904_00496.caseA1_implicit_integral_cpow` ($\mathbb{C}$,
+      principal-branch complex power form) (`SeparableQuadrature.lean`);
       multi-factor ($K = 2$, $r = (0, 1)$) counterexample in
       `Papers.arxiv_1904_00496.caseA1_printed_implicit_counterexample`
       (`SeparableQuadrature.lean`).
 
-17. **Case A.1, $L = 1$ Bernoulli explicit solution exponent (`main.tex`, lines 2199–2201)**
+17. **Case A.1, $L = 1$ Bernoulli explicit solution exponent (`main.tex`, Eqs. (86a)–(86b), lines 2194–2201)**
     - **Printed statement**:
       $y(t) = y(0) \exp(A t) \{1 + (B / A) y(0)^M [1 - \exp(M A t)]\}^{-1}$.
     - **Discrepancy and repair**: Solving $\dot{y} = A y + B y^{M+1}$ for $M \ge 1$ gives outer
       exponent $-1 / M$ on the bracket:
       $y(t) = y(0) \exp(A t) \{1 + (B / A) y(0)^M [1 - \exp(M A t)]\}^{-1/M}$.
-    - **Formalization**: Repaired solution in
-      `Papers.arxiv_1904_00496.hasDerivAt_bernoulliSol` (and complex power form
-      `Papers.arxiv_1904_00496.hasDerivAt_bernoulliPowSol`) (`SeparableQuadrature.lean`);
+    - **Formalization**: Repaired solutions in
+      `Papers.arxiv_1904_00496.hasDerivAt_bernoulliSol` ($\mathbb{R}$),
+      `Papers.arxiv_1904_00496.hasDerivAt_bernoulliSolC` ($\mathbb{C}$), and
+      `Papers.arxiv_1904_00496.hasDerivAt_bernoulliPowSol` (arbitrary exponent over $\mathbb{C}$)
+      (`SeparableQuadrature.lean`);
       counterexample at $M = 2$ in
       `Papers.arxiv_1904_00496.caseA1_printed_bernoulli_counterexample`
       (`SeparableQuadrature.lean`).
 
-18. **Case A.2, $L = 2$ Riccati explicit `tanh` formula (`main.tex`, lines 2281–2287)**
+18. **Case A.2, $L = 2$ Riccati explicit `tanh` formula (`main.tex`, Eq. (90d), lines 2280–2288)**
     - **Printed statement**:
       $y(t) = \frac{y(0)[1 + (\Delta/\alpha_1)\tanh(\Delta t)] - 2(\alpha_0/\alpha_1)\tanh(\Delta t)}{1 - [(2\alpha_2 y(0) + \Delta)/\alpha_1]\tanh(\Delta t)}$
       with $\Delta^2 = \alpha_1^2 - 4 \alpha_0 \alpha_2$.
@@ -212,36 +221,44 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
       $2 \alpha_0$ term, and omits the factor $1/2$ in the argument of $\tanh$. The exact solution
       of $\dot{y} = \alpha_0 + \alpha_1 y + \alpha_2 y^2$ is
       $y(t) = \frac{y(0)(\Delta + \alpha_1 \tanh(\Delta t / 2)) + 2 \alpha_0 \tanh(\Delta t / 2)}{\Delta - (2 \alpha_2 y(0) + \alpha_1)\tanh(\Delta t / 2)}$.
-    - **Formalization**: Repaired solution in
-      `Papers.arxiv_1904_00496.hasDerivAt_riccatiTanhSol` (`RiccatiLinearSystem.lean`);
+    - **Formalization**: Repaired solutions in
+      `Papers.arxiv_1904_00496.hasDerivAt_riccatiTanhSol` ($\mathbb{R}$) and
+      `Papers.arxiv_1904_00496.hasDerivAt_riccatiTanhSolC` ($\mathbb{C}$)
+      (`RiccatiLinearSystem.lean`);
       counterexample in `Papers.arxiv_1904_00496.caseA2_printed_riccati_counterexample`
       (`RiccatiLinearSystem.lean`).
 
-19. **Remark A.2-1, sign of $\gamma_2$ linking Section 5 to Appendix A (`main.tex`, lines 2317–2334)**
+19. **Remark A.2-1, sign of $\gamma_2$ linking Section 5 to Appendix A (`main.tex`, Eqs. (92b) and (93a)–(93b), lines 2317–2335)**
     - **Printed statement**: $\gamma_2 = 3 b_2$ (yielding coefficients $+3/8$ and $-3/8$ in
-       for the Section 5 quadratic system ).
+      Eq. (93b) (`A2Remark1`, `main.tex:2329–2335`) for the Section 5 quadratic system Eq. (72)
+      (`5xndotRev`, `main.tex:1897–1915`)).
     - **Discrepancy and repair**: In Subsection 4.3 (`main.tex`, line 910), $\gamma_2 = -3 b_2$
       (giving $-3/8$ and $+3/8$ in the solution of $y_2(t)$), which matches differentiating
-      $y_2 = 3 x_1 (x_1 + x_2)$ along .
-    - **Formalization**: Repaired general solution in
-      `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y2`, Section 5 derivation in
-      `Papers.arxiv_1904_00496.section5_to_remarkA21_ode`, and non-coalescent counterexample
-      ($x_1(s) \neq x_2(s)$, $x_1(s) \neq 0$, $x_2(s) \neq 0$) to $\gamma_2 = 3 b_2$ in
-      `Papers.arxiv_1904_00496.remarkA21_printed_gamma2_counterexample`
+      $y_2 = 3 x_1 (x_1 + x_2)$ along Eq. (72) (`5xndotRev`, `main.tex:1897–1915`).
+    - **Formalization**: Repaired general solutions in
+      `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y1` (polymorphic over normed
+      $\mathbb{R}$-algebra fields including $\mathbb{R}$ and $\mathbb{C}$),
+      `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y2` ($\mathbb{R}$), and
+      `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y2C` ($\mathbb{C}$), polymorphic Section 5
+      derivation in `Papers.arxiv_1904_00496.section5_to_remarkA21_ode`, and non-coalescent
+      counterexample ($x_1(s) \neq x_2(s)$, $x_1(s) \neq 0$, $x_2(s) \neq 0$) to $\gamma_2 = 3 b_2$
+      in `Papers.arxiv_1904_00496.remarkA21_printed_gamma2_counterexample`
       (`RiccatiLinearSystem.lean`).
 
 20. **Case A.3, extraneous overdot on $y_{\tilde{m}_2}$ in algebraic recovery (`main.tex`, lines 2383–2385)**
     - **Printed statement**: $\dot{y}_{\tilde{m}_2} = [\dot{y}_{\tilde{m}_1}(t) - \alpha_0] / \alpha_1$.
     - **Discrepancy and repair**: From the first ODE $\dot{y}_{\tilde{m}_1} = \alpha_0 + \alpha_1 y_{\tilde{m}_2}$
-      of , solving for $y_{\tilde{m}_2}$ gives the algebraic relation
+      of Eq. (95a) (`A3SolvSysta`, `main.tex:2358–2364`), solving for $y_{\tilde{m}_2}$ gives the
+      algebraic relation
       $y_{\tilde{m}_2}(t) = [\dot{y}_{\tilde{m}_1}(t) - \alpha_0] / \alpha_1$ without a time
       derivative on the left-hand side.
-    - **Formalization**: Repaired recovery in `Papers.arxiv_1904_00496.caseA3_recover_y₂`;
+    - **Formalization**: Repaired recovery in `Papers.arxiv_1904_00496.caseA3_recover_y₂`
+      (polymorphic over normed $\mathbb{R}$-algebra fields including $\mathbb{R}$ and $\mathbb{C}$);
       counterexample on the global Case A.3.1 Jacobi elliptic solution in
       `Papers.arxiv_1904_00496.caseA3_printed_recover_y₂_counterexample`
       (`EllipticQuadrature.lean`).
 
-21. **Case A.3.1, Jacobi elliptic parameter $\lambda^2$, constant $c_2$, and $u(t)$ formulas (`main.tex`, lines 2418–2435)**
+21. **Case A.3.1, Jacobi elliptic parameter $\lambda^2$, constant $c_2$, and $u(t)$ formulas (`main.tex`, Eqs. (97a)–(98), lines 2406–2435)**
     - **Printed statement**: $\lambda^2 = -\alpha_1 \beta_0 \beta_1 / (1 + k^2)$,
       $c_2 = \alpha_1^2 [\beta_0 + \beta_1 u(0)]^2 - \alpha_1 \beta_0 \beta_1 w(0)^2 - \frac{\alpha_1 \beta_1^2}{2} w(0)^4$,
       and $u(t) = (\alpha_1 \beta_1)^{-1} [\lambda \mu\,\mathrm{cn}(\lambda t + \rho, k)\,\mathrm{dn}(\lambda t + \rho, k) - \alpha_1 \beta_0]$.
@@ -253,22 +270,32 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
     - **Formalization**: Amended theorems in `Papers.arxiv_1904_00496.hasDerivAt_caseA31W`,
       `Papers.arxiv_1904_00496.hasDerivAt_deriv_caseA31W`,
       `Papers.arxiv_1904_00496.hasDerivAt_caseA31U`, and
-      `Papers.arxiv_1904_00496.caseA31_modulus_quadratic`; counterexamples in
+      `Papers.arxiv_1904_00496.caseA31_modulus_quadratic` ($\mathbb{R}$), plus complex-coefficient
+      companions `Papers.arxiv_1904_00496.hasDerivAt_caseA31WC`,
+      `Papers.arxiv_1904_00496.hasDerivAt_deriv_caseA31WC`,
+      `Papers.arxiv_1904_00496.hasDerivAt_caseA31UC`, and
+      `Papers.arxiv_1904_00496.caseA31_modulus_quadraticC` ($\alpha_0, \alpha_1, \beta_0, \beta_1, \mu : \mathbb{C}$
+      over real phase $\lambda t + \rho$ and modulus $k$ with $k^2 < 1$, matching
+      `TauCeti.Real.jacobiSn`/`Cn`/`Dn`); counterexamples in
       `Papers.arxiv_1904_00496.caseA31_printed_lambda_counterexample`,
       `Papers.arxiv_1904_00496.caseA31_printed_u_counterexample`, and
       `Papers.arxiv_1904_00496.caseA31_printed_c2_counterexample` (`EllipticQuadrature.lean`).
 
-22. **Cases A.3.2 and A.3.3, energy integration constant $C$ (`main.tex`, lines 2458 and 2483)**
+22. **Cases A.3.2 and A.3.3, energy integration constant $C$ (`main.tex`, Eqs. (99b) and (100b), lines 2454–2461 and 2479–2486)**
     - **Printed statement**: $C = [y_1(0)]^2 - (\alpha_1 / r) [y_1(0)]^r \{2 \beta_0 + \beta_1 [y_1(0)]^r\}$
       for $r = 3$ (Case A.3.2) and $r = 4$ (Case A.3.3).
     - **Discrepancy and repair**: The kinetic-energy term in the first integral is
       $[\dot{y}_1(0)]^2$ rather than $[y_1(0)]^2$.
-    - **Formalization**: Repaired first integrals and hyperelliptic quadratures in
+    - **Formalization**: Repaired first integrals (`Papers.arxiv_1904_00496.caseA3_first_integral`,
       `Papers.arxiv_1904_00496.caseA32_first_integral`,
-      `Papers.arxiv_1904_00496.caseA32_hyperelliptic_integral`,
-      `Papers.arxiv_1904_00496.caseA33_first_integral`,
-      `Papers.arxiv_1904_00496.caseA33_hyperelliptic_integral`; non-degenerate ($\beta_1 \neq 0$)
-      counterexamples in `Papers.arxiv_1904_00496.caseA32_printed_const_counterexample` and
+      `Papers.arxiv_1904_00496.caseA33_first_integral`, polymorphic over normed
+      $\mathbb{R}$-algebra fields including $\mathbb{R}$ and $\mathbb{C}$) and hyperelliptic
+      quadratures in `Papers.arxiv_1904_00496.caseA32_hyperelliptic_integral`,
+      `Papers.arxiv_1904_00496.caseA33_hyperelliptic_integral` ($\mathbb{R}$), and
+      `Papers.arxiv_1904_00496.caseA32_hyperelliptic_integral_complex`,
+      `Papers.arxiv_1904_00496.caseA33_hyperelliptic_integral_complex` ($\mathbb{C}$);
+      non-degenerate ($\beta_1 \neq 0$) counterexamples in
+      `Papers.arxiv_1904_00496.caseA32_printed_const_counterexample` and
       `Papers.arxiv_1904_00496.caseA33_printed_const_counterexample` (`EllipticQuadrature.lean`).
 
 ## Source & Attribution
@@ -278,7 +305,7 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
 - **Author(s)**: Francesco Calogero and Farrin Payandeh
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication; no copyright notice is claimed in the compiled LaTeX source.
-- **Source**: https://arxiv.org/abs/1904.00496 (`arXiv:1904.00496v1`, `arXiv:1904.00496v1`); DOI:
+- **Source**: https://arxiv.org/abs/1904.00496 (`arXiv:1904.00496v1`); DOI:
   https://doi.org/10.1063/1.5082249 (`10.1063/1.5082249`, 2019-03-31).
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
@@ -295,9 +322,11 @@ genuine trajectories or mathematical objects satisfying the paper's standing ass
 
 This formalization covers all mathematical sections and appendices of `arXiv:1904.00496v1`
 (Sections 1–5, Appendix A, and Appendix B; Section 6 is a non-technical outlook and Section 7 is
-acknowledgements). All declarations live in `namespace Papers.arxiv_1904_00496` and are proved
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and
-zero external axioms.
+acknowledgements). Note that `main.tex` presents its results in prose, boldface Remarks, and
+labeled equations without formal `theorem`/`lemma`/`definition` environments; every module header
+anchors declarations to exact compiled equation numbers, TeX labels, and `main.tex` line spans.
+All declarations live in `namespace Papers.arxiv_1904_00496` and are proved under standard Lean
+axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 - **Sections 1–2 & opening of Section 3** (`MultipleZeros.lean`, `RootVelocities.lean`):
   time-dependent monic complex polynomials
@@ -330,17 +359,19 @@ zero external axioms.
   `isochronous_rational_ode_witness`).
 - **Appendix A** (`SeparableQuadrature.lean`, `RiccatiLinearSystem.lean`,
   `EllipticQuadrature.lean`): Case A.1 partial-fraction implicit quadrature and $L = 1$ Bernoulli
-  solutions (real closed form and complex power form), Case A.2 integrating factor, variation of
-  parameters, $L = 2$ Riccati `tanh` solution, and Remark A.2-1 explicit initial-value solution,
-  and Case A.3 autonomous Newtonian reduction, Case A.3.1 Jacobi elliptic `sn` / `cn` / `dn`
-  solutions (using `TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Basic`), and Cases A.3.2–A.3.3
-  first-integral conservation and hyperelliptic quadratures.
+  solutions over both $\mathbb{R}$ and $\mathbb{C}$ (`Notation 1.1`, `main.tex:108–115`), Case A.2
+  integrating factor, variation of parameters, $L = 2$ Riccati `tanh` solutions (real and complex),
+  and Remark A.2-1 explicit initial-value solutions (polymorphic $y_1$ and real/complex $y_2$), and
+  Case A.3 autonomous Newtonian reduction and first integrals (polymorphic over normed
+  $\mathbb{R}$-algebra fields), Case A.3.1 Jacobi elliptic `sn` / `cn` / `dn` solutions (using
+  `TauCeti.Real.jacobiSn`/`Cn`/`Dn` for real phase/modulus $k^2 < 1$, with both real and complex
+  parameter/field variants), and Cases A.3.2–A.3.3 hyperelliptic quadratures (over both
+  $\mathbb{R}$ and $\mathbb{C}$).
 
 ## Module Structure
 
 | Module | Source sections | Main content |
 |:--- |:--- |:--- |
-| `Papers/arxiv_1904_00496.lean` | Umbrella | Re-exports all 17 modules |
 | `Papers/arxiv_1904_00496/Defs.lean` | Section 5 | `QuadSystemCoeffs`, `quadCoeffBase`, `reshuffleCoeffs`, `diagonalQuadCoeffs` |
 | `Papers/arxiv_1904_00496/MultipleZeros.lean` | Sections 1–2 | Monic polynomials with multiple zeros, descending coefficients, Vieta, `timeDerivPoly` |
 | `Papers/arxiv_1904_00496/RootVelocities.lean` | Section 2, §3 intro | Higher $z$-derivatives, $M - N$ constraints, root velocities ($N$ general & $N = 2$), `(3, 1)` witness |
@@ -355,15 +386,15 @@ zero external axioms.
 | `Papers/arxiv_1904_00496/Models34.lean` | Remark 4-1, Subsections 4.39–4.44, Remark 4-2 | Remark 4-1, Pair `(3, 4)` models, and 34-model distinctness count |
 | `Papers/arxiv_1904_00496/QuadraticReshuffle.lean` | Section 5 | `(y1Case1, y2Case1)` bridge, Cramer reshuffle, Sylvester resultant, exponential time-change |
 | `Papers/arxiv_1904_00496/Isochrony.lean` | Section 5 (Remarks 5-2, 5-4) | Continuous $q$-th-root monodromy periodicity and rational isochrony |
-| `Papers/arxiv_1904_00496/SeparableQuadrature.lean` | Appendix A (Case A.1) | Partial-fraction quadrature and Bernoulli $L = 1$ solutions |
-| `Papers/arxiv_1904_00496/RiccatiLinearSystem.lean` | Appendix A (Case A.2) | Integrating factor, variation of parameters, Riccati `tanh`, Remark A.2-1 |
-| `Papers/arxiv_1904_00496/EllipticQuadrature.lean` | Appendix A (Case A.3) | Newtonian reduction, Jacobi elliptic `sn`/`cn`/`dn`, hyperelliptic quadratures |
+| `Papers/arxiv_1904_00496/SeparableQuadrature.lean` | Appendix A (Case A.1) | Partial-fraction quadrature and Bernoulli $L = 1$ solutions ($\mathbb{R}$ and $\mathbb{C}$) |
+| `Papers/arxiv_1904_00496/RiccatiLinearSystem.lean` | Appendix A (Case A.2) | Integrating factor, variation of parameters, Riccati `tanh`, Remark A.2-1 ($\mathbb{R}$ and $\mathbb{C}$) |
+| `Papers/arxiv_1904_00496/EllipticQuadrature.lean` | Appendix A (Case A.3) | Newtonian reduction, Jacobi elliptic `sn`/`cn`/`dn`, hyperelliptic quadratures ($\mathbb{R}$ and $\mathbb{C}$) |
 
 ## Verification
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_1904_00496'
-lake exe axioms --module 'Papers.arxiv_1904_00496'
+lake exe module-system Papers.arxiv_1904_00496
+lake exe axioms --root Papers
 ```

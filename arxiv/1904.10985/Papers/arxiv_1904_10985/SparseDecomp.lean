@@ -25,7 +25,8 @@ distribution `p : ι → ℝ` (finite or countably supported) on a family `v : �
 sparse distributions supported on at most `d + 1` points of `supp p` with the same barycentre `x`:
 
 - `exists_countable_sparse_decomp`: greedy countable convex decomposition for arbitrary index
-  types `ι` (used to decompose infinite-outcome local measurements in Theorem 4 `thm:conv-slim`).
+  types `ι` (used to decompose infinite-outcome local measurements in Theorem 4,
+  `main.tex:736-753`).
 - `exists_finite_sparse_decomp`: finite convex decomposition into extreme points of
   `barycentreDistSet v x` for finite index types `ι` (via Minkowski–Carathéodory).
 -/

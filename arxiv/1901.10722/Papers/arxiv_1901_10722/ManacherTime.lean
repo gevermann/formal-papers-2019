@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Provides `TimeM`-charged linear-time implementations of:
 2. `buildMaxPalEndsT` and `buildAllPalGroupsT`: single-pass $O(n)$-time construction of
    `maxPalEnd T i` and `palGroups T i` for all `0 ≤ i ≤ |T|`.
 3. `UnchangedPalTable` / `buildUnchangedPalTableT` / `longestPalPrefT`: $O(n)$-time and space
-   table answering `(longestPalindrome (T.take p)).length` in $O(1)$ (`≤ 3`) time for any `p ≤ |T|`.
+   table answering `(longestPalindrome (T.take p)).length` in $O(1)$ (`≤ 2`) time for any `p ≤ |T|`.
 
 ## Main definitions
 
@@ -39,7 +39,7 @@ Provides `TimeM`-charged linear-time implementations of:
 
 - `manacherT_spec`: exactness and `≤ 10 * w.size + 4` time bound.
 - `buildMaxPalEndsT_spec`, `buildAllPalGroupsT_spec`: exactness and linear time/space bounds.
-- `buildUnchangedPalTableT_spec`: exact `(longestPalindrome (T.toList.take p)).length` in `≤ 3`
+- `buildUnchangedPalTableT_spec`: exact `(longestPalindrome (T.toList.take p)).length` in `≤ 2`
   time.
 -/
 
@@ -925,7 +925,8 @@ def buildUnchangedPalTableT (T rad : Array ℕ) : TimeM ℕ UnchangedPalTable :=
   let (mp1, mc1) ← fillTableCentersAux rad 1 (2 * n - 1) mp0 mc0
   let mp ← prefixMaxAux 0 (n + 1) 0 mp1
   let lastC ← arrGetT mc1 n
-  let mc ← suffixMinAux n lastC (mc1.setIfInBounds n (2 * n))
+  let mc1' ← arrSetT mc1 n (2 * n)
+  let mc ← suffixMinAux n lastC mc1'
   pure ⟨n, mp, mc⟩
 
 /-- $O(1)$-time query for `(longestPalindrome (T.take p)).length` (`p ≤ T.size`). -/
@@ -1159,7 +1160,8 @@ theorem buildUnchangedPalTableT_spec (T rad : Array ℕ) (hrad : rad = manacher 
   set n := T.size
   unfold buildUnchangedPalTableT
   simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.ret_pure, TimeM.time_pure,
-    arrMkT_ret, arrMkT_time, arrGetT_ret, arrGetT_time, show (default : ℕ) = 0 from rfl]
+    arrMkT_ret, arrMkT_time, arrGetT_ret, arrGetT_time, arrSetT_ret, arrSetT_time,
+    show (default : ℕ) = 0 from rfl]
   by_cases hn0 : T.size = 0
   · have hTnil : T.toList = [] := List.eq_nil_of_length_eq_zero (by simpa using hn0)
     simp only [hn0, Nat.mul_zero, Nat.zero_sub, fillTableCentersAux, prefixMaxAux, suffixMinAux,

@@ -45,10 +45,10 @@ lines 722–762).
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`, lines 722–762):
-  * Corollary 4.4  -> `cor4_4_remainder_norm_le`,
+  * Corollary 4.4 (`main.tex:722-739`) -> `cor4_4_remainder_norm_le`,
     `cor4_4_remainder_tendsto_zero`
-  * Eq. (18)  -> `eq18_taylor_markovSub_tendsto`, `eq18_taylor_tendsto`
-  * Example 2  -> `example2Base`, `example2Fun`, `example2_piecewise`,
+  * Eq. (18) (`main.tex:746-748`) -> `eq18_taylor_markovSub_tendsto`, `eq18_taylor_tendsto`
+  * Example 2 (`main.tex:749-762`) -> `example2Base`, `example2Fun`, `example2_piecewise`,
     `example2_endpoints_le`, `example2_iteratedMarkovDeriv_Ioi`,
     `example2_hasIteratedMarkovDerivOn_Ioi`, `example2_isMuIncreasing1D_Ioi`,
     `example2_taylor_inclusion_n3`, `example2_taylor_tendsto`
@@ -65,9 +65,9 @@ open scoped IntervalCalculus
 
 namespace Papers.arxiv_1902_10561
 
-/-! ### Corollary 4.4 and Equation (18) (, lines 722–748) -/
+/-! ### Corollary 4.4 and Equation (18) (`main.tex:722-748`) -/
 
-/-- **Corollary 4.4 (, pointwise norm bound)**:
+/-- **Corollary 4.4 (`main.tex:722-739`, pointwise norm bound)**:
 if $\|\hat{f}^{(n)}(\xi)\| \le k M^n$ on $[a, x]$ (for $a \le x$), then every element of the
 Cauchy remainder term at $\theta \in [0, 1]$ has interval norm bounded by
 $k M |x - a| \frac{(M |x - a|)^{n-1}}{(n-1)!}$. -/
@@ -98,7 +98,7 @@ theorem cor4_4_remainder_norm_le {f : ℝ → NonemptyInterval ℝ} {a x k M : �
     _ = k * M * |x - a| * ((M * |x - a|) ^ (n - 1) / ((n - 1).factorial : ℝ)) := by
           rw [hpow]; ring
 
-/-- **Corollary 4.4 (, convergence of the Cauchy remainder)**:
+/-- **Corollary 4.4 (`main.tex:722-739`, convergence of the Cauchy remainder)**:
 if there exist $k > 0$ and $M > 0$ such that for sufficiently large $n$,
 $\|\hat{f}^{(n)}(\xi)\| < k M^n$ for all $\xi \in [a, x]$, then the Cauchy remainder union
 tends to $\hat{0}$ in the interval metric as $n \to \infty$ (uniformly in $\theta \in [0, 1]$). -/
@@ -129,7 +129,7 @@ theorem cor4_4_remainder_tendsto_zero {f : ℝ → NonemptyInterval ℝ} {a x k 
       _ < k * M * |x - a| * (ε / (k * M * |x - a|)) := mul_lt_mul_of_pos_left hlt hc_pos
       _ = ε := mul_div_cancel₀ _ hc_pos.ne'
 
-/-- **Equation (18) (, gH-difference convergence)**:
+/-- **Equation (18) (`main.tex:746-748`, gH-difference convergence)**:
 under the hypotheses of Theorem 4.3 and Corollary 4.4 on an open neighborhood $\Omega \supseteq
 [a, x]$, the gH-difference between $\hat{f}(x)$ and its $n$-th Taylor polynomial tends to
 $\hat{0}$ as $n \to \infty$. -/
@@ -166,7 +166,7 @@ theorem eq18_taylor_markovSub_tendsto {f : ℝ → NonemptyInterval ℝ} {a x k 
     (lt_of_le_of_lt (abs_mem_le_norm hmem₁) (hrem_n θ₁ hθ₁))
     (lt_of_le_of_lt (abs_mem_le_norm hmem₂) (hrem_n θ₂ hθ₂))
 
-/-- **Equation (18) (, interval Taylor series convergence)**:
+/-- **Equation (18) (`main.tex:746-748`, interval Taylor series convergence)**:
 under the hypotheses of `eq18_taylor_markovSub_tendsto`, the $n$-th Taylor polynomial
 converges to $\hat{f}(x)$ in `NonemptyInterval ℝ`. -/
 theorem eq18_taylor_tendsto {f : ℝ → NonemptyInterval ℝ} {a x k M : ℝ} {Ω : Set ℝ}
@@ -184,7 +184,7 @@ theorem eq18_taylor_tendsto {f : ℝ → NonemptyInterval ℝ} {a x k M : ℝ} {
   rw [dist_comm, ← norm_markovSub, norm_eq_dist_zero]
   exact hn
 
-/-! ### Example 2 (, lines 749–762) -/
+/-! ### Example 2 (`main.tex:749-762`) -/
 
 /-- The base interval $[-1, 2]$ in Example 2. -/
 @[expose] def example2Base : NonemptyInterval ℝ :=

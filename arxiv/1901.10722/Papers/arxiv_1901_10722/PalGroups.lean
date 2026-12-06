@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,19 +21,19 @@ import Mathlib.Data.Nat.Fib.Basic
 # Periodic Structure of Maximal Palindromes and Block-Edit Extensions
 
 This module proves the foundational combinatorial lemmas of Sections 2 and 3 of
-Funakoshi, Nakashima, Inenaga, Bannai, and Takeda (`arXiv:1901.10722`, `main.tex`):
+Funakoshi, Nakashima, Inenaga, Bannai, and Takeda (`arXiv:1901.10722v1`, `main.tex`):
 
-- **Lemma 1** (`lem:pal_border`, `main.tex:254-256`): `palindrome_of_isBorder`.
-- **Lemma 2** (`lem:maximal_palindromes`, `main.tex:278-289`):
+- **Lemma 1** (`main.tex:254-256`): `palindrome_of_isBorder`.
+- **Lemma 2** (`main.tex:278-289`):
   - `(i)` `maxPalEnd_diff_mono`: $d_{j+1} \ge d_j$.
   - `(ii)` `maxPalEnd_diff_fib`: $d_{j+1} \ne d_j \implies d_{j+1} \ge d_j + d_{j-1}$.
   - `(iii)` `palGroups_length_le_log`: $|\text{palGroups } T\, i| \le 2 \log_2 i + 3$.
   - `(iv)` `palGroup_isPeriod`: every group difference $d > 0$ (in particular when $t \ge 2$)
     is a period of every maximal palindrome in the group.
-- **Palindromic factorization** (Lemma 4 part 1, `lem:batched_extension`, `main.tex:449-454`):
+- **Palindromic factorization** (Lemma 4 part 1, `main.tex:449-454`):
   `palGroup_uv_factorization` showing $S_r = (uv)^p u$, $L_r = (uv)^{t+p-1} u$ with palindromes
   $u, v$, $|uv| = d$, $1 \le |u| \le d$, $p \in \{1, 2\}$, and both $u, uvu \in \MaxPalE_T(i)$.
-- **Observation 1** (`obs:extended_maximal_pals_block`, `main.tex:349-355`):
+- **Observation 1** (`main.tex:349-355`):
   `extended_maxPalEnd_iff`, `extended_maxPalBeg_iff`, `extended_maxPalBeg_iff_sameLen`, and
   `obs1_right_literal_counterexample`.
 -/
@@ -49,9 +49,9 @@ private theorem getElem_idx_eq {α : Type*} {l : List α} {i j : ℕ} (h : i = j
     (hi : i < l.length) : l[i]'hi = l[j]'(h ▸ hi) := by
   subst h; rfl
 
-/-! ## Lemma 1 (`lem:pal_border`, `main.tex:254-256`) and period helpers -/
+/-! ## Lemma 1 (`main.tex:254-256`) and period helpers -/
 
-/-- **Lemma 1** (`lem:pal_border`, `main.tex:254-256`): any border `B` of a palindrome `P` is also
+/-- **Lemma 1** (`main.tex:254-256`): any border `B` of a palindrome `P` is also
 a palindrome. -/
 theorem palindrome_of_isBorder {α : Type*} {B P : List α}
     (hP : P.Palindrome) (hB : IsBorder B P) : B.Palindrome := by
@@ -234,9 +234,9 @@ private theorem mem_of_mem_group {S : List ℕ} (hinc : S.Pairwise (· < ·)) {G
   rw [← palGroupsOfList_flatMap_elems hinc, List.mem_flatMap]
   exact ⟨G, hG, hx⟩
 
-/-! ## Lemma 2 (`lem:maximal_palindromes`, `main.tex:278-289`) -/
+/-! ## Lemma 2 (`main.tex:278-289`) -/
 
-/-- **Lemma 2(i)** (`lem:maximal_palindromes`, `main.tex:282`):
+/-- **Lemma 2(i)** (`main.tex:282`):
 the consecutive differences $d_j$ of $\MaxPalE_T(i)$ are non-decreasing ($d_j \le d_{j+1}$). -/
 theorem maxPalEnd_diff_mono {α : Type*} [DecidableEq α] (T : List α) (i j : ℕ)
     (hj : j + 1 < (maxPalEnd T i).length) :
@@ -267,7 +267,7 @@ theorem maxPalEnd_diff_mono {α : Type*} [DecidableEq α] (T : List α) (i j : �
     exact not_mem_between_adj hinc (j := j') (by omega) (mem_maxPalEnd_iff.mpr hx)
       ⟨by omega, by omega⟩
 
-/-- **Lemma 2(ii)** (`lem:maximal_palindromes`, `main.tex:283`):
+/-- **Lemma 2(ii)** (`main.tex:283`):
 for $1 \le j < g - 1$ (corresponding to $1 < j + 1 < g$ in 1-based indexing), whenever
 $d_{j+1} \ne d_j$, we have $d_{j+1} \ge d_j + d_{j-1}$. -/
 theorem maxPalEnd_diff_fib {α : Type*} [DecidableEq α] (T : List α) (i j : ℕ)
@@ -609,7 +609,7 @@ private theorem two_pow_half_le_fib (k : ℕ) : 2 ^ (k / 2) ≤ Nat.fib (k + 1) 
       rw [show (n + 2) / 2 = n / 2 + 1 by omega, Nat.pow_succ, Nat.mul_two, hfib]
       omega
 
-/-- **Lemma 2(iii)** (`lem:maximal_palindromes`, `main.tex:284-285`):
+/-- **Lemma 2(iii)** (`main.tex:284-285`):
 the number of arithmetic-progression groups representing $\MaxPalE_T(i)$ is $O(\log i)$,
 explicitly bounded by `2 * Nat.log 2 i + 3`. -/
 theorem palGroups_length_le_log {α : Type*} [DecidableEq α] (T : List α) (i : ℕ) :
@@ -687,7 +687,7 @@ theorem palGroups_length_le_log {α : Type*} [DecidableEq α] (T : List α) (i :
     Nat.le_log_of_pow_le (by omega) (Nat.le_of_lt hpow_lt)
   omega
 
-/-- **Lemma 2(iv)** (`lem:maximal_palindromes`, `main.tex:286-287`):
+/-- **Lemma 2(iv)** (`main.tex:286-287`):
 for every group $G = \langle s, d, t \rangle$ in `palGroups T i` with `0 < d` (in particular
 whenever $t \ge 2$), the common difference $d$ is a period of every maximal palindrome ending at
 $i$ whose length belongs to $G$. -/
@@ -762,7 +762,7 @@ theorem palGroup_isPeriod_of_count_ge_two {α : Type*} [DecidableEq α] (T : Lis
     exact hle r hr hr_pos
   exact palGroup_isPeriod T i r hr hd_pos hs
 
-/-! ## Palindromic $(uv)^p u$ factorization (`lem:batched_extension`, `main.tex:449-454`) -/
+/-! ## Palindromic $(uv)^p u$ factorization (`main.tex:449-454`) -/
 
 /-- Indexed access into a list with period `d > 0` depends only on `m % d`. -/
 private theorem getElem_eq_mod_of_isPeriod {α : Type*} {w : List α} {d : ℕ}
@@ -1040,7 +1040,7 @@ theorem palGroup_start_le_three_mul_diff {α : Type*} [DecidableEq α] (T : List
   rw [hSL_eq, hS_next] at hbet
   exact hbet ⟨by omega, by omega⟩
 
-/-- **Palindromic factorization of a group** (part 1 of Lemma 4, `lem:batched_extension`,
+/-- **Palindromic factorization of a group** (part 1 of Lemma 4,
 `main.tex:449-454`): for every group `G = (palGroups T i)[r]` with `1 ≤ r` (so `d = G.diff > 0`),
 there exist palindromes `u, v` with `1 ≤ |u| ≤ d`, `|u| + |v| = d`, and `p ∈ {1, 2}` such that:
 - every element `G.elem j` corresponds to `(u ++ v)^{p + j} ++ u`,
@@ -1215,7 +1215,7 @@ theorem palGroup_uv_factorization {α : Type*} [DecidableEq α] (T : List α) (i
     rw [heq_elem, hext_eq, PalGroup.elem_eq]
     exact hrep_suffix (p + j) (by omega)
 
-/-! ## Observation 1 (`obs:extended_maximal_pals_block`, `main.tex:349-355`) -/
+/-! ## Observation 1 (`main.tex:349-355`) -/
 
 /-- Exact radius and length in `T' = editedString T q` for `s ∈ MaxPalEnd T q.left`:
 the maximal palindrome in `T'` about center `2 * q.left - s` has radius
@@ -1335,7 +1335,7 @@ theorem radius_editedString_of_maxPalEnd {α : Type*} [DecidableEq α]
   rw [hrad_eq, hout_eq, extLen_eq]
   omega
 
-/-- **Observation 1 (left part)** (`obs:extended_maximal_pals_block`, `main.tex:351-352`):
+/-- **Observation 1 (left part)** (`main.tex:351-352`):
 for any `s ∈ MaxPalEnd T (i_b - 1)`, the corresponding maximal palindrome `T[i_b - s..i_b - 1]`
 centered at `2 * q.left - s` gets extended in `T'` iff `outLCE T' (q.left - s) q.left ≥ 1`. -/
 theorem extended_maxPalEnd_iff {α : Type*} [DecidableEq α]
@@ -1351,7 +1351,7 @@ theorem extended_maxPalEnd_iff {α : Type*} [DecidableEq α]
   omega
 
 /-- **Observation 1 (right part, general block length $\ell$)**
-(`obs:extended_maximal_pals_block`, `main.tex:353-354`):
+(`main.tex:353-354`):
 for any `s ∈ MaxPalBeg T q.right`, the corresponding maximal palindrome sits at
 `[q.left + q.block.length, q.left + q.block.length + s)` in `T'` (centered at
 `2 * (q.left + q.block.length) + s`) and gets extended in `T'` iff

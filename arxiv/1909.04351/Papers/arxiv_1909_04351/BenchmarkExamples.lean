@@ -54,7 +54,7 @@ Papachristodoulou (`arXiv:1909.04351v2`).
   (`sqrtStepSize_weight_zero_vs_pos`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -66,7 +66,7 @@ section Ex1AndNotes
 
 /-- Explicit subgradient averaging primal iterate sequence for the two-agent quadratic benchmark
 initialized at `![xHat1Ex1, xHat2Ex1]` using `avgMatrixTwo` and exact gradients `gradEx1`. -/
-noncomputable def alg1Ex1State (c : ℕ → ℝ) : ℕ → Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def alg1Ex1State (c : ℕ → ℝ) : ℕ → Fin 2 → EuclideanSpace ℝ (Fin 2) :=
   Nat.rec ![xHat1Ex1, xHat2Ex1] fun k xk ↦
     let zk : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i ↦ ∑ j, avgMatrixTwo i j • xk j
     let gk : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun i ↦ gradEx1 i (zk i)
@@ -88,21 +88,21 @@ theorem alg1Ex1State_zero (c : ℕ → ℝ) :
 
 /-- Primal sequence for the explicit subgradient averaging run on the two-agent quadratic
 benchmark. -/
-noncomputable def alg1Ex1X (c : ℕ → ℝ) (k : ℕ) : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def alg1Ex1X (c : ℕ → ℝ) (k : ℕ) : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
   alg1Ex1State c k
 
 /-- Consensus-averaged state sequence for the explicit subgradient averaging run on the two-agent
 quadratic benchmark. -/
-noncomputable def alg1Ex1Z (c : ℕ → ℝ) (k : ℕ) (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def alg1Ex1Z (c : ℕ → ℝ) (k : ℕ) (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   ∑ j, avgMatrixTwo i j • alg1Ex1X c k j
 
 /-- Exact gradient sequence evaluated along `alg1Ex1Z`. -/
-noncomputable def alg1Ex1G (c : ℕ → ℝ) (k : ℕ) (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def alg1Ex1G (c : ℕ → ℝ) (k : ℕ) (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   gradEx1 i (alg1Ex1Z c k i)
 
 /-- Averaged gradient sequence for the explicit subgradient averaging run on the two-agent
 quadratic benchmark. -/
-noncomputable def alg1Ex1D (c : ℕ → ℝ) (k : ℕ) (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def alg1Ex1D (c : ℕ → ℝ) (k : ℕ) (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   ∑ j, avgMatrixTwo i j • alg1Ex1G c k j
 
 /-- Definitional unfolding of `alg1Ex1X`. -/
@@ -353,7 +353,7 @@ end Ex1AndNotes
 section Example2
 
 /-- Local robust linear regression objective `|y i - ⟪b i, x⟫_ℝ|` for agent `i`. -/
-noncomputable def robustRegObj {m n : ℕ} (y : Fin m → ℝ)
+@[expose] noncomputable def robustRegObj {m n : ℕ} (y : Fin m → ℝ)
     (b : Fin m → EuclideanSpace ℝ (Fin n)) (i : Fin m) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   |y i - ⟪b i, x⟫_ℝ|
 

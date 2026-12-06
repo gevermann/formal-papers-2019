@@ -34,38 +34,40 @@ Valued Function"*, `arXiv:1902.10561` (`main.tex`, lines 161–265), built on Ma
   interval (`NonemptyInterval.length`).
 * `markovSub_eq_iff`: characterization of the generalized Hukuhara difference
   $\hat{a} \ominus_{gH} \hat{b} = \hat{c} \iff \hat{a} = \hat{b} \oplus \hat{c} \lor
-  \hat{a} \oplus (-1)\hat{c} = \hat{b}$ (Equation (1), ).
+  \hat{a} \oplus (-1)\hat{c} = \hat{b}$ (Eq. (1), `main.tex:174-176`).
 * `intervalVecDot`, `matrixTransposeMulIntervalVec`: real vector dot product $p^T \hat{q}$ and
-  matrix transpose product $A^T \hat{q}$ with interval vectors (Section 2, items 2–3).
+  matrix transpose product $A^T \hat{q}$ with interval vectors (Section 2, items 2–3,
+  `main.tex:184-187`).
 * `intervalExp`: the interval exponential
   $e^{\hat{a} x} = [e^{x\underline{a}} \vee e^{x\overline{a}}]$ in Examples 1–3.
 * `IsMuIncreasing1D`, `IsMuDecreasing1D`, `IsMuMonotonic1D`: single-variable $\mu$-monotonicity
-  (Definition 3, ), preservation under $\ominus_{gH}$, and the quadratic
+  (Definition 3, `main.tex:216-219`), preservation under $\ominus_{gH}$, and the quadratic
   non-monotonic example $\hat{f}(x) = [1, 3]x^2$.
 * `coordShift`, `IsCompMuIncreasingOn`, `IsCompMuDecreasingOn`, `IsCompMuMonotonicOn`,
   `IsStrictCompMuIncreasingOn`, `IsStrictCompMuDecreasingOn`, `IsNonMuMonotonicAt`:
-  componentwise $\mu$-monotonicity in $\mathbb{R}^n$ (Definition 4, ) and its
+  componentwise $\mu$-monotonicity in $\mathbb{R}^n$ (Definition 4, `main.tex:227-243`) and its
   first-partial-derivative criteria.
-* `note1_partial_exists_endpoints_not_diff`: Note 1 counterexample showing that existence of
-  $\partial \hat{f}(0, 0) / \partial x_1$ does not imply existence of endpoint partial derivatives.
+* `note1_partial_exists_endpoints_not_diff`: Note 1 counterexample (`main.tex:251-265`) showing that
+  existence of $\partial \hat{f}(0, 0) / \partial x_1$ does not imply existence of endpoint partial
+  derivatives.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`):
-  * Eq. (1)  -> `markovSub_eq_iff`
-  * Section 2 items 1–3 -> `NonemptyInterval.instSMulReal`, `intervalVecDot`,
-    `matrixTransposeMulIntervalVec`
-  * Definition 1  -> `NonemptyInterval.HasMarkovDerivAt`,
+  * Eq. (1) (`main.tex:174-176`) -> `markovSub_eq_iff`
+  * Section 2 items 1–3 (`main.tex:179-188`) -> `NonemptyInterval.instSMulReal`,
+    `intervalVecDot`, `matrixTransposeMulIntervalVec`
+  * Definition 1 (`main.tex:196-199`) -> `NonemptyInterval.HasMarkovDerivAt`,
     `NonemptyInterval.markovDeriv`
-  * Definition 2  -> `NonemptyInterval.HasIntervalPartialDerivAt`,
+  * Definition 2 (`main.tex:200-203`) -> `NonemptyInterval.HasIntervalPartialDerivAt`,
     `NonemptyInterval.intervalPartialDeriv`
-  * Definition 3  -> `IsMuIncreasing1D`, `IsMuDecreasing1D`,
+  * Definition 3 (`main.tex:216-219`) -> `IsMuIncreasing1D`, `IsMuDecreasing1D`,
     `IsMuMonotonic1D`, `IsMuIncreasing1D.zero_markovSub`, `not_isMuMonotonic1D_quad`
-  * Definition 4  -> `coordShift`, `IsCompMuIncreasingOn`,
+  * Definition 4 (`main.tex:227-243`) -> `coordShift`, `IsCompMuIncreasingOn`,
     `IsCompMuDecreasingOn`, `IsCompMuMonotonicOn`, `IsStrictCompMuIncreasingOn`,
     `IsStrictCompMuDecreasingOn`, `IsNonMuMonotonicAt`,
     `isCompMuIncreasingOn_of_partialDeriv_nonneg`, `isCompMuDecreasingOn_of_partialDeriv_nonpos`
-  * Note 1 -> `note1_partial_exists_endpoints_not_diff`
+  * Note 1 (`main.tex:251-265`) -> `note1_partial_exists_endpoints_not_diff`
 
 ## Formalization Notes
 
@@ -222,19 +224,19 @@ theorem hasMarkovDerivAt_intervalExp (a : NonemptyInterval ℝ) (x : ℝ) :
 
 /-! ### Section 2 & 3: Single-variable and componentwise $\mu$-monotonicity -/
 
-/-- **Definition 3 (, $\mu$-increasing)**:
+/-- **Definition 3 (`main.tex:216-219`, $\mu$-increasing)**:
 $\hat{f} : \mathbb{R} \to I(\mathbb{R})$ is $\mu$-increasing on $\Omega \subseteq \mathbb{R}$ if
 $x_1 < x_2$ in $\Omega$ implies $\mu(\hat{f}(x_1)) \le \mu(\hat{f}(x_2))$. -/
 def IsMuIncreasing1D (f : ℝ → NonemptyInterval ℝ) (Ω : Set ℝ) : Prop :=
   ∀ ⦃x₁ x₂ : ℝ⦄, x₁ ∈ Ω → x₂ ∈ Ω → x₁ < x₂ → intervalSpread (f x₁) ≤ intervalSpread (f x₂)
 
-/-- **Definition 3 (, $\mu$-decreasing)**:
+/-- **Definition 3 (`main.tex:216-219`, $\mu$-decreasing)**:
 $\hat{f} : \mathbb{R} \to I(\mathbb{R})$ is $\mu$-decreasing on $\Omega \subseteq \mathbb{R}$ if
 $x_1 < x_2$ in $\Omega$ implies $\mu(\hat{f}(x_2)) \le \mu(\hat{f}(x_1))$. -/
 def IsMuDecreasing1D (f : ℝ → NonemptyInterval ℝ) (Ω : Set ℝ) : Prop :=
   ∀ ⦃x₁ x₂ : ℝ⦄, x₁ ∈ Ω → x₂ ∈ Ω → x₁ < x₂ → intervalSpread (f x₂) ≤ intervalSpread (f x₁)
 
-/-- **Definition 3 (, $\mu$-monotonic)**: $\hat{f}$ is $\mu$-monotonic
+/-- **Definition 3 (`main.tex:216-219`, $\mu$-monotonic)**: $\hat{f}$ is $\mu$-monotonic
 on $\Omega$ if it is either $\mu$-increasing or $\mu$-decreasing on $\Omega$. -/
 def IsMuMonotonic1D (f : ℝ → NonemptyInterval ℝ) (Ω : Set ℝ) : Prop :=
   IsMuIncreasing1D f Ω ∨ IsMuDecreasing1D f Ω
@@ -294,7 +296,7 @@ theorem coordShift_apply_of_ne {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) {i j :
     coordShift x i h j = x j := by
   simp [coordShift_def, hij]
 
-/-- **Definition 4 (, componentwise $\mu$-increasing)**: $\hat{f}$ is
+/-- **Definition 4 (`main.tex:227-243`, componentwise $\mu$-increasing)**: $\hat{f}$ is
 $\mu$-increasing in $\Omega$ with respect to the $i$-th component if
 $\mu_{\hat{f}}(x) \le \mu_{\hat{f}}(x : i h_i)$ whenever $0 < h_i$ and $x, (x : i h_i) \in \Omega$.
 -/
@@ -304,7 +306,7 @@ def IsCompMuIncreasingOn {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → NonemptyI
     x ∈ Ω → coordShift x i h ∈ Ω → 0 < h →
       intervalSpread (F x) ≤ intervalSpread (F (coordShift x i h))
 
-/-- **Definition 4 (, componentwise $\mu$-decreasing)**: $\hat{f}$ is
+/-- **Definition 4 (`main.tex:227-243`, componentwise $\mu$-decreasing)**: $\hat{f}$ is
 $\mu$-decreasing in $\Omega$ with respect to the $i$-th component if
 $\mu_{\hat{f}}(x : i h_i) \le \mu_{\hat{f}}(x)$ whenever $0 < h_i$ and $x, (x : i h_i) \in \Omega$.
 -/
@@ -314,28 +316,28 @@ def IsCompMuDecreasingOn {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → NonemptyI
     x ∈ Ω → coordShift x i h ∈ Ω → 0 < h →
       intervalSpread (F (coordShift x i h)) ≤ intervalSpread (F x)
 
-/-- **Definition 4 (, componentwise $\mu$-monotonic)**: $\hat{f}$ is
+/-- **Definition 4 (`main.tex:227-243`, componentwise $\mu$-monotonic)**: $\hat{f}$ is
 $\mu$-monotonic in $\Omega$ with respect to $x_i$ if it is either $\mu$-increasing or
 $\mu$-decreasing with respect to the $i$-th component. -/
 def IsCompMuMonotonicOn {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → NonemptyInterval ℝ)
     (i : Fin n) (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsCompMuIncreasingOn F i Ω ∨ IsCompMuDecreasingOn F i Ω
 
-/-- **Definition 4 (, strictly componentwise $\mu$-increasing)**. -/
+/-- **Definition 4 (`main.tex:227-243`, strictly componentwise $\mu$-increasing)**. -/
 def IsStrictCompMuIncreasingOn {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → NonemptyInterval ℝ)
     (i : Fin n) (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ ⦃x : EuclideanSpace ℝ (Fin n)⦄ ⦃h : ℝ⦄,
     x ∈ Ω → coordShift x i h ∈ Ω → 0 < h →
       intervalSpread (F x) < intervalSpread (F (coordShift x i h))
 
-/-- **Definition 4 (, strictly componentwise $\mu$-decreasing)**. -/
+/-- **Definition 4 (`main.tex:227-243`, strictly componentwise $\mu$-decreasing)**. -/
 def IsStrictCompMuDecreasingOn {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → NonemptyInterval ℝ)
     (i : Fin n) (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ ⦃x : EuclideanSpace ℝ (Fin n)⦄ ⦃h : ℝ⦄,
     x ∈ Ω → coordShift x i h ∈ Ω → 0 < h →
       intervalSpread (F (coordShift x i h)) < intervalSpread (F x)
 
-/-- **Definition 4 (, non-$\mu$-monotonic at $x$ wrt $i$-th component)**: in a
+/-- **Definition 4 (`main.tex:227-243`, non-$\mu$-monotonic at $x$ wrt $i$-th component)**: in a
 neighborhood of $x$, $\hat{f}$ switches between $\mu$-increasing on one side of $x_i$ and
 $\mu$-decreasing on the other side. -/
 def IsNonMuMonotonicAt {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → NonemptyInterval ℝ)

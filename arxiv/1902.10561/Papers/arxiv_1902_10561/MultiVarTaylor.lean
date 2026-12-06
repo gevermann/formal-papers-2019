@@ -33,7 +33,7 @@ import TauCeti.Analysis.Calculus.ContDiff.FDerivApply
 /-!
 # Multivariate Interval Taylor Expansion (Theorem 4.5, Eq. (19))
 
-This module formalizes Section 4.2 up to Theorem 4.5 (, Eq. (19)) of Priyanka Roy
+This module formalizes Section 4.2 up to Theorem 4.5 (Eq. (19), `main.tex:763-774`) of Priyanka Roy
 and Geetanjali Panda, *"Expansion of Generalized Hukuhara Differentiable Interval Valued
 Function"*, `arXiv:1902.10561` (`main.tex`, lines 763–799). The counterexamples to the unamended
 statement of Theorem 4.5 appear in `Papers.arxiv_1902_10561.MultiVarTaylorCounterexamples`.
@@ -56,13 +56,13 @@ statement of Theorem 4.5 appear in `Papers.arxiv_1902_10561.MultiVarTaylorCounte
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`, lines 763–799):
-  * Theorem 4.5  &
-    Eq. (19)  -> `thm4_5_cauchy_repair_Ioo`, `thm4_5_cauchy_repair`,
-    `thm4_5_lagrange_repair` (counterexamples in `MultiVarTaylorCounterexamples`)
+  * Theorem 4.5 (`main.tex:764-774`) & Eq. (19) (`main.tex:767-772`) ->
+    `thm4_5_cauchy_repair_Ioo`, `thm4_5_cauchy_repair`, `thm4_5_lagrange_repair`
+    (counterexamples in `MultiVarTaylorCounterexamples`)
 
 ## Formalization Notes
 
-* Theorem 4.5 (, lines 764–774) omits the factor $(1 - \theta)^{s-1}$ (or $1/s$ for
+* Theorem 4.5 (`main.tex`, lines 764–774) omits the factor $(1 - \theta)^{s-1}$ (or $1/s$ for
   the Lagrange form) in the remainder, assumes only componentwise $\mu$-monotonicity rather than
   componentwise $\mu$-increasingness, relies on Osuna-G\'omez gH-differentiability (which does not
   yield the directional chain rule), and omits $a_i \le x_i$; see the counterexamples and

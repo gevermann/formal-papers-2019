@@ -34,6 +34,8 @@ impossibility with exact dispersion spectrum at `(0, C)` (including Figure 8 `(�
   `Papers.arxiv_1912_08102.isNondimensionalHTSol_fin_one_eq`,
   `Papers.arxiv_1912_08102.isNondimensionalHTSol_const_space_iff`,
   `Papers.arxiv_1912_08102.isNondimensionalHTSol_const_iff`,
+  `Papers.arxiv_1912_08102.isNondimensionalHTSol_rescale_on_iff`,
+  `Papers.arxiv_1912_08102.isNondimensionalHTSol_rescale_Ici_zero_iff`,
   `Papers.arxiv_1912_08102.isNondimensionalHTSol_rescale_iff`,
   `Papers.arxiv_1912_08102.erratum_nondimensional_Q_formula`.
 * `Papers.arxiv_1912_08102.htP2_ode_conditions_iff`,
@@ -45,6 +47,7 @@ impossibility with exact dispersion spectrum at `(0, C)` (including Figure 8 `(�
   `Papers.arxiv_1912_08102.erratum_table2_sup_dispersionRe_ge_lambda0`,
   `Papers.arxiv_1912_08102.htTable2_region_i_witness`,
   `Papers.arxiv_1912_08102.htTable2_region_iii_witness`,
+  `Papers.arxiv_1912_08102.htTable2_region_iv_witness`,
   `Papers.arxiv_1912_08102.htTable2_region_v_witness`,
   `Papers.arxiv_1912_08102.htTable2_region_vi_fig6_witness`,
   `Papers.arxiv_1912_08102.erratum_fig2_case_vi_stable`.
@@ -58,33 +61,39 @@ impossibility with exact dispersion spectrum at `(0, C)` (including Figure 8 `(�
 
 ## Source correspondence
 
-* `arXiv:1912.08102v1` (`DMHT_preprint.tex`): Section 1 (Eq. `(1)`, lines 53–60), Section 2
-  (Eq. `(2)`, lines 69–76), Section 3 (Eqs. `(6)`–`(9)`, lines 132–158), Subsection 3.1
-  (Eqs. `(10)`–`(11)`, Table 2, Figure 2, lines 159–205, 220), and Subsection 3.2 (Figure 8,
-  lines 269–278).
+* `arXiv:1912.08102v1` (`DMHT_preprint.tex`): Section 1 (Eq. `(1)` `eq01` @
+  `DMHT_preprint.tex:54-60`), Section 2 (`model`, Eq. `(2)` `eq03` @
+  `DMHT_preprint.tex:69-76`), Section 3 (`stem`, Eqs. `(6)`–`(9)` `GENPDE`, `ODE`, `lambda`,
+  `PDE` @ `DMHT_preprint.tex:132-158`), Subsection 3.1 (`nusip2`, Eqs. `(10)`–`(11)` `p2ODE1`,
+  `p2PDE1`, Table 2 `T02`, Figure 2 `F02` @ `DMHT_preprint.tex:159-205`; `2Dp2`, Eq. `(12)`
+  `ic`, Figures 3–7 `F03`–`F07` @ `DMHT_preprint.tex:206-267`), and Subsection 3.2 (`epC`,
+  Figure 8 `F08`, Eq. `(13)` `icc`, Figures 9–10 `F09`–`F10` @ `DMHT_preprint.tex:269-309`).
 
 ## Formalization Notes
 
-* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2, line 69), the nondimensional parameter
-  is stated as `Q := q * h / (K * r)` alongside `u := N / K`, `v := P / (h * K)`, `A := a / K`,
-  `τ := r * t`, `x := X * √(r / D₁)`. Substituting these scalings into `(1)` yields
-  `Q = q * h / r` rather than `q * h / (K * r)`; see `isNondimensionalHTSol_rescale_iff` and
-  `erratum_nondimensional_Q_formula`.
-* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Table 2, lines 190–198), regions `(v)` and `(vi)`
-  list `λ₀ > 0` together with `λ_d = max(Re(λ(k))) < 0`, which is impossible since
-  `λ₀ = Re(λ(0)) ≤ sup_k Re(λ(k))`; see `erratum_table2_sup_dispersionRe_ge_lambda0`.
-* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Figure 2, line 203), the parameter pair
-  `(Q, S) = (0.51, 0.18)` labeled as case `(vi)` has `P₂ = (0.36, 0.64)` locally asymptotically
-  stable in both the ODE and PDE systems (`λ₀ = -3 / 68 < 0`, `Re(λ_+(k)) < 0` for all `k`),
-  whereas Figure 6 (line 251) uses `(Q, S) = (0.53, 0.085)`; see `erratum_fig2_case_vi_stable` and
-  `htTable2_region_vi_fig6_witness`.
-* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Subsection 3.2, Figure 8, lines 270–277), at
-  `(A, C, d, S) = (0.15, 0.28, 5, 0.0701)`, case `(β)` (`Q = 0.55`) has `H₂ = -1 / 250 < 0` and
-  all-wavenumber stability `Re(λ_+(k²)) < 0`, while case `(α)` (`Q = 0.5`) has `H₂ = 1 / 100 > 0`
-  and the single monotone unstable band `k² < 1 / 15`; see `erratum_fig8_predatorOnly_dispersion`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2 `model`, `DMHT_preprint.tex:69`), the
+  nondimensional parameter is stated as `Q := q * h / (K * r)` alongside `u := N / K`,
+  `v := P / (h * K)`, `A := a / K`, `τ := r * t`, `x := X * √(r / D₁)`. Substituting these
+  scalings into `(1)` (`eq01`) yields `Q = q * h / r` rather than `q * h / (K * r)`; see
+  `isNondimensionalHTSol_rescale_on_iff`, `isNondimensionalHTSol_rescale_Ici_zero_iff`,
+  `isNondimensionalHTSol_rescale_iff`, and `erratum_nondimensional_Q_formula`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Table 2 `T02`, `DMHT_preprint.tex:190-198`),
+  regions `(v)` and `(vi)` list `λ₀ > 0` together with `λ_d = max(Re(λ(k))) < 0`, which is
+  impossible since `λ₀ = Re(λ(0)) ≤ sup_k Re(λ(k))`; see
+  `erratum_table2_sup_dispersionRe_ge_lambda0`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Figure 2 `F02`, `DMHT_preprint.tex:203`), the
+  parameter pair `(Q, S) = (0.51, 0.18)` labeled as case `(vi)` has `P₂ = (0.36, 0.64)` locally
+  asymptotically stable in both the ODE and PDE systems (`λ₀ = -3 / 68 < 0`, `Re(λ_+(k)) < 0` for
+  all `k`), whereas Figure 6 `F06` (`DMHT_preprint.tex:251`) uses `(Q, S) = (0.53, 0.085)`; see
+  `erratum_fig2_case_vi_stable` and `htTable2_region_vi_fig6_witness`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Subsection 3.2 `epC`, Figure 8 `F08`,
+  `DMHT_preprint.tex:270-277`), at `(A, C, d, S) = (0.15, 0.28, 5, 0.0701)`, case `(β)`
+  (`Q = 0.55`) has `H₂ = -1 / 250 < 0` and all-wavenumber stability `Re(λ_+(k²)) < 0`, while case
+  `(α)` (`Q = 0.5`) has `H₂ = 1 / 100 > 0` and the single monotone unstable band `k² < 1 / 15`; see
+  `erratum_fig8_predatorOnly_dispersion`.
 -/
 
-@[expose] public section
+public section
 
 open Filter InnerProductSpace Laplacian Matrix Metric ODE Set TauCeti.PDE Topology
 open scoped ContDiff NNReal RealInnerProductSpace
@@ -97,6 +106,7 @@ section ReactionDiffusionSystems
 
 /-- Classical solution predicate for the dimensional modified Holling–Tanner reaction-diffusion
 system on `EuclideanSpace ℝ (Fin N)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsDimensionalHTSol {N : ℕ} (r s h K q a c D₁ D₂ : ℝ) (I : Set ℝ)
     (uN uP : ℝ → EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   ∀ t ∈ I, ∀ X : EuclideanSpace ℝ (Fin N),
@@ -131,6 +141,7 @@ theorem isDimensionalHTSol_iff {N : ℕ} {r s h K q a c D₁ D₂ : ℝ} {I : Se
 
 /-- Classical solution predicate for the nondimensional modified Holling–Tanner reaction-diffusion
 system on `EuclideanSpace ℝ (Fin N)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsNondimensionalHTSol {N : ℕ} (A C Q S d : ℝ) (I : Set ℝ)
     (u v : ℝ → EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   IsTwoSpeciesRDSol (htPreyReaction A Q) (htPredatorReaction C S) d I u v
@@ -257,16 +268,17 @@ private lemma laplacian_rescale_div {N : ℕ} {r D₁ c : ℝ} (hr : r ≠ 0) (h
   have hdil := congrFun (TauCeti.laplacian_comp_smul_right β g) x
   rw [hcomp, hsmul, hdil, smul_eq_mul, smul_eq_mul, hβ_sq]; field_simp [hr, hc]
 
-/-- **Exact nondimensionalization equivalence (`Q = q * h / r`)**:
-under `0 < r, h, K, D₁`, `(uN, uP)` satisfies `IsDimensionalHTSol` on `Set.univ`
-iff the rescaled profiles `u(τ, x) = uN(τ / r, √(D₁ / r) x) / K` and
-`v(τ, x) = uP(τ / r, √(D₁ / r) x) / (h * K)` satisfy `IsNondimensionalHTSol` on `Set.univ`
-with `A = a / K`, `C = c / (h * K)`, `Q = q * h / r`, `S = s / r`, `d = D₂ / D₁`. -/
-theorem isNondimensionalHTSol_rescale_iff {N : ℕ} {r s h K q a c D₁ D₂ : ℝ}
-    (hr : 0 < r) (hh : 0 < h) (hK : 0 < K) (hD₁ : 0 < D₁)
+/-- **Exact nondimensionalization equivalence (`Q = q * h / r`) on an arbitrary time set `I`**:
+under `0 < r, h, K, D₁`, `(uN, uP)` satisfies `IsDimensionalHTSol` on `I` iff the rescaled profiles
+`u(τ, x) = uN(τ / r, √(D₁ / r) x) / K` and `v(τ, x) = uP(τ / r, √(D₁ / r) x) / (h * K)` satisfy
+`IsNondimensionalHTSol` on `(fun t ↦ r * t) '' I` with `A = a / K`, `C = c / (h * K)`,
+`Q = q * h / r`, `S = s / r`, `d = D₂ / D₁`. -/
+theorem isNondimensionalHTSol_rescale_on_iff {N : ℕ} {r s h K q a c D₁ D₂ : ℝ}
+    (hr : 0 < r) (hh : 0 < h) (hK : 0 < K) (hD₁ : 0 < D₁) (I : Set ℝ)
     (uN uP : ℝ → EuclideanSpace ℝ (Fin N) → ℝ) :
-    IsDimensionalHTSol r s h K q a c D₁ D₂ Set.univ uN uP ↔
-      IsNondimensionalHTSol (a / K) (c / (h * K)) (q * h / r) (s / r) (D₂ / D₁) Set.univ
+    IsDimensionalHTSol r s h K q a c D₁ D₂ I uN uP ↔
+      IsNondimensionalHTSol (a / K) (c / (h * K)) (q * h / r) (s / r) (D₂ / D₁)
+        ((fun t ↦ r * t) '' I)
         (fun τ x ↦ uN (τ / r) (Real.sqrt (D₁ / r) • x) / K)
         (fun τ x ↦ uP (τ / r) (Real.sqrt (D₁ / r) • x) / (h * K)) := by
   let β : ℝ := Real.sqrt (D₁ / r)
@@ -337,10 +349,48 @@ theorem isNondimensionalHTSol_rescale_iff {N : ℕ} {r s h K q a c D₁ D₂ : �
             laplacian_rescale_div hr.ne' hhK hβ_sq hc2', ← hre2] at heq2
         have hmul := congrArg (fun z ↦ (r * h * K) * z) heq2
         field_simp [hr.ne', hh.ne', hK.ne', hD₁.ne'] at hmul; linarith
-  refine ⟨fun h τ _ x ↦ (hpoint τ x).mp (h (τ / r) (mem_univ _) (β • x)), fun h t _ X ↦ ?_⟩
-  have heq_t : (t * r) / r = t := mul_div_cancel_right₀ t hr.ne'
-  have heq_X : β • (β⁻¹ • X) = X := by rw [smul_smul, mul_inv_cancel₀ hβ_pos.ne', one_smul]
-  simpa only [heq_t, heq_X] using (hpoint (t * r) (β⁻¹ • X)).mpr (h (t * r) (mem_univ _) (β⁻¹ • X))
+  refine ⟨fun h τ hτ x ↦ ?_, fun h t ht X ↦ ?_⟩
+  · rcases hτ with ⟨t, ht, rfl⟩
+    exact (hpoint (r * t) x).mp
+      (by simpa only [mul_div_cancel_left₀ t hr.ne'] using h t ht (β • x))
+  · have heq_t : (t * r) / r = t := mul_div_cancel_right₀ t hr.ne'
+    have heq_X : β • (β⁻¹ • X) = X := by rw [smul_smul, mul_inv_cancel₀ hβ_pos.ne', one_smul]
+    have hmem : t * r ∈ (fun s ↦ r * s) '' I := ⟨t, ht, mul_comm r t⟩
+    simpa only [heq_t, heq_X] using (hpoint (t * r) (β⁻¹ • X)).mpr (h (t * r) hmem (β⁻¹ • X))
+
+/-- **Exact nondimensionalization equivalence (`Q = q * h / r`) on `[0, ∞)` (`Set.Ici 0`)**:
+matches the nonnegative time domain `t ≥ 0` / `τ ≥ 0` of Eq. `(2)` (`eq03` @
+`DMHT_preprint.tex:70-76`). -/
+theorem isNondimensionalHTSol_rescale_Ici_zero_iff {N : ℕ} {r s h K q a c D₁ D₂ : ℝ}
+    (hr : 0 < r) (hh : 0 < h) (hK : 0 < K) (hD₁ : 0 < D₁)
+    (uN uP : ℝ → EuclideanSpace ℝ (Fin N) → ℝ) :
+    IsDimensionalHTSol r s h K q a c D₁ D₂ (Set.Ici 0) uN uP ↔
+      IsNondimensionalHTSol (a / K) (c / (h * K)) (q * h / r) (s / r) (D₂ / D₁) (Set.Ici 0)
+        (fun τ x ↦ uN (τ / r) (Real.sqrt (D₁ / r) • x) / K)
+        (fun τ x ↦ uP (τ / r) (Real.sqrt (D₁ / r) • x) / (h * K)) := by
+  have himg : (fun t ↦ r * t) '' Set.Ici 0 = Set.Ici 0 := by
+    ext τ
+    refine ⟨?_, fun hτ ↦ ⟨τ / r, div_nonneg hτ hr.le, mul_div_cancel₀ τ hr.ne'⟩⟩
+    rintro ⟨t, ht, rfl⟩; exact mul_nonneg hr.le ht
+  simpa only [himg] using isNondimensionalHTSol_rescale_on_iff
+    (s := s) (q := q) (a := a) (c := c) (D₂ := D₂) hr hh hK hD₁ (Set.Ici 0) uN uP
+
+/-- **Exact nondimensionalization equivalence (`Q = q * h / r`)**:
+under `0 < r, h, K, D₁`, `(uN, uP)` satisfies `IsDimensionalHTSol` on `Set.univ`
+iff the rescaled profiles `u(τ, x) = uN(τ / r, √(D₁ / r) x) / K` and
+`v(τ, x) = uP(τ / r, √(D₁ / r) x) / (h * K)` satisfy `IsNondimensionalHTSol` on `Set.univ`
+with `A = a / K`, `C = c / (h * K)`, `Q = q * h / r`, `S = s / r`, `d = D₂ / D₁`. -/
+theorem isNondimensionalHTSol_rescale_iff {N : ℕ} {r s h K q a c D₁ D₂ : ℝ}
+    (hr : 0 < r) (hh : 0 < h) (hK : 0 < K) (hD₁ : 0 < D₁)
+    (uN uP : ℝ → EuclideanSpace ℝ (Fin N) → ℝ) :
+    IsDimensionalHTSol r s h K q a c D₁ D₂ Set.univ uN uP ↔
+      IsNondimensionalHTSol (a / K) (c / (h * K)) (q * h / r) (s / r) (D₂ / D₁) Set.univ
+        (fun τ x ↦ uN (τ / r) (Real.sqrt (D₁ / r) • x) / K)
+        (fun τ x ↦ uP (τ / r) (Real.sqrt (D₁ / r) • x) / (h * K)) := by
+  have himg : (fun t ↦ r * t) '' Set.univ = Set.univ := by
+    ext τ; exact ⟨fun _ ↦ mem_univ _, fun _ ↦ ⟨τ / r, mem_univ _, mul_div_cancel₀ τ hr.ne'⟩⟩
+  simpa only [himg] using isNondimensionalHTSol_rescale_on_iff
+    (s := s) (q := q) (a := a) (c := c) (D₂ := D₂) hr hh hK hD₁ Set.univ uN uP
 
 private lemma reverse_ht_pos_of_local {T : ℝ} {y : ℝ → ℝ × ℝ}
     (hy : ODE.IsLocalForwardODESol (fun z ↦ -htVectorField (1 / 2) (1 / 2) 1 1 z)
@@ -826,6 +876,7 @@ end CoexistenceTuring
 section DispersionRegimes
 
 /-- Temporal growth-rate baseline `λ₀ = Re(λ_+(0))` at `P₂`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def htLambda0 (A C Q S d : ℝ) : ℝ :=
   (dispersionRootPlus (htJacobian A C Q S (htP2 A C Q)) d 0).re
 
@@ -1001,6 +1052,31 @@ theorem htTable2_region_iii_witness :
   have hS_val : S = 47 / 200 := rfl; have hd_val : d = 5 := rfl
   obtain ⟨hH1_pos, hΔ_pos, _, h00_lo, _, _, hdet_hi, h11, htr_eq⟩ :=
     htP2_base_numeric (Q := 23 / 40) (S := 47 / 200) (lo := 889 / 5000) (hi := 89 / 500)
+      (jlo := 2387 / 10000) (jhi := 1) (dlo := 0) (dhi := 252 / 10000)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨_, hP1_mem, _⟩ := htP1_P2_mem_box (by norm_num : 0 < A) (by norm_num : 0 < C)
+    (by norm_num : 0 < Q) hH1_pos (by norm_num [htH2_def, A, C, Q]) hΔ_pos
+  set j00 := htJacobian A C Q S (htP2 A C Q) 0 0
+  set jdet := (htJacobian A C Q S (htP2 A C Q)).det
+  have hlam0 : 0 < htLambda0 A C Q S d :=
+    dispersionRootPlus_re_pos_of_alpha_pos (by rw [dispersionAlpha_def, htr_eq]; linarith)
+  refine ⟨hP1_mem, hlam0, Real.sqrt (3 / 40), Real.sqrt_pos.mpr (by norm_num), ?_⟩
+  rw [dispersionBeta_def, Real.sq_sqrt (by norm_num), h11]
+  change d * (3 / 40) ^ 2 - (d * j00 + -S) * (3 / 40) + jdet < 0; nlinarith
+
+/-- Temporal-and-diffusive instability witness at Figure 2 `(iv)` parameters `(A, C, d, Q, S) =
+(3 / 20, 7 / 25, 5, 23 / 40, 1 / 10)`: `P₁ ∈ Φ`, `0 < λ₀`, and some `k > 0` satisfies
+`dispersionBeta < 0`. -/
+theorem htTable2_region_iv_witness :
+    let A : ℝ := 3 / 20; let C : ℝ := 7 / 25; let d : ℝ := 5
+    let Q : ℝ := 23 / 40; let S : ℝ := 1 / 10
+    htP1 A C Q ∈ htAttractingBox C ∧ 0 < htLambda0 A C Q S d ∧
+      ∃ k > 0, dispersionBeta (htJacobian A C Q S (htP2 A C Q)) d (k ^ 2) < 0 := by
+  intro A C d Q S
+  have hS_val : S = 1 / 10 := rfl; have hd_val : d = 5 := rfl
+  obtain ⟨hH1_pos, hΔ_pos, _, h00_lo, _, _, hdet_hi, h11, htr_eq⟩ :=
+    htP2_base_numeric (Q := 23 / 40) (S := 1 / 10) (lo := 889 / 5000) (hi := 89 / 500)
       (jlo := 2387 / 10000) (jhi := 1) (dlo := 0) (dhi := 252 / 10000)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)

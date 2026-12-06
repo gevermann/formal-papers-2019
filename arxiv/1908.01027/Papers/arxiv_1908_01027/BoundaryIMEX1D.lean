@@ -67,26 +67,26 @@ intermediate stage values, first spatial derivatives, and ghost-point Taylor rec
 ## Source correspondence
 
 - `arXiv:1908.01027v1`, Section 2:
-  - `\eqref{21}`: `Papers.arxiv_1908_01027.IsHyperbolicSourceSolution1D`,
+  - Eq. (2.1): `Papers.arxiv_1908_01027.IsHyperbolicSourceSolution1D`,
     `Papers.arxiv_1908_01027.deriv_flux_comp_eq`,
     `Papers.arxiv_1908_01027.IsHyperbolicSourceSolution1D.deriv_time_add_fderiv_flux`,
     `Papers.arxiv_1908_01027.iteratedDeriv_two_flux_comp_eq`.
-  - `\eqref{23a}`: `Papers.arxiv_1908_01027.IsILWBoundaryZero`,
+  - Eq. (2.2): `Papers.arxiv_1908_01027.IsILWBoundaryZero`,
     `Papers.arxiv_1908_01027.fderiv_boundary_deriv_time_eq`.
-  - `\eqref{24}`, `\eqref{24a}`, `\eqref{24b}`: `Papers.arxiv_1908_01027.IsIMEXHyperbolicStage1D`,
+  - Eqs. (2.3), (2.3a), (2.3b): `Papers.arxiv_1908_01027.IsIMEXHyperbolicStage1D`,
     `Papers.arxiv_1908_01027.imexHyperbolicStep1D`,
     `Papers.arxiv_1908_01027.isIMEXHyperbolicStage1D_iff_of_isDIRKExplicit`,
     `Papers.arxiv_1908_01027.explicit_nodes_eq_sum_filter_lt`,
     `Papers.arxiv_1908_01027.implicit_nodes_eq_sum_filter_le`,
     `Papers.arxiv_1908_01027.imexHyperbolicStep1D_eq_last_of_isStifflyAccurate`.
-- `arXiv:1908.01027v1`, Section 3.1 (`\label{sec31}`):
-  - `\eqref{28}`: `Papers.arxiv_1908_01027.IsBoundaryIMEXStageVal`,
+- `arXiv:1908.01027v1`, Subsection 3.1:
+  - Eq. (3.4): `Papers.arxiv_1908_01027.IsBoundaryIMEXStageVal`,
     `Papers.arxiv_1908_01027.isBoundaryIMEXStageVal_iff_of_isDIRKExplicit`,
     `Papers.arxiv_1908_01027.IsFirstBoundaryStageVal`,
     `Papers.arxiv_1908_01027.isBoundaryIMEXStageVal_ars443Tableau_one_iff`,
     `Papers.arxiv_1908_01027.existsUnique_isFirstBoundaryStageVal`,
     `Papers.arxiv_1908_01027.isBigO_firstBoundaryStageVal_sub`.
-  - `\eqref{29}`: `Papers.arxiv_1908_01027.IsBoundaryIMEXStageDeriv`,
+  - Eq. (3.5): `Papers.arxiv_1908_01027.IsBoundaryIMEXStageDeriv`,
     `Papers.arxiv_1908_01027.isBoundaryIMEXStageDeriv_iff_of_isDIRKExplicit`,
     `Papers.arxiv_1908_01027.IsFirstBoundaryStageDeriv`,
     `Papers.arxiv_1908_01027.isBoundaryIMEXStageDeriv_ars443Tableau_one_iff`,
@@ -97,11 +97,11 @@ intermediate stage values, first spatial derivatives, and ghost-point Taylor rec
     `Papers.arxiv_1908_01027.boundaryTaylor2`, `Papers.arxiv_1908_01027.isBigO_boundaryTaylor2_sub`.
   - Remark 3.3: `Papers.arxiv_1908_01027.isIMEXHyperbolicStage1D_iff_of_implicit_matrix_zero`,
     `Papers.arxiv_1908_01027.imexHyperbolicStep1D_eq_of_implicit_weights_zero`.
-- `arXiv:1908.01027v1`, Section 3.2 (`\label{sec32}`):
-  - `\eqref{310}`: `Papers.arxiv_1908_01027.charVar1D`.
-  - `\eqref{312_0}`: `Papers.arxiv_1908_01027.IsILWBoundaryZero`,
+- `arXiv:1908.01027v1`, Subsection 3.2:
+  - Eq. (3.6): `Papers.arxiv_1908_01027.charVar1D`.
+  - Eq. (3.8): `Papers.arxiv_1908_01027.IsILWBoundaryZero`,
     `Papers.arxiv_1908_01027.isILWBoundaryZero_of_boundary`.
-  - `\eqref{312}`, `\eqref{312a}`, `\eqref{312b}`: `Papers.arxiv_1908_01027.ilwBoundaryTimeRhs`,
+  - Eqs. (3.9), (3.9a), (3.9b): `Papers.arxiv_1908_01027.ilwBoundaryTimeRhs`,
     `IsILWBoundaryFirst`, `isILWBoundaryFirst_of_solution`,
     `Papers.arxiv_1908_01027.ilwKreissLinearMap`,
     `Papers.arxiv_1908_01027.isILWBoundaryFirst_iff_ilwKreissLinearMap`,
@@ -110,18 +110,18 @@ intermediate stage values, first spatial derivatives, and ghost-point Taylor rec
     `Papers.arxiv_1908_01027.isBigO_ilwBoundaryFirst_sub_of_eq`,
     `Papers.arxiv_1908_01027.isHyperbolicSourceSolution1D_relaxation`,
     `Papers.arxiv_1908_01027.bijective_ilwKreissLinearMap_relaxation`.
-  - `\eqref{3}`: `Papers.arxiv_1908_01027.ilwBoundarySecond`,
+  - Eq. (3.10): `Papers.arxiv_1908_01027.ilwBoundarySecond`,
     `Papers.arxiv_1908_01027.mulVec_ilwBoundarySecond`,
     `Papers.arxiv_1908_01027.eq_ilwBoundarySecond_of_mulVec_eq`,
     `Papers.arxiv_1908_01027.isBigO_ilwBoundarySecond_sub`.
 -/
 
-@[expose] public section
+public section
+
+namespace Papers.arxiv_1908_01027
 
 open Asymptotics Filter Matrix Topology
 open scoped NNReal
-
-namespace Papers.arxiv_1908_01027
 
 /-! ### Private Asymptotic and Perturbation Helpers -/
 
@@ -273,15 +273,24 @@ section HyperbolicSystem1D
 system with source term `∂_t U + ∂_x F(U) = Q(U)` on a spatial set `Ω : Set ℝ`. -/
 def IsHyperbolicSourceSolution1D {M : ℕ} (F Q : (Fin M → ℝ) → (Fin M → ℝ))
     (U : ℝ → ℝ → (Fin M → ℝ)) (Ω : Set ℝ) : Prop :=
-  ∀ t : ℝ, ∀ x ∈ Ω, deriv (fun τ ↦ U τ x) t + deriv (fun ξ ↦ F (U t ξ)) x = Q (U t x)
+  ∀ t : ℝ, ∀ x ∈ Ω,
+    DifferentiableAt ℝ (fun τ ↦ U τ x) t ∧
+      DifferentiableAt ℝ (fun ξ ↦ F (U t ξ)) x ∧
+      deriv (fun τ ↦ U τ x) t + deriv (fun ξ ↦ F (U t ξ)) x = Q (U t x)
 lemma isHyperbolicSourceSolution1D_def {M : ℕ} (F Q : (Fin M → ℝ) → (Fin M → ℝ))
     (U : ℝ → ℝ → (Fin M → ℝ)) (Ω : Set ℝ) :
     IsHyperbolicSourceSolution1D F Q U Ω =
-      ∀ t : ℝ, ∀ x ∈ Ω, deriv (fun τ ↦ U τ x) t + deriv (fun ξ ↦ F (U t ξ)) x = Q (U t x) := rfl
+      ∀ t : ℝ, ∀ x ∈ Ω,
+        DifferentiableAt ℝ (fun τ ↦ U τ x) t ∧
+          DifferentiableAt ℝ (fun ξ ↦ F (U t ξ)) x ∧
+          deriv (fun τ ↦ U τ x) t + deriv (fun ξ ↦ F (U t ξ)) x = Q (U t x) := by rfl
 @[simp, grind =] lemma isHyperbolicSourceSolution1D_iff {M : ℕ}
     {F Q : (Fin M → ℝ) → (Fin M → ℝ)} {U : ℝ → ℝ → (Fin M → ℝ)} {Ω : Set ℝ} :
     IsHyperbolicSourceSolution1D F Q U Ω ↔
-      ∀ t : ℝ, ∀ x ∈ Ω, deriv (fun τ ↦ U τ x) t + deriv (fun ξ ↦ F (U t ξ)) x = Q (U t x) := Iff.rfl
+      ∀ t : ℝ, ∀ x ∈ Ω,
+        DifferentiableAt ℝ (fun τ ↦ U τ x) t ∧
+          DifferentiableAt ℝ (fun ξ ↦ F (U t ξ)) x ∧
+          deriv (fun τ ↦ U τ x) t + deriv (fun ξ ↦ F (U t ξ)) x = Q (U t x) := by rfl
 
 /-- First-order spatial chain rule for a nonlinear flux `F`: if `F` is differentiable at `u x` and
 `u` is differentiable at `x`, then `deriv (F ∘ u) x = fderiv ℝ F (u x) (deriv u x)`. -/
@@ -297,7 +306,7 @@ theorem IsHyperbolicSourceSolution1D.deriv_time_add_fderiv_flux {M : ℕ}
     (hSol : IsHyperbolicSourceSolution1D F Q U Ω) {t x : ℝ} (hx : x ∈ Ω)
     (hF : DifferentiableAt ℝ F (U t x)) (hUx : DifferentiableAt ℝ (U t) x) :
     deriv (fun τ ↦ U τ x) t + fderiv ℝ F (U t x) (deriv (U t) x) = Q (U t x) := by
-  have hpde := hSol t x hx
+  have hpde := (hSol t x hx).2.2
   rwa [show (fun ξ ↦ F (U t ξ)) = F ∘ U t from rfl, deriv_flux_comp_eq hF hUx] at hpde
 
 /-- Second-order spatial chain rule for a `C^2` nonlinear flux `F` along a `C^2` spatial profile
@@ -345,13 +354,13 @@ lemma isIMEXHyperbolicStage1D_def {s M : ℕ} (T : IMEXButcherTableau s)
     (dt : ℝ) (Un : ℝ → (Fin M → ℝ)) (Ustage : Fin s → ℝ → (Fin M → ℝ)) :
     IsIMEXHyperbolicStage1D T dxOp F Q dt Un Ustage = ∀ i : Fin s, ∀ x : ℝ,
       Ustage i x = Un x - dt • ∑ j : Fin s, T.explicit.matrix i j • dxOp (F ∘ Ustage j) x +
-        dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage j x) := rfl
+        dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage j x) := by rfl
 @[simp, grind =] lemma isIMEXHyperbolicStage1D_iff {s M : ℕ} {T : IMEXButcherTableau s}
     {dxOp : (ℝ → (Fin M → ℝ)) → (ℝ → (Fin M → ℝ))} {F Q : (Fin M → ℝ) → (Fin M → ℝ)}
     {dt : ℝ} {Un : ℝ → (Fin M → ℝ)} {Ustage : Fin s → ℝ → (Fin M → ℝ)} :
     IsIMEXHyperbolicStage1D T dxOp F Q dt Un Ustage ↔ ∀ i : Fin s, ∀ x : ℝ,
       Ustage i x = Un x - dt • ∑ j : Fin s, T.explicit.matrix i j • dxOp (F ∘ Ustage j) x +
-        dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage j x) := Iff.rfl
+        dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage j x) := by rfl
 
 /-- Next-step profile `U^{n+1}` of the semi-discrete one-dimensional IMEX Runge–Kutta method. -/
 def imexHyperbolicStep1D {s M : ℕ} (T : IMEXButcherTableau s)
@@ -363,13 +372,13 @@ lemma imexHyperbolicStep1D_def {s M : ℕ} (T : IMEXButcherTableau s)
     (dxOp : (ℝ → (Fin M → ℝ)) → (ℝ → (Fin M → ℝ))) (F Q : (Fin M → ℝ) → (Fin M → ℝ)) (dt : ℝ) :
     imexHyperbolicStep1D T dxOp F Q dt = fun Un Ustage x ↦
       Un x - dt • ∑ i : Fin s, T.explicit.weights i • dxOp (F ∘ Ustage i) x +
-        dt • ∑ i : Fin s, T.implicit.weights i • Q (Ustage i x) := rfl
+        dt • ∑ i : Fin s, T.implicit.weights i • Q (Ustage i x) := by rfl
 @[simp, grind =] lemma imexHyperbolicStep1D_apply {s M : ℕ} (T : IMEXButcherTableau s)
     (dxOp : (ℝ → (Fin M → ℝ)) → (ℝ → (Fin M → ℝ))) (F Q : (Fin M → ℝ) → (Fin M → ℝ))
     (dt : ℝ) (Un : ℝ → (Fin M → ℝ)) (Ustage : Fin s → ℝ → (Fin M → ℝ)) (x : ℝ) :
     imexHyperbolicStep1D T dxOp F Q dt Un Ustage x =
       Un x - dt • ∑ i : Fin s, T.explicit.weights i • dxOp (F ∘ Ustage i) x +
-        dt • ∑ i : Fin s, T.implicit.weights i • Q (Ustage i x) := rfl
+        dt • ∑ i : Fin s, T.implicit.weights i • Q (Ustage i x) := by rfl
 
 private lemma sum_smul_eq_filter_lt_of_isExplicit {s : ℕ} {E : Type*} [AddCommMonoid E]
     [Module ℝ E] {T : ButcherTableau s} (hE : T.IsExplicit) (i : Fin s) (g : Fin s → E) :
@@ -478,9 +487,9 @@ section ILWBoundary1D
 /-- Local characteristic variable vector `V = L *ᵥ u` associated with left-eigenvector
 matrix `L`. -/
 def charVar1D {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ) (u : Fin M → ℝ) : Fin M → ℝ := L *ᵥ u
-lemma charVar1D_def {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ) : charVar1D L = L.mulVec := rfl
+lemma charVar1D_def {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ) : charVar1D L = L.mulVec := by rfl
 @[simp, grind =] lemma charVar1D_apply {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ) (u : Fin M → ℝ) :
-    charVar1D L u = L *ᵥ u := rfl
+    charVar1D L u = L *ᵥ u := by rfl
 
 /-- Zeroth-order boundary algebraic system pairing the `M - p` extrapolated outgoing characteristic
 modes `p ≤ m.1` with the `p` physical inflow boundary conditions `B U0 tn = 0`. -/
@@ -490,11 +499,11 @@ def IsILWBoundaryZero {M p : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
 lemma isILWBoundaryZero_def {M p : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
     (B : (Fin M → ℝ) → ℝ → (Fin p → ℝ)) (tn : ℝ) (Vstar0 U0 : Fin M → ℝ) :
     IsILWBoundaryZero L B tn Vstar0 U0 =
-      ((∀ m : Fin M, p ≤ m.1 → (L *ᵥ U0) m = Vstar0 m) ∧ B U0 tn = 0) := rfl
+      ((∀ m : Fin M, p ≤ m.1 → (L *ᵥ U0) m = Vstar0 m) ∧ B U0 tn = 0) := by rfl
 @[simp, grind =] lemma isILWBoundaryZero_iff {M p : ℕ} {L : Matrix (Fin M) (Fin M) ℝ}
     {B : (Fin M → ℝ) → ℝ → (Fin p → ℝ)} {tn : ℝ} {Vstar0 U0 : Fin M → ℝ} :
     IsILWBoundaryZero L B tn Vstar0 U0 ↔
-      (∀ m : Fin M, p ≤ m.1 → (L *ᵥ U0) m = Vstar0 m) ∧ B U0 tn = 0 := Iff.rfl
+      (∀ m : Fin M, p ≤ m.1 → (L *ᵥ U0) m = Vstar0 m) ∧ B U0 tn = 0 := by rfl
 
 /-- Exact consistency of `IsILWBoundaryZero`: any boundary state satisfying `B (U tn xb) tn = 0`
 solves `IsILWBoundaryZero` with exact characteristic vector `L *ᵥ U tn xb`. -/
@@ -508,9 +517,9 @@ inverse Lax–Wendroff boundary system. -/
 noncomputable def ilwBoundaryTimeRhs {M p : ℕ} (B : (Fin M → ℝ) → ℝ → (Fin p → ℝ))
     (U0 : Fin M → ℝ) (tn : ℝ) : Fin p → ℝ := -deriv (fun t ↦ B U0 t) tn
 lemma ilwBoundaryTimeRhs_def {M p : ℕ} (B : (Fin M → ℝ) → ℝ → (Fin p → ℝ)) :
-    ilwBoundaryTimeRhs B = fun U0 tn ↦ -deriv (fun t ↦ B U0 t) tn := rfl
+    ilwBoundaryTimeRhs B = fun U0 tn ↦ -deriv (fun t ↦ B U0 t) tn := by rfl
 @[simp, grind =] lemma ilwBoundaryTimeRhs_apply {M p : ℕ} (B : (Fin M → ℝ) → ℝ → (Fin p → ℝ))
-    (U0 : Fin M → ℝ) (tn : ℝ) : ilwBoundaryTimeRhs B U0 tn = -deriv (fun t ↦ B U0 t) tn := rfl
+    (U0 : Fin M → ℝ) (tn : ℝ) : ilwBoundaryTimeRhs B U0 tn = -deriv (fun t ↦ B U0 t) tn := by rfl
 
 /-- First-order inverse Lax–Wendroff boundary system for `U1 ≈ ∂_x U(t_n, x_b)`, combining
 extrapolated outgoing characteristic derivatives `(L *ᵥ U1)_m = V^{*(1)}_m` (`p ≤ m.1`) with the
@@ -527,14 +536,14 @@ lemma isILWBoundaryFirst_def {M p : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
     IsILWBoundaryFirst L F Q B tn U0 Vstar1 U1 =
       ((∀ m : Fin M, p ≤ m.1 → (L *ᵥ U1) m = Vstar1 m) ∧
         (fderiv ℝ (fun u ↦ B u tn) U0) ((fderiv ℝ F U0) U1) =
-          (fderiv ℝ (fun u ↦ B u tn) U0) (Q U0) - ilwBoundaryTimeRhs B U0 tn) := rfl
+          (fderiv ℝ (fun u ↦ B u tn) U0) (Q U0) - ilwBoundaryTimeRhs B U0 tn) := by rfl
 @[simp, grind =] lemma isILWBoundaryFirst_iff {M p : ℕ} {L : Matrix (Fin M) (Fin M) ℝ}
     {F Q : (Fin M → ℝ) → (Fin M → ℝ)} {B : (Fin M → ℝ) → ℝ → (Fin p → ℝ)}
     {tn : ℝ} {U0 Vstar1 U1 : Fin M → ℝ} :
     IsILWBoundaryFirst L F Q B tn U0 Vstar1 U1 ↔
       (∀ m : Fin M, p ≤ m.1 → (L *ᵥ U1) m = Vstar1 m) ∧
         (fderiv ℝ (fun u ↦ B u tn) U0) ((fderiv ℝ F U0) U1) =
-          (fderiv ℝ (fun u ↦ B u tn) U0) (Q U0) - ilwBoundaryTimeRhs B U0 tn := Iff.rfl
+          (fderiv ℝ (fun u ↦ B u tn) U0) (Q U0) - ilwBoundaryTimeRhs B U0 tn := by rfl
 
 /-- Differentiating the boundary condition `B (U t xb) t = 0` with respect to `t` yields
 `B_U(U(t_n, x_b), t_n) ∂_t U(t_n, x_b) = -∂_t B(U(t_n, x_b), t_n)`. -/
@@ -606,12 +615,12 @@ lemma ilwKreissLinearMap_def {M p : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
     (tn : ℝ) (U0 : Fin M → ℝ) :
     ilwKreissLinearMap L F B tn U0 = LinearMap.prod
       ((LinearMap.funLeft ℝ ℝ (Subtype.val : {m : Fin M // p ≤ m.1} → Fin M)).comp L.mulVecLin)
-      (((fderiv ℝ (fun v ↦ B v tn) U0).toLinearMap).comp ((fderiv ℝ F U0).toLinearMap)) := rfl
+      (((fderiv ℝ (fun v ↦ B v tn) U0).toLinearMap).comp ((fderiv ℝ F U0).toLinearMap)) := by rfl
 @[simp, grind =] lemma ilwKreissLinearMap_apply {M p : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
     (F : (Fin M → ℝ) → (Fin M → ℝ)) (B : (Fin M → ℝ) → ℝ → (Fin p → ℝ))
     (tn : ℝ) (U0 u : Fin M → ℝ) :
     ilwKreissLinearMap L F B tn U0 u =
-      (fun m ↦ (L *ᵥ u) m.1, (fderiv ℝ (fun v ↦ B v tn) U0) ((fderiv ℝ F U0) u)) := rfl
+      (fun m ↦ (L *ᵥ u) m.1, (fderiv ℝ (fun v ↦ B v tn) U0) ((fderiv ℝ F U0) u)) := by rfl
 
 /-- Linear-operator reformulation of `IsILWBoundaryFirst` via `ilwKreissLinearMap`. -/
 theorem isILWBoundaryFirst_iff_ilwKreissLinearMap {M p : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
@@ -760,9 +769,9 @@ characteristic second derivatives. -/
 noncomputable def ilwBoundarySecond {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
     (Vstar2 : Fin M → ℝ) : Fin M → ℝ := L⁻¹ *ᵥ Vstar2
 lemma ilwBoundarySecond_def {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ) :
-    ilwBoundarySecond L = L⁻¹.mulVec := rfl
+    ilwBoundarySecond L = L⁻¹.mulVec := by rfl
 @[simp, grind =] lemma ilwBoundarySecond_apply {M : ℕ} (L : Matrix (Fin M) (Fin M) ℝ)
-    (Vstar2 : Fin M → ℝ) : ilwBoundarySecond L Vstar2 = L⁻¹ *ᵥ Vstar2 := rfl
+    (Vstar2 : Fin M → ℝ) : ilwBoundarySecond L Vstar2 = L⁻¹ *ᵥ Vstar2 := by rfl
 
 /-- When `L` is nonsingular (`IsUnit L.det`), `ilwBoundarySecond L Vstar2` solves
 `L *ᵥ U2 = Vstar2`. -/
@@ -812,13 +821,13 @@ lemma isBoundaryIMEXStageVal_def {s M : ℕ} (T : IMEXButcherTableau s) (dt : �
     (Ustage0 Ustage1 : Fin s → (Fin M → ℝ)) (i : Fin s) :
     IsBoundaryIMEXStageVal T dt F Q U0 Ustage0 Ustage1 i = (Ustage0 i = U0 -
       dt • ∑ j : Fin s, T.explicit.matrix i j • (fderiv ℝ F (Ustage0 j)) (Ustage1 j) +
-      dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage0 j)) := rfl
+      dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage0 j)) := by rfl
 @[simp, grind =] lemma isBoundaryIMEXStageVal_iff {s M : ℕ} {T : IMEXButcherTableau s} {dt : ℝ}
     {F Q : (Fin M → ℝ) → (Fin M → ℝ)} {U0 : Fin M → ℝ}
     {Ustage0 Ustage1 : Fin s → (Fin M → ℝ)} {i : Fin s} :
     IsBoundaryIMEXStageVal T dt F Q U0 Ustage0 Ustage1 i ↔ Ustage0 i = U0 -
       dt • ∑ j : Fin s, T.explicit.matrix i j • (fderiv ℝ F (Ustage0 j)) (Ustage1 j) +
-      dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage0 j) := Iff.rfl
+      dt • ∑ j : Fin s, T.implicit.matrix i j • Q (Ustage0 j) := by rfl
 
 /-- General `s`-stage differentiated boundary equation at stage `i : Fin s` for the boundary first
 derivatives `Ustage1` from initial derivative `U1` and stage boundary approximations `Ustage0`,
@@ -838,7 +847,7 @@ lemma isBoundaryIMEXStageDeriv_def {s M : ℕ} (T : IMEXButcherTableau s) (dt : 
       dt • ∑ j : Fin s, T.explicit.matrix i j •
         (fderiv ℝ (fderiv ℝ F) (Ustage0 j) (Ustage1 j) (Ustage1 j) +
           (fderiv ℝ F (Ustage0 j)) (Ustage2 j)) +
-      dt • ∑ j : Fin s, T.implicit.matrix i j • (fderiv ℝ Q (Ustage0 j)) (Ustage1 j)) := rfl
+      dt • ∑ j : Fin s, T.implicit.matrix i j • (fderiv ℝ Q (Ustage0 j)) (Ustage1 j)) := by rfl
 @[simp, grind =] lemma isBoundaryIMEXStageDeriv_iff {s M : ℕ} {T : IMEXButcherTableau s} {dt : ℝ}
     {F Q : (Fin M → ℝ) → (Fin M → ℝ)} {U1 : Fin M → ℝ}
     {Ustage0 Ustage1 Ustage2 : Fin s → (Fin M → ℝ)} {i : Fin s} :
@@ -846,7 +855,7 @@ lemma isBoundaryIMEXStageDeriv_def {s M : ℕ} (T : IMEXButcherTableau s) (dt : 
       dt • ∑ j : Fin s, T.explicit.matrix i j •
         (fderiv ℝ (fderiv ℝ F) (Ustage0 j) (Ustage1 j) (Ustage1 j) +
           (fderiv ℝ F (Ustage0 j)) (Ustage2 j)) +
-      dt • ∑ j : Fin s, T.implicit.matrix i j • (fderiv ℝ Q (Ustage0 j)) (Ustage1 j) := Iff.rfl
+      dt • ∑ j : Fin s, T.implicit.matrix i j • (fderiv ℝ Q (Ustage0 j)) (Ustage1 j) := by rfl
 
 /-- Triangular decomposition of `IsBoundaryIMEXStageVal` for a DIRK–explicit IMEX Butcher tableau,
 isolating strictly earlier stages `j < i` and the diagonal implicit source evaluation `j = i`. -/
@@ -903,11 +912,11 @@ def IsFirstBoundaryStageVal {M : ℕ} (aTilde aImp dt : ℝ)
 lemma isFirstBoundaryStageVal_def {M : ℕ} (aTilde aImp dt : ℝ)
     (F Q : (Fin M → ℝ) → (Fin M → ℝ)) (U0 U1 Ustage0 : Fin M → ℝ) :
     IsFirstBoundaryStageVal aTilde aImp dt F Q U0 U1 Ustage0 =
-      (Ustage0 = U0 - (aTilde * dt) • (fderiv ℝ F U0) U1 + (dt * aImp) • Q Ustage0) := rfl
+      (Ustage0 = U0 - (aTilde * dt) • (fderiv ℝ F U0) U1 + (dt * aImp) • Q Ustage0) := by rfl
 @[simp, grind =] lemma isFirstBoundaryStageVal_iff {M : ℕ} {aTilde aImp dt : ℝ}
     {F Q : (Fin M → ℝ) → (Fin M → ℝ)} {U0 U1 Ustage0 : Fin M → ℝ} :
     IsFirstBoundaryStageVal aTilde aImp dt F Q U0 U1 Ustage0 ↔
-      Ustage0 = U0 - (aTilde * dt) • (fderiv ℝ F U0) U1 + (dt * aImp) • Q Ustage0 := Iff.rfl
+      Ustage0 = U0 - (aTilde * dt) • (fderiv ℝ F U0) U1 + (dt * aImp) • Q Ustage0 := by rfl
 
 /-- Differentiated first-stage boundary linear equation for `U^{(1),(1)} ≈ ∂_x U^{(1)}(x_b)`. -/
 def IsFirstBoundaryStageDeriv {M : ℕ} (aTilde aImp dt : ℝ)
@@ -919,12 +928,12 @@ lemma isFirstBoundaryStageDeriv_def {M : ℕ} (aTilde aImp dt : ℝ)
     (F Q : (Fin M → ℝ) → (Fin M → ℝ)) (U0 U1 U2 Ustage0 Ustage1 : Fin M → ℝ) :
     IsFirstBoundaryStageDeriv aTilde aImp dt F Q U0 U1 U2 Ustage0 Ustage1 = (Ustage1 = U1 -
       (aTilde * dt) • (fderiv ℝ (fderiv ℝ F) U0 U1 U1 + (fderiv ℝ F U0) U2) +
-      (dt * aImp) • (fderiv ℝ Q Ustage0) Ustage1) := rfl
+      (dt * aImp) • (fderiv ℝ Q Ustage0) Ustage1) := by rfl
 @[simp, grind =] lemma isFirstBoundaryStageDeriv_iff {M : ℕ} {aTilde aImp dt : ℝ}
     {F Q : (Fin M → ℝ) → (Fin M → ℝ)} {U0 U1 U2 Ustage0 Ustage1 : Fin M → ℝ} :
     IsFirstBoundaryStageDeriv aTilde aImp dt F Q U0 U1 U2 Ustage0 Ustage1 ↔ Ustage1 = U1 -
       (aTilde * dt) • (fderiv ℝ (fderiv ℝ F) U0 U1 U1 + (fderiv ℝ F U0) U2) +
-      (dt * aImp) • (fderiv ℝ Q Ustage0) Ustage1 := Iff.rfl
+      (dt * aImp) • (fderiv ℝ Q Ustage0) Ustage1 := by rfl
 
 /-- Stage-`1` bridge for `ars443Tableau`: when stage `0` carries `(U0, U1)`, the general boundary
 equation `IsBoundaryIMEXStageVal ars443Tableau` at `1 : Fin 5` reduces to
@@ -1286,9 +1295,9 @@ evaluating third-order ghost-point approximations near `xb`. -/
 noncomputable def boundaryTaylor2 {M : ℕ} (xb : ℝ) (U0 U1 U2 : Fin M → ℝ) (x : ℝ) : Fin M → ℝ :=
   U0 + (x - xb) • U1 + ((x - xb) ^ 2 / 2) • U2
 lemma boundaryTaylor2_def {M : ℕ} (xb : ℝ) (U0 U1 U2 : Fin M → ℝ) :
-    boundaryTaylor2 xb U0 U1 U2 = fun x ↦ U0 + (x - xb) • U1 + ((x - xb) ^ 2 / 2) • U2 := rfl
+    boundaryTaylor2 xb U0 U1 U2 = fun x ↦ U0 + (x - xb) • U1 + ((x - xb) ^ 2 / 2) • U2 := by rfl
 @[simp, grind =] lemma boundaryTaylor2_apply {M : ℕ} (xb : ℝ) (U0 U1 U2 : Fin M → ℝ) (x : ℝ) :
-    boundaryTaylor2 xb U0 U1 U2 x = U0 + (x - xb) • U1 + ((x - xb) ^ 2 / 2) • U2 := rfl
+    boundaryTaylor2 xb U0 U1 U2 x = U0 + (x - xb) • U1 + ((x - xb) ^ 2 / 2) • U2 := by rfl
 
 /-- **Third-order `O(dx ^ 3)` accuracy of the ghost-point Taylor reconstruction**: if `u` is `C^3`,
 `xj dx - xb = O(dx)`, `U0 dx - u xb = O(dx ^ 3)`, `U1 dx - deriv u xb = O(dx ^ 2)`, and
@@ -1347,46 +1356,47 @@ section RelaxationBenchmark1D
 
 /-- Acoustic flux `F(u, v) = (v, u)` for the two-component linear hyperbolic relaxation system. -/
 def relaxationFlux1D (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![u 1, u 0]
-lemma relaxationFlux1D_def : relaxationFlux1D = fun u : Fin 2 → ℝ ↦ ![u 1, u 0] := rfl
+lemma relaxationFlux1D_def : relaxationFlux1D = fun u : Fin 2 → ℝ ↦ ![u 1, u 0] := by rfl
 @[simp, grind =] lemma relaxationFlux1D_apply (u : Fin 2 → ℝ) :
-    relaxationFlux1D u = ![u 1, u 0] := rfl
+    relaxationFlux1D u = ![u 1, u 0] := by rfl
 
 /-- Stiff relaxation source `Q_ε(u, v) = (0, -(1 / ε) (u + v))` for `M = 2`. -/
 noncomputable def relaxationSource1D (ε : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![0, -(1 / ε) * (u 0 + u 1)]
 lemma relaxationSource1D_def (ε : ℝ) :
-    relaxationSource1D ε = fun u : Fin 2 → ℝ ↦ ![0, -(1 / ε) * (u 0 + u 1)] := rfl
+    relaxationSource1D ε = fun u : Fin 2 → ℝ ↦ ![0, -(1 / ε) * (u 0 + u 1)] := by rfl
 @[simp, grind =] lemma relaxationSource1D_apply (ε : ℝ) (u : Fin 2 → ℝ) :
-    relaxationSource1D ε u = ![0, -(1 / ε) * (u 0 + u 1)] := rfl
+    relaxationSource1D ε u = ![0, -(1 / ε) * (u 0 + u 1)] := by rfl
 
 /-- Smooth equilibrium analytical solution `U(t, x) = (exp(t + x), -exp(t + x))`. -/
 noncomputable def relaxationSol1D (t x : ℝ) : Fin 2 → ℝ := ![Real.exp (t + x), -Real.exp (t + x)]
 lemma relaxationSol1D_def :
-    relaxationSol1D = fun t x : ℝ ↦ ![Real.exp (t + x), -Real.exp (t + x)] := rfl
+    relaxationSol1D = fun t x : ℝ ↦ ![Real.exp (t + x), -Real.exp (t + x)] := by rfl
 @[simp, grind =] lemma relaxationSol1D_apply (t x : ℝ) :
-    relaxationSol1D t x = ![Real.exp (t + x), -Real.exp (t + x)] := rfl
+    relaxationSol1D t x = ![Real.exp (t + x), -Real.exp (t + x)] := by rfl
 
 /-- Left-boundary inflow condition `B(u, t) = (u_0 - exp t)` at `x_b = 0` (`p = 1`). -/
 noncomputable def relaxationInflowBC1D (u : Fin 2 → ℝ) (t : ℝ) : Fin 1 → ℝ := ![u 0 - Real.exp t]
 lemma relaxationInflowBC1D_def :
-    relaxationInflowBC1D = fun (u : Fin 2 → ℝ) (t : ℝ) ↦ ![u 0 - Real.exp t] := rfl
+    relaxationInflowBC1D = fun (u : Fin 2 → ℝ) (t : ℝ) ↦ ![u 0 - Real.exp t] := by rfl
 @[simp, grind =] lemma relaxationInflowBC1D_apply (u : Fin 2 → ℝ) (t : ℝ) :
-    relaxationInflowBC1D u t = ![u 0 - Real.exp t] := rfl
+    relaxationInflowBC1D u t = ![u 0 - Real.exp t] := by rfl
 
 /-- Left-eigenvector matrix `L = [[1, 1], [1, -1]]` diagonalizing the relaxation flux Jacobian into
 incoming (`λ_0 = 1`) and outgoing (`λ_1 = -1`) characteristic modes at `x_b = 0`. -/
 def relaxationLeftEig1D : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i.1 = 1 ∧ j.1 = 1 then -1 else 1
 lemma relaxationLeftEig1D_def :
-    relaxationLeftEig1D = Matrix.of fun i j : Fin 2 ↦ if i.1 = 1 ∧ j.1 = 1 then -1 else 1 := rfl
+    relaxationLeftEig1D = Matrix.of fun i j : Fin 2 ↦ if i.1 = 1 ∧ j.1 = 1 then -1 else 1 := by rfl
 @[simp, grind =] lemma relaxationLeftEig1D_apply (i j : Fin 2) :
-    relaxationLeftEig1D i j = if i.1 = 1 ∧ j.1 = 1 then -1 else 1 := rfl
+    relaxationLeftEig1D i j = if i.1 = 1 ∧ j.1 = 1 then -1 else 1 := by rfl
 
 /-- `relaxationSol1D` solves the two-component hyperbolic relaxation balance law on `Set.univ` and
-satisfies `relaxationInflowBC1D` at `x_b = 0` for every relaxation parameter `ε : ℝ`. -/
-theorem isHyperbolicSourceSolution1D_relaxation (ε : ℝ) :
+satisfies `relaxationInflowBC1D` at `x_b = 0` for every positive relaxation parameter `0 < ε`. -/
+theorem isHyperbolicSourceSolution1D_relaxation {ε : ℝ} (hε : 0 < ε) :
     IsHyperbolicSourceSolution1D relaxationFlux1D (relaxationSource1D ε) relaxationSol1D Set.univ ∧
       ∀ t : ℝ, relaxationInflowBC1D (relaxationSol1D t 0) t = 0 := by
+  have hε_ne : ε ≠ 0 := hε.ne'
   refine ⟨fun t x _ ↦ ?_, fun t ↦ ?_⟩
   · have ht0 : HasDerivAt (fun τ ↦ Real.exp (τ + x)) (Real.exp (t + x)) t := by
       have h := (Real.hasDerivAt_exp (t + x)).comp t ((hasDerivAt_id' t).add_const x)
@@ -1406,6 +1416,7 @@ theorem isHyperbolicSourceSolution1D_relaxation (ε : ℝ) :
       intro m; fin_cases m
       · exact hx0.neg
       · exact hx0
+    refine ⟨hdt.differentiableAt, hdx.differentiableAt, ?_⟩
     rw [hdt.deriv, hdx.deriv]
     ext m; fin_cases m <;> simp [relaxationSource1D_apply, relaxationSol1D_apply]
   · ext m; fin_cases m; simp [relaxationInflowBC1D_apply, relaxationSol1D_apply]

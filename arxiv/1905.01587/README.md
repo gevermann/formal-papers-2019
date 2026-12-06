@@ -52,13 +52,21 @@ to the compiled numbering of `arXiv:1905.01587v1`.
 - **Source location**: Section 3.1, Lemma 3.2, `arXiv:1905.01587v1`.
 - **Note**: Lemma 3.2 states informally (citing Schmid 2010 and Drmač et al. 2018) that DMD
   minimizes the $m$-step trajectory discrepancy $\|\mathbf{u}^m - \mathbf{u}_{\mathrm{DMD}}^m\|_2$.
-  The standard algebraic optimality property of exact DMD is one-step Frobenius snapshot residual
-  minimization over linear transition operators.
+  The standard algebraic optimality property of DMD is one-step Frobenius snapshot residual
+  minimization: over all linear operators for an exact compact SVD, and over POD-subspace
+  operators ($\mathbf{B}\mathbf{U}\mathbf{U}^* = \mathbf{B}$), truncated approximants
+  $\mathbf{X}_r = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^*$, and reduced $r \times r$
+  projected coordinates $\mathbf{U}^*\mathbf{X}$ for a rank-truncated SVD ($r \le \mathrm{rank}(\mathbf{X})$).
 - **Formalized statement**: Under an exact compact SVD $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^*$,
   `Papers.arxiv_1905_01587.frobenius_norm_dmdApproxOp_mul_sub_le` in
   [`DmdAlgorithm.lean`](Papers/arxiv_1905_01587/DmdAlgorithm.lean) proves
   $\|\mathbf{A}_{\mathrm{DMD}}\mathbf{X} - \mathbf{X}'\|_F \le \|\mathbf{B}\mathbf{X} - \mathbf{X}'\|_F$
-  for every matrix $\mathbf{B}$.
+  for every matrix $\mathbf{B}$. For rank-truncated SVD factors ($r \le \mathrm{rank}(\mathbf{X})$,
+  $\mathbf{U}^*\mathbf{X} = \boldsymbol{\Sigma}\mathbf{V}^*$),
+  `frobenius_norm_dmdApproxOp_mul_sub_le_truncApprox`,
+  `frobenius_norm_dmdApproxOp_mul_sub_le_of_proj`, and
+  `frobenius_norm_dmdReducedMatrix_mul_sub_le` (plus the `HasDmdFactorization` corollaries and
+  `hasDmdFactorization_trunc_fin_two_witness`) establish the sharp truncated-SVD optimality bounds.
 
 ---
 
@@ -226,13 +234,13 @@ All declarations below reside in `namespace Papers.arxiv_1905_01587`.
 | Paper Item (`arXiv:1905.01587v1`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Sec. 2.1, Eqs. `(2.4)`–`(2.6)` | `DmdAlgorithm.lean` | `linearInhomTrajectory`, `linearHomTrajectory`, `snapshotMatrix`, `shiftedSnapshotMatrix` |
-| Sec. 2.1, Alg. 1, Eqs. `(2.7)` & `(3.6)` | `DmdAlgorithm.lean` | `HasDmdFactorization`, `dmdReducedMatrix`, `dmdModes`, `dmdApproxOp`, `dmdPredict`, `dmdPredict_succ_of_leftInverse`, `frobenius_norm_dmdApproxOp_mul_sub_le`, `HasDmdFactorization.mul_modes_eq_of_invariant` |
+| Sec. 2.1, Alg. 1, Eqs. `(2.7)` & `(3.6)` | `DmdAlgorithm.lean` | `HasDmdFactorization`, `dmdReducedMatrix`, `dmdModes`, `dmdApproxOp`, `dmdPredict`, `dmdPredict_succ_of_leftInverse`, `HasDmdFactorization.mul_modes_eq_of_invariant`, `hasDmdFactorization_fin_two_witness`, `hasDmdFactorization_trunc_fin_two_witness` |
 | Sec. 2.2, Def. 2.1, Eqs. `(2.8)`–`(2.12)` | `KoopmanObservables.lean` | `flowTrajectory`, `discreteKoopmanOp_eval_flowTrajectory`, `discreteKoopmanOp_iterate_eval_flowTrajectory` |
 | Sec. 2.2, Assump. 2.1, Eq. `(2.13)` | `KoopmanObservables.lean` | `IsKoopmanInvariantSpan`, `HasKoopmanMatrix`, `IsKoopmanInvariantSpan.exists_hasKoopmanMatrix`, `HasKoopmanMatrix.eval_flowTrajectory` |
 | Sec. 2.2, Alg. 2, Eqs. `(2.14)`–`(2.16)` | `DmdAlgorithm.lean` | `observableSnapshotMatrix`, `shiftedObservableSnapshotMatrix`, `dmdPredictState`, `dmdPredictState_eq_of_exact_linear` |
 | Sec. 3.1, Assump. 3.1, Eq. `(3.1)` | `TruncationError.lean` | `SatisfiesSpectralRadiusLeOne`, `SatisfiesRealSpectralRadiusLeOne`, `l2_opNorm_le_one_of_isStarNormal_of_spectral` |
 | Sec. 3.1, Lemma 3.1, Eqs. `(3.2)`–`(3.5)` | `TruncationError.lean` | `norm_linearInhomTrajectory_succ_le`, `norm_linearInhomTrajectory_le_convex_interp`, `nonnormal_assumption31_norm_growth_counterexample` |
-| Sec. 3.1, Lemma 3.2 | `DmdAlgorithm.lean` | `frobenius_norm_dmdApproxOp_mul_sub_le` |
+| Sec. 3.1, Lemma 3.2 | `DmdAlgorithm.lean` | `frobenius_norm_dmdApproxOp_mul_sub_le`, `frobenius_norm_dmdApproxOp_mul_sub_le_truncApprox`, `frobenius_norm_dmdApproxOp_mul_sub_le_of_proj`, `frobenius_norm_dmdReducedMatrix_mul_sub_le` |
 | Sec. 3.2, Theorem 3.1, Eqs. `(3.7)`–`(3.10)` | `TruncationError.lean` | `dmdBMatrix`, `dmdLocalTruncationError`, `norm_dmdLocalTruncationError_le`, `norm_dmdLocalTruncationError_le_inhom` |
 | Sec. 3.2, Remark 3.1, Eq. `(3.11)` | `TruncationError.lean` | `opNorm_sub_eq_zero_of_mul_modes`, `frobenius_norm_ne_l2_opNorm_counterexample` |
 | Sec. 3.2, Theorem 3.2, Eqs. `(3.12)`–`(3.15)` | `TruncationError.lean` | `dmdGlobalError`, `dmdGlobalError_eq_sum_of_lt`, `norm_dmdGlobalError_le_sharp_op`, `norm_dmdGlobalError_le_sharp_frobenius`, `norm_dmdGlobalError_order_dt_pred`, `theorem32_unit_col_zero_matrix_counterexample`, `theorem32_scaled_symmetric_counterexample`, `proof_eq315_rank_deficient_counterexample` |

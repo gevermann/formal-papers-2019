@@ -22,14 +22,14 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 import TauCeti.Analysis.Matrix.Sqrt
 
 /-!
-# Matrix sum factorization (`lem:matrix-sum`) and real dimension of Hermitian matrices
+# Matrix sum factorization (Lemma 2) and real dimension of Hermitian matrices
 
-This module formalizes **Lemma 2 (`lem:matrix-sum`)** of Leung, Winter, and Yu
+This module formalizes **Lemma 2** (`main.tex:494-517`) of Leung, Winter, and Yu
 (`arXiv:1904.10985`), together with a counterexample and sharp dimensional characterization,
 low-rank isometric factorization, and the real dimensions of Hermitian and trace-one Hermitian
 matrix spaces.
 
-## Formalization notes on Lemma 2 (`lem:matrix-sum`)
+## Formalization notes on Lemma 2 (`main.tex:494-517`)
 
 The source statement asks for matrices `C` of the same size as `X : Matrix m₁ n ℂ` and `D` of the
 same size as `Y : Matrix m₂ n ℂ` such that `C * √(Xᴴ X + Yᴴ Y) = X`, `D * √(Xᴴ X + Yᴴ Y) = Y`,
@@ -168,7 +168,7 @@ theorem exists_rank_isometry_factorization {m n : Type*} [Fintype m] [Fintype n]
 
 end GramFactorization
 
-/-! ### 2. Lemma 2 (`lem:matrix-sum`): sharp version, counterexample, and support version -/
+/-! ### 2. Lemma 2: sharp version, counterexample, and support version -/
 
 section MatrixSum
 
@@ -182,8 +182,8 @@ private theorem sumElim_conjTranspose_mul_self {m₁ m₂ n : Type*}
     Fintype.sum_sum_type]
   rfl
 
-/-- **Lemma 2 (`lem:matrix-sum`, sharp repaired form)**: for any matrices `X : Matrix m₁ n ℂ` and
-`Y : Matrix m₂ n ℂ` of the same width `|n|` with `|n| ≤ |m₁| + |m₂|`, there exist
+/-- **Lemma 2 (`main.tex:494-517`, sharp repaired form)**: for any matrices `X : Matrix m₁ n ℂ`
+and `Y : Matrix m₂ n ℂ` of the same width `|n|` with `|n| ≤ |m₁| + |m₂|`, there exist
 `C : Matrix m₁ n ℂ` and `D : Matrix m₂ n ℂ` such that `C * √(Xᴴ X + Yᴴ Y) = X`,
 `D * √(Xᴴ X + Yᴴ Y) = Y`, and `Cᴴ C + Dᴴ D = 1`. -/
 theorem matrix_sum_factorization {m₁ m₂ n : Type*}
@@ -221,7 +221,7 @@ theorem matrix_sum_factorization {m₁ m₂ n : Type*}
   · rw [← sumElim_conjTranspose_mul_self C D, ← hV_eq]
     exact hV_iso
 
-/-- Square-matrix specialization of Lemma 2 (`lem:matrix-sum`): holds unconditionally for all
+/-- Square-matrix specialization of Lemma 2 (`main.tex:494-517`): holds unconditionally for all
 `X Y : Matrix n n ℂ`. -/
 theorem matrix_sum_square {n : Type*} [Fintype n] [DecidableEq n]
     (X Y : Matrix n n ℂ) :
@@ -231,7 +231,7 @@ theorem matrix_sum_square {n : Type*} [Fintype n] [DecidableEq n]
       Cᴴ * C + Dᴴ * D = 1 :=
   matrix_sum_factorization X Y (Nat.le_add_right _ _)
 
-/-- Necessary condition for Lemma 2 (`lem:matrix-sum`): if `C : Matrix m₁ n ℂ` and
+/-- Necessary condition for Lemma 2 (`main.tex:494-517`): if `C : Matrix m₁ n ℂ` and
 `D : Matrix m₂ n ℂ` satisfy `Cᴴ * C + Dᴴ * D = 1`, then `|n| ≤ |m₁| + |m₂|`. -/
 theorem matrix_sum_card_le_of_isometry {m₁ m₂ n : Type*}
     [Fintype m₁] [Fintype m₂] [Fintype n] [DecidableEq n]
@@ -248,7 +248,8 @@ theorem matrix_sum_card_le_of_isometry {m₁ m₂ n : Type*}
   have hle := LinearMap.finrank_le_finrank_of_injective hinj
   simpa only [Module.finrank_pi, Fintype.card_sum] using hle
 
-/-- Exact necessary-and-sufficient dimensional characterization of Lemma 2 (`lem:matrix-sum`). -/
+/-- Exact necessary-and-sufficient dimensional characterization of Lemma 2
+(`main.tex:494-517`). -/
 theorem matrix_sum_iff_card_le (m₁ m₂ n : Type*) [Fintype m₁] [Fintype m₂] [Fintype n]
     [DecidableEq n] :
     (∀ (X : Matrix m₁ n ℂ) (Y : Matrix m₂ n ℂ),
@@ -262,7 +263,7 @@ theorem matrix_sum_iff_card_le (m₁ m₂ n : Type*) [Fintype m₁] [Fintype m�
     exact matrix_sum_card_le_of_isometry hCD,
    fun hdim X Y => matrix_sum_factorization X Y hdim⟩
 
-/-- **Counterexample to the unconditioned statement of Lemma 2 (`lem:matrix-sum`)**:
+/-- **Counterexample to the unconditioned statement of Lemma 2 (`main.tex:494-517`)**:
 for `X = 0` and `Y = 0` of size `1 × 3`, there exist no `1 × 3` matrices `C, D` satisfying
 `Cᴴ * C + Dᴴ * D = 1` (since `3 > 1 + 1`). -/
 theorem matrix_sum_counterexample :
@@ -276,8 +277,8 @@ theorem matrix_sum_counterexample :
   have hle := matrix_sum_card_le_of_isometry hCD
   simp at hle
 
-/-- **Support-restricted Lemma 2 (`lem:matrix-sum`)**: for ANY matrices `X : Matrix m₁ n ℂ` and
-`Y : Matrix m₂ n ℂ` (with no dimension restriction on `m₁, m₂, n`), there exist an intermediate
+/-- **Support-restricted Lemma 2 (`main.tex:494-517`)**: for ANY matrices `X : Matrix m₁ n ℂ`
+and `Y : Matrix m₂ n ℂ` (with no dimension restriction on `m₁, m₂, n`), there exist an intermediate
 dimension `r ≤ min |n| (|m₁| + |m₂|)`, a matrix `B : Matrix (Fin r) n ℂ` with
 `Bᴴ * B = Xᴴ * X + Yᴴ * Y`, and a binary measurement `(C, D)` on `ℂ^r` satisfying
 `C * B = X`, `D * B = Y`, and `Cᴴ * C + Dᴴ * D = 1`. -/

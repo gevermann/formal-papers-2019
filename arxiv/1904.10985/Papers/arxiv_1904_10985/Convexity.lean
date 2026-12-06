@@ -31,16 +31,16 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 This module establishes the finite-dimensional convex-analytic results used in both compression
 methods of Leung, Winter, and Yu (`arXiv:1904.10985`):
 
-- **Lemma 3 (`lem:ct`)**: Carathéodory's theorem in finite-dimensional real vector spaces,
+- **Lemma 3** (`main.tex:652-657`): Carathéodory's theorem in finite-dimensional real vector spaces,
   affine subspaces, and `ℝ^n` (`caratheodory_finrank`, `caratheodory_affineSubspace`,
   `caratheodory_rn`).
 - **Barycentre hull theorems** (`mem_convexHull_of_integral`, `mem_convexHull_of_hasSum`):
   the Bochner integral or convergent countable convex combination of points in a subset `S` of a
   finite-dimensional space lies in `convexHull ℝ S`.
-- **Corollary 5 (`ct2`)**: Improved Carathéodory's theorem characterizing the set `P(H; v)` of
-  probability distributions with fixed barycentre `v`, in both the finite-index setting
-  (`barycentreDistSet`) and the bounded `ℓ¹` setting (`barycentreL1Set`): closedness, convexity,
-  and the support cardinality bound `≤ dim + 1` for extreme points.
+- **Corollary 5** (`main.tex:757-803`): Improved Carathéodory's theorem characterizing the set
+  `P(H; v)` of probability distributions with fixed barycentre `v`, in both the finite-index
+  setting (`barycentreDistSet`) and the bounded `ℓ¹` setting (`barycentreL1Set`): closedness,
+  convexity, and the support cardinality bound `≤ dim + 1` for extreme points.
 - **Finite-dimensional Minkowski–Carathéodory theorem** (`convexHull_extremePoints_eq`):
   every compact convex subset of a finite-dimensional real normed space is the convex hull of its
   extreme points.
@@ -53,7 +53,7 @@ namespace Papers.arxiv_1904_10985
 open scoped BigOperators Topology NNReal ENNReal Pointwise
 open Set Finset MeasureTheory
 
-/-! ### 1. Carathéodory's theorem (`lem:ct`) -/
+/-! ### 1. Carathéodory's theorem (Lemma 3) -/
 
 section Caratheodory
 
@@ -74,9 +74,9 @@ private theorem direction_top_eq_top :
   rw [← AffineSubspace.vadd_mem_iff_mem_direction _ (AffineSubspace.mem_top ℝ E (0 : E))]
   exact AffineSubspace.mem_top ℝ E _
 
-/-- **Carathéodory's theorem in an affine subspace**: if `H ⊆ A` where `A` is an affine subspace
-with finite-dimensional direction of dimension `d`, then any `x ∈ convexHull ℝ H` is a convex
-combination of at most `d + 1` elements of `H`. -/
+/-- **Lemma 3 (`main.tex:652-657`, Carathéodory's theorem in an affine subspace)**: if `H ⊆ A`
+where `A` is an affine subspace with finite-dimensional direction of dimension `d`, then any
+`x ∈ convexHull ℝ H` is a convex combination of at most `d + 1` elements of `H`. -/
 theorem caratheodory_affineSubspace {H : Set E} {A : AffineSubspace ℝ E}
     [FiniteDimensional ℝ A.direction] (hHA : H ⊆ (A : Set E)) {x : E}
     (hx : x ∈ convexHull ℝ H) :
@@ -124,8 +124,9 @@ theorem caratheodory_affineSubspace {H : Set E} {A : AffineSubspace ℝ E}
       intro h0
       exact hy (by rw [h0, zero_smul])
 
-/-- **Carathéodory's theorem in a finite-dimensional real vector space**: any `x ∈ convexHull ℝ H`
-is a strictly positive convex combination of at most `Module.finrank ℝ E + 1` elements of `H`. -/
+/-- **Lemma 3 (`main.tex:652-657`, Carathéodory's theorem in a finite-dimensional real vector
+space)**: any `x ∈ convexHull ℝ H` is a strictly positive convex combination of at most
+`Module.finrank ℝ E + 1` elements of `H`. -/
 theorem caratheodory_finrank [FiniteDimensional ℝ E] {H : Set E} {x : E}
     (hx : x ∈ convexHull ℝ H) :
     ∃ (s : Finset E) (w : E → ℝ),
@@ -139,7 +140,7 @@ theorem caratheodory_finrank [FiniteDimensional ℝ E] {H : Set E} {x : E}
   refine ⟨s, w, hsH, ?_, hwpos, hw1, hwx⟩
   rwa [direction_top_eq_top, finrank_top] at hcard
 
-/-- **Lemma 3 (`lem:ct`, Carathéodory's Theorem in `ℝ^n`)**: for `H ⊆ (Fin n → ℝ)` and
+/-- **Lemma 3 (`main.tex:652-657`, Carathéodory's Theorem in `ℝ^n`)**: for `H ⊆ (Fin n → ℝ)` and
 `x ∈ convexHull ℝ H`, `x` is a convex combination of at most `n + 1` elements of `H`. -/
 theorem caratheodory_rn {n : ℕ} {H : Set (Fin n → ℝ)} {x : Fin n → ℝ}
     (hx : x ∈ convexHull ℝ H) :
@@ -503,7 +504,7 @@ theorem mem_convexHull_of_hasSum {ι : Type*} {v : ι → E} {p : ι → ℝ} {x
 
 end BarycentreHull
 
-/-! ### 3. Improved Carathéodory's theorem (`ct2`, Corollary 5) -/
+/-! ### 3. Improved Carathéodory's theorem (Corollary 5) -/
 
 section ImprovedCaratheodory
 
@@ -518,7 +519,7 @@ theorem mem_barycentreDistSet_iff {ι : Type*} [Fintype ι] {v : ι → E} {x : 
     p ∈ barycentreDistSet v x ↔ (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ ∑ i, p i • v i = x :=
   Iff.rfl
 
-/-- `P(H; v)` is closed (finite-index case of Corollary 5 `ct2`). -/
+/-- `P(H; v)` is closed (finite-index case of Corollary 5, `main.tex:757-803`). -/
 theorem isClosed_barycentreDistSet {ι : Type*} [Fintype ι] (v : ι → E) (x : E) :
     IsClosed (barycentreDistSet v x) := by
   have h1 : IsClosed {p : ι → ℝ | ∀ i, 0 ≤ p i} := by
@@ -540,7 +541,7 @@ theorem isCompact_barycentreDistSet {ι : Type*} [Fintype ι] (v : ι → E) (x 
   calc p i ≤ ∑ j, p j := Finset.single_le_sum (fun j _ => hp.1 j) (Finset.mem_univ i)
     _ = 1 := hp.2.1
 
-/-- `P(H; v)` is convex (finite-index case of Corollary 5 `ct2`). -/
+/-- `P(H; v)` is convex (finite-index case of Corollary 5, `main.tex:757-803`). -/
 theorem convex_barycentreDistSet {ι : Type*} [Fintype ι] (v : ι → E) (x : E) :
     Convex ℝ (barycentreDistSet v x) := by
   intro p hp q hq a b ha hb hab
@@ -555,7 +556,7 @@ theorem convex_barycentreDistSet {ι : Type*} [Fintype ι] (v : ι → E) (x : E
       _ = (a + b) • x := by rw [hp.2.2, hq.2.2, add_smul]
       _ = x := by rw [hab, one_smul]
 
-/-- **Corollary 5 (`ct2`, Improved Carathéodory's Theorem — affine-subspace form)**:
+/-- **Corollary 5 (`main.tex:757-803`, Improved Carathéodory's Theorem — affine-subspace form)**:
 if `v i ∈ A` for an affine subspace `A` of finite dimension `d`, then every extreme point `q` of
 `barycentreDistSet v x` has support cardinality at most `d + 1`. -/
 theorem card_support_le_of_mem_extremePoints_barycentreDistSet_affineSubspace
@@ -683,7 +684,7 @@ theorem card_support_le_of_mem_extremePoints_barycentreDistSet_affineSubspace
     ring
   exact hr_ne_q (hq.2 hr_mem hr'_mem hseg)
 
-/-- **Corollary 5 (`ct2`, Improved Carathéodory's Theorem in finite-dimensional `E`)**:
+/-- **Corollary 5 (`main.tex:757-803`, Improved Carathéodory's Theorem in finite-dimensional `E`)**:
 every extreme point of `barycentreDistSet v x` has support cardinality at most
 `Module.finrank ℝ E + 1`. -/
 theorem card_support_le_of_mem_extremePoints_barycentreDistSet
@@ -694,7 +695,7 @@ theorem card_support_le_of_mem_extremePoints_barycentreDistSet
     (A := (⊤ : AffineSubspace ℝ E)) (fun _ => trivial) hq
   rwa [direction_top_eq_top, finrank_top] at h
 
-/-- **Corollary 5 (`ct2`, Improved Carathéodory's Theorem in `ℝ^n`)**:
+/-- **Corollary 5 (`main.tex:757-803`, Improved Carathéodory's Theorem in `ℝ^n`)**:
 the set `P(H; v)` of probability distributions on a finite family `v : ι → (Fin n → ℝ)` with
 barycentre `x` is closed and convex, and every extreme point has support cardinality at most
 `n + 1`. -/
@@ -815,7 +816,7 @@ theorem isClosed_barycentreL1Set [CompleteSpace E] {ι : Type*} {v : ι → E} {
   rw [heq]
   exact h1.inter (h2.inter h3)
 
-/-- **Corollary 5 (`ct2`, arbitrary-index `ℓ¹` extreme-point support bound)**:
+/-- **Corollary 5 (`main.tex:757-803`, arbitrary-index `ℓ¹` extreme-point support bound)**:
 for any family `v : ι → E` into an affine subspace `A` of finite dimension `d`, every extreme
 point `q` of `barycentreL1Set v x` has finite support of cardinality at most `d + 1`. -/
 theorem ncard_support_le_of_mem_extremePoints_barycentreL1Set [FiniteDimensional ℝ E]

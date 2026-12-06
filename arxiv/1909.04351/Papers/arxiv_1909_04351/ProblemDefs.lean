@@ -40,7 +40,7 @@ from Sections 2.1 and 3.1 (Equation (1), Assumptions 1–2, and Algorithm 1) of 
 Notarstefano, and Papachristodoulou (`arXiv:1909.04351v2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -51,7 +51,7 @@ namespace Papers.arxiv_1909_04351
 section ProblemSetup
 
 /-- Total separable objective function `∑ i, f i x` across `m` agents on `ℝⁿ`. -/
-def totalObj {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def totalObj {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i, f i x
 
@@ -65,7 +65,7 @@ theorem totalObj_apply {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) →
     (x : EuclideanSpace ℝ (Fin n)) : totalObj f x = ∑ i, f i x := rfl
 
 /-- Common feasible set `⋂ i, X i` formed by intersecting the agents' local constraint sets. -/
-def feasibleSet {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) :
+@[expose] def feasibleSet {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   ⋂ i, X i
 
@@ -85,7 +85,7 @@ theorem feasibleSet_subset {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (F
   Set.iInter_subset X i
 
 /-- Optimality predicate: `xStar` is feasible and minimizes `totalObj f` over `feasibleSet X`. -/
-def IsMinimizer {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def IsMinimizer {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xStar ∈ feasibleSet X ∧ IsMinOn (totalObj f) (feasibleSet X) xStar
 
@@ -115,7 +115,7 @@ theorem IsMinimizer.le {m n : ℕ} {f : Fin m → EuclideanSpace ℝ (Fin n) →
 
 /-- Convexity and compactness hypotheses on local objectives and constraint sets: each `f i` is
 convex on `ℝⁿ`, each `X i` is compact and convex, and `feasibleSet X` has nonempty interior. -/
-def ConvexCompactProblem {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def ConvexCompactProblem {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   (∀ i, ConvexOn ℝ Set.univ (f i)) ∧
     (∀ i, IsCompact (X i) ∧ Convex ℝ (X i)) ∧
@@ -192,7 +192,7 @@ theorem ConvexCompactProblem.convexOn_totalObj {m n : ℕ}
   exact Finset.sum_le_sum fun i _ ↦ (h.convexOn i).2 (Set.mem_univ x) (Set.mem_univ y) ha hb hab
 
 /-- Uniform norm bound `L ≥ 0` on all Hilbert subgradients of `g` at points of `S`. -/
-def SubgradBoundOn {n : ℕ} (g : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def SubgradBoundOn {n : ℕ} (g : EuclideanSpace ℝ (Fin n) → ℝ)
     (S : Set (EuclideanSpace ℝ (Fin n))) (L : ℝ) : Prop :=
   0 ≤ L ∧ ∀ x ∈ S, ∀ ξ ∈ Optimization.hilbertSubdiff g x, ‖ξ‖ ≤ L
 
@@ -233,7 +233,7 @@ section NetworkAssumptions
 
 /-- Infinitely-often active directed arcs `(j, i)` where agent `j` sends to agent `i`
 (`0 < A k i j`) for arbitrarily large times `k`. -/
-def infOftenArcs {m : ℕ} (A : ℕ → Matrix (Fin m) (Fin m) ℝ) : Set (Fin m × Fin m) :=
+@[expose] def infOftenArcs {m : ℕ} (A : ℕ → Matrix (Fin m) (Fin m) ℝ) : Set (Fin m × Fin m) :=
   {p | ∀ K : ℕ, ∃ k ≥ K, 0 < A k p.2 p.1}
 
 /-- Definitional unfolding of `infOftenArcs`. -/
@@ -248,7 +248,7 @@ theorem mem_infOftenArcs_iff {m : ℕ} {A : ℕ → Matrix (Fin m) (Fin m) ℝ} 
 
 /-- Strong connectivity of the infinitely-often communication graph with uniform inter-communication
 time bound `T ≥ 1`. -/
-def InfOftenStronglyConnected {m : ℕ} (A : ℕ → Matrix (Fin m) (Fin m) ℝ) (T : ℕ) : Prop :=
+@[expose] def InfOftenStronglyConnected {m : ℕ} (A : ℕ → Matrix (Fin m) (Fin m) ℝ) (T : ℕ) : Prop :=
   1 ≤ T ∧ (Digraph.ofArcSet (infOftenArcs A)).IsStronglyConnected ∧
     ∀ p ∈ infOftenArcs A, ∀ k : ℕ, ∃ l ∈ Finset.Icc 1 T, 0 < A (k + l) p.2 p.1
 
@@ -299,7 +299,8 @@ theorem isPeriodicStronglyConnected_of_infOften_zero_based {m : ℕ}
 /-- Standing assumptions on the time-varying weight matrices `A k`: doubly stochastic weights with
 uniformly positive diagonal and nonzero entries `≥ η ∈ (0, 1)`, and `T`-periodic strong
 connectivity. -/
-def NetworkWeightAssump {m : ℕ} (A : ℕ → Matrix (Fin m) (Fin m) ℝ) (T : ℕ) (η : ℝ) : Prop :=
+@[expose] def NetworkWeightAssump {m : ℕ} (A : ℕ → Matrix (Fin m) (Fin m) ℝ)
+    (T : ℕ) (η : ℝ) : Prop :=
   0 < η ∧ η < 1 ∧ (∀ k, A k ∈ doublyStochastic ℝ (Fin m)) ∧
     (∀ k i, η ≤ A k i i) ∧ (∀ k i j, 0 < A k i j → η ≤ A k i j) ∧
     Matrix.IsPeriodicStronglyConnected A T

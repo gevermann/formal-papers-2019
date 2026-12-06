@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,13 +24,13 @@ import Papers.arxiv_1901_10722.GroupReduction
 import Papers.arxiv_1901_10722.BatchedExtTime
 
 /-!
-# Forest of $\mathcal{R}_i$-Trees and $O(\log \log n)$ $G_k$ Queries (Lemma 7)
+# Forest of $\mathcal{R}_i$-Trees and $O(\log \log n)$ $G_k$ Queries (Lemma 8)
 
-This module formalizes **Lemma 7** (`lem:find_G_k`, `main.tex:708-789`):
+This module formalizes **Lemma 8** (`main.tex:708-789`):
 - `buildGroupTreeT` assembles the disjoint forest of all $\mathcal{R}_i$-trees (`0 ≤ i ≤ |T|`,
   total size `N = ∑ 2 * m_i ≤ 4 * |T|`) using `buildLocalRTreeT` (`GroupTreeBuild.lean`), computes
   exact depths in one forward scan, and builds the $O(N)$ Bender–Farach-Colton level-ancestor
-  index (`LevelAncestor.lean`), achieving `≤ 780 * (|T| + 1)` time and `≤ 200 * (|T| + 1)` space.
+  index (`LevelAncestor.lean`), achieving `≤ 800 * (|T| + 1)` time and `≤ 200 * (|T| + 1)` space.
 - `findGkT` performs binary search on the root-to-leaf path of `jStar` via `laQuery`, locating the
   exact maximum Type-2 group index `k = maxType2Idx (T.take i_b) Z (palGroups T i_b)` in
   `≤ 23 * Nat.log 2 (2 * Nat.log 2 |T| + 3) + 49` time (`O(log log n)`).
@@ -186,7 +186,7 @@ private def findGkLoopAux (gti : GroupTreeIndex) (leaf lcpStar : ℕ) :
       else
         findGkLoopAux gti leaf lcpStar fuel (mid + 1) hi
 
-/-- **Lemma 7** (`lem:find_G_k`, `main.tex:708-789`): given `jStar` and `lcpStar` from `findWT`,
+/-- **Lemma 8** (`main.tex:708-789`): given `jStar` and `lcpStar` from `findWT`,
 locate the maximum Type-2 group index `k = maxType2Idx` in `O(log log n)` time. -/
 def findGkT (gti : GroupTreeIndex) (i_b jStar lcpStar : ℕ) : TimeM ℕ ℕ := do
   let base ← arrGetT gti.treeBase i_b
@@ -739,7 +739,7 @@ private theorem kthAnc_strict_decr {parent : Array ℕ} {v dep : ℕ}
   intro s1 s2 h1 h2
   exact hstep (s2 - s1) s1 s2 h1 h2 le_rfl
 
-/-- Build specification for **Lemma 7** (`main.tex:708-789`): `buildGroupTreeT` runs in
+/-- Build specification for **Lemma 8** (`main.tex:708-789`): `buildGroupTreeT` runs in
 `≤ 800 * (|T| + 1)` time and `≤ 200 * (|T| + 1)` machine-word space and produces a valid
 `GroupTreeIndex`. -/
 theorem buildGroupTreeT_spec {T : Array ℕ} {gs : Array (Array PalGroup)} {sp : SparseSAIndex}
@@ -878,7 +878,7 @@ theorem buildGroupTreeT_spec {T : Array ℕ} {gs : Array (Array PalGroup)} {sp :
     have hs5 := hdep.1; have hs6 := hla.2.1
     omega
 
-/-! ## Query correctness: **Lemma 7** (`findGkT_spec`) -/
+/-! ## Query correctness: **Lemma 8** (`findGkT_spec`) -/
 
 private theorem lcp_range_min_iff {m : ℕ} (W : ℕ → List ℕ) (lcpRow : Array ℕ)
     (hsort : ∀ a b, a < b → b < m → W a < W b)
@@ -1040,7 +1040,7 @@ private theorem findGkLoopAux_spec {gti : GroupTreeIndex} {par : Array ℕ}
           ih (mid + 1) hi (by omega) (by omega) hhidep (by omega) hhi hlt'
         exact ⟨sStar, h1, h2, h3, h4, h5, by have := hq.2; omega⟩
 
-/-- **Lemma 7** (`lem:find_G_k`, `main.tex:708-789`): given any `jStar` maximizing
+/-- **Lemma 8** (`main.tex:708-789`): given any `jStar` maximizing
 `lcp(W_{A_{i_b}[j]}, Z)` and `lcpStar = lcp(W_{A_{i_b}[jStar]}, Z)`, `findGkT` returns the exact
 maximum Type-2 group index `maxType2Idx (T.take i_b) Z (palGroups T i_b)` in
 `≤ 23 * Nat.log 2 (2 * Nat.log 2 |T| + 3) + 49` time (`O(log log n)`). -/

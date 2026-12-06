@@ -16,6 +16,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -25,9 +26,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Triangular Linear-in-`y₂` Systems, Riccati Solutions, and Remark A.2-1 (`arXiv:1904.00496v1`)
 
 Case A.2 and Remark A.2-1 of Appendix A of `arXiv:1904.00496v1`: integrating factor, homogeneous
-and variation-of-parameters solutions, explicit hyperbolic-tangent Riccati ($L = 2$) solution,
-Remark A.2-1 explicit initial-value solution and quadratic recovery, and counterexamples to the two
-printed Case A.2 discrepancies, proved under standard Lean axioms.
+and variation-of-parameters solutions, explicit real and complex hyperbolic-tangent Riccati
+($L = 2$) solutions, Remark A.2-1 explicit initial-value solutions (real and complex) and quadratic
+recovery, and counterexamples to the two printed Case A.2 discrepancies, proved under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -35,26 +37,34 @@ printed Case A.2 discrepancies, proved under standard Lean axioms.
   `Papers.arxiv_1904_00496.caseA2Sol`, `Papers.arxiv_1904_00496.hasDerivAt_caseA2SolHom`,
   `Papers.arxiv_1904_00496.hasDerivAt_caseA2Sol`.
 - `Papers.arxiv_1904_00496.riccatiTanhSol`, `Papers.arxiv_1904_00496.hasDerivAt_riccatiTanhSol`,
+  `Papers.arxiv_1904_00496.riccatiTanhSolC`,
+  `Papers.arxiv_1904_00496.hasDerivAt_riccatiTanhSolC`,
   `Papers.arxiv_1904_00496.caseA2_printed_riccati_counterexample`.
 - `Papers.arxiv_1904_00496.remarkA21Y1`, `Papers.arxiv_1904_00496.remarkA21Y2`,
+  `Papers.arxiv_1904_00496.remarkA21Y2C`,
   `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y1`,
   `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y2`,
+  `Papers.arxiv_1904_00496.hasDerivAt_remarkA21Y2C`,
   `Papers.arxiv_1904_00496.section5_to_remarkA21_ode`,
   `Papers.arxiv_1904_00496.remarkA21_printed_gamma2_counterexample`,
   `Papers.arxiv_1904_00496.remarkA21_quadratic_recovery`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`, Appendix A, Case A.2,
-, , Remark A.2-1 ; lines 2206–2351).
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Appendix A, Case A.2, Eq. (87) (`A2SolvSyst`,
+`main.tex:2209`), Eqs. (87a)–(87b) (`A2SolvSysta`, `A2SolvSystb`, `main.tex:2211–2219`),
+Eqs. (88a)–(88c) (`A2F`, `main.tex:2236–2250`), Eqs. (89)–(91b) (`main.tex:2256–2302`), and
+Remark A.2-1 including Eq. (93) (`A2Remark1`, `main.tex:2323–2335`); lines 2206–2351).
 
 ## Formalization Notes
 
-- Case A.2 $L = 2$ Riccati formula, lines 2281–2287 (`arXiv:1904.00496v1`): swaps `α₁` and `Δ`,
-  flips the sign on `2 α₀`, and omits `1 / 2` in `tanh(Δ t / 2)`
-  (`hasDerivAt_riccatiTanhSol`, `caseA2_printed_riccati_counterexample`).
-- Remark A.2-1 sign of `γ₂`, lines 2317–2334 (`arXiv:1904.00496v1`): `γ₂ = -3 b₂` rather than
-  `3 b₂` (`section5_to_remarkA21_ode`, `remarkA21_printed_gamma2_counterexample`).
+- Case A.2 $L = 2$ Riccati formula, Eq. (90d) (`main.tex:2280–2288`, `arXiv:1904.00496v1`): swaps
+  `α₁` and `Δ`, flips the sign on `2 α₀`, and omits `1 / 2` in `tanh(Δ t / 2)`
+  (`hasDerivAt_riccatiTanhSol`, `hasDerivAt_riccatiTanhSolC`,
+  `caseA2_printed_riccati_counterexample`).
+- Remark A.2-1 sign of `γ₂`, Eqs. (92b) and (93b) (`main.tex:2317–2334`, `arXiv:1904.00496v1`):
+  `γ₂ = -3 b₂` rather than `3 b₂` (`section5_to_remarkA21_ode`,
+  `remarkA21_printed_gamma2_counterexample`).
 -/
 
 public section
@@ -78,6 +88,49 @@ private lemma hasDerivAt_real_tanh (x : ℝ) : HasDerivAt Real.tanh (1 - Real.ta
 private lemma hasDerivAt_real_tanh_comp {f : ℝ → ℝ} {f' t : ℝ} (hf : HasDerivAt f f' t) :
     HasDerivAt (fun s ↦ Real.tanh (f s)) ((1 - Real.tanh (f t) ^ 2) * f') t :=
   HasDerivAt.comp t (hasDerivAt_real_tanh (f t)) hf
+
+private lemma hasDerivAt_complex_tanh {z : ℂ} (hc : Complex.cosh z ≠ 0) :
+    HasDerivAt Complex.tanh (1 - Complex.tanh z ^ 2) z := by
+  have hdiv := (Complex.hasDerivAt_sinh z).div (Complex.hasDerivAt_cosh z) hc
+  convert hdiv using 1
+  · ext w
+    exact Complex.tanh_eq_sinh_div_cosh w
+  · rw [Complex.tanh_eq_sinh_div_cosh]
+    have hsq : Complex.cosh z ^ 2 - Complex.sinh z ^ 2 = 1 := Complex.cosh_sq_sub_sinh_sq z
+    field_simp [hc]
+
+private lemma hasDerivAt_complex_tanh_comp {f : ℝ → ℂ} {f' : ℂ} {t : ℝ}
+    (hf : HasDerivAt f f' t) (hc : Complex.cosh (f t) ≠ 0) :
+    HasDerivAt (fun s ↦ Complex.tanh (f s)) ((1 - Complex.tanh (f t) ^ 2) * f') t :=
+  HasDerivAt.comp t (hasDerivAt_complex_tanh hc) hf
+
+private lemma hasDerivAt_cpow_const_ofReal {u : ℝ → ℂ} {u' : ℂ} {t : ℝ} {c : ℂ}
+    (hu : HasDerivAt u u' t) (hslit : u t ∈ Complex.slitPlane) :
+    HasDerivAt (fun s ↦ u s ^ c) (c * u t ^ (c - 1) * u') t := by
+  have hlog := (Complex.hasDerivAt_log hslit).comp t hu
+  have hexp := (hlog.const_mul c).cexp
+  have hmem : ∀ᶠ s in nhds t, u s ∈ Complex.slitPlane :=
+    hu.continuousAt.preimage_mem_nhds (Complex.isOpen_slitPlane.mem_nhds hslit)
+  have hev : (fun s ↦ Complex.exp (c * (Complex.log ∘ u) s)) =ᶠ[nhds t] (fun s ↦ u s ^ c) := by
+    filter_upwards [hmem] with s hs
+    rw [Function.comp_apply, Complex.cpow_def_of_ne_zero (Complex.slitPlane_ne_zero hs), mul_comm]
+  have hd := hexp.congr_of_eventuallyEq hev.symm
+  convert hd using 1
+  have hut_ne : u t ≠ 0 := Complex.slitPlane_ne_zero hslit
+  rw [Function.comp_apply, Complex.cpow_def_of_ne_zero hut_ne]
+  have heq : Complex.exp (Complex.log (u t) * (c - 1)) * u t =
+      Complex.exp (c * Complex.log (u t)) := by
+    conv_lhs =>
+      rhs
+      rw [← Complex.exp_log hut_ne]
+    rw [← Complex.exp_add]
+    congr 1
+    ring
+  calc c * Complex.exp (Complex.log (u t) * (c - 1)) * u'
+      = c * (Complex.exp (Complex.log (u t) * (c - 1)) * u t) * (u' / u t) := by
+        field_simp [hut_ne]
+    _ = Complex.exp (c * Complex.log (u t)) * (c * ((u t)⁻¹ * u')) := by
+        rw [heq]; ring
 
 
 /-! ### Case A.2 and Remark A.2-1: Integrating factors, Riccati ODE, and quadratic recovery -/
@@ -257,6 +310,72 @@ theorem hasDerivAt_riccatiTanhSol {α₀ α₁ α₂ Δ y₀ t : ℝ}
       linear_combination (2 * T ^ 2 * (α₀ + α₁ * y₀ + α₂ * y₀ ^ 2)) * hΔ
     exact (eq_div_iff hD2).mpr hnum_eq
 
+/-- Repaired complex hyperbolic-tangent solution of the `L = 2` Riccati ODE
+`y' = α₀ + α₁ * y + α₂ * y ^ 2` with discriminant `Δ ^ 2 = α₁ ^ 2 - 4 * α₀ * α₂`. -/
+def riccatiTanhSolC (α₀ α₁ α₂ Δ y₀ : ℂ) (t : ℝ) : ℂ :=
+  (y₀ * (Δ + α₁ * Complex.tanh (Δ * (t : ℂ) / 2)) + 2 * α₀ * Complex.tanh (Δ * (t : ℂ) / 2)) /
+    (Δ - (2 * α₂ * y₀ + α₁) * Complex.tanh (Δ * (t : ℂ) / 2))
+
+theorem riccatiTanhSolC_def (α₀ α₁ α₂ Δ y₀ : ℂ) (t : ℝ) :
+    riccatiTanhSolC α₀ α₁ α₂ Δ y₀ t =
+      (y₀ * (Δ + α₁ * Complex.tanh (Δ * (t : ℂ) / 2)) +
+          2 * α₀ * Complex.tanh (Δ * (t : ℂ) / 2)) /
+        (Δ - (2 * α₂ * y₀ + α₁) * Complex.tanh (Δ * (t : ℂ) / 2)) := by
+  rfl
+
+/-- At `t = 0`, `riccatiTanhSolC` recovers the initial value `y₀` whenever `Δ ≠ 0`. -/
+theorem riccatiTanhSolC_zero {α₀ α₁ α₂ Δ y₀ : ℂ} (hΔ : Δ ≠ 0) :
+    riccatiTanhSolC α₀ α₁ α₂ Δ y₀ 0 = y₀ := by
+  simp [riccatiTanhSolC, mul_div_cancel_right₀ y₀ hΔ]
+
+/-- Repaired complex Case A.2 (`L = 2`) Riccati theorem: for `Δ ^ 2 = α₁ ^ 2 - 4 * α₀ * α₂`,
+`cosh (Δ * t / 2) ≠ 0`, and nonzero denominator, `riccatiTanhSolC α₀ α₁ α₂ Δ y₀` solves
+`y' = α₀ + α₁ * y + α₂ * y ^ 2`. -/
+theorem hasDerivAt_riccatiTanhSolC {α₀ α₁ α₂ Δ y₀ : ℂ} {t : ℝ}
+    (hΔ : Δ ^ 2 = α₁ ^ 2 - 4 * α₀ * α₂)
+    (hcosh : Complex.cosh (Δ * (t : ℂ) / 2) ≠ 0)
+    (hden : Δ - (2 * α₂ * y₀ + α₁) * Complex.tanh (Δ * (t : ℂ) / 2) ≠ 0) :
+    HasDerivAt (riccatiTanhSolC α₀ α₁ α₂ Δ y₀)
+      (α₀ + α₁ * riccatiTanhSolC α₀ α₁ α₂ Δ y₀ t +
+        α₂ * riccatiTanhSolC α₀ α₁ α₂ Δ y₀ t ^ 2) t := by
+  have harg : HasDerivAt (fun s : ℝ ↦ Δ * (s : ℂ) / 2) (Δ / 2) t := by
+    have h := (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul Δ
+    simpa [mul_one, mul_div_assoc] using h.div_const 2
+  have htanh : HasDerivAt (fun s : ℝ ↦ Complex.tanh (Δ * (s : ℂ) / 2))
+      ((1 - Complex.tanh (Δ * (t : ℂ) / 2) ^ 2) * (Δ / 2)) t :=
+    hasDerivAt_complex_tanh_comp harg hcosh
+  have hnum : HasDerivAt
+      (fun s : ℝ ↦ y₀ * (Δ + α₁ * Complex.tanh (Δ * (s : ℂ) / 2)) +
+        2 * α₀ * Complex.tanh (Δ * (s : ℂ) / 2))
+      ((y₀ * α₁ + 2 * α₀) * ((1 - Complex.tanh (Δ * (t : ℂ) / 2) ^ 2) * (Δ / 2))) t := by
+    have h1 := ((htanh.const_mul α₁).const_add Δ).const_mul y₀
+    have h2 := htanh.const_mul (2 * α₀)
+    convert h1.add h2 using 1
+    ring
+  have hdenom : HasDerivAt
+      (fun s : ℝ ↦ Δ - (2 * α₂ * y₀ + α₁) * Complex.tanh (Δ * (s : ℂ) / 2))
+      (-((2 * α₂ * y₀ + α₁) * ((1 - Complex.tanh (Δ * (t : ℂ) / 2) ^ 2) * (Δ / 2)))) t := by
+    simpa using (htanh.const_mul (2 * α₂ * y₀ + α₁)).const_sub Δ
+  have hdiv := hnum.div hdenom hden
+  convert hdiv using 1
+  · ext s
+    rfl
+  · rw [riccatiTanhSolC_def]
+    set T := Complex.tanh (Δ * (t : ℂ) / 2)
+    set D := Δ - (2 * α₂ * y₀ + α₁) * T
+    have hD : D ≠ 0 := hden
+    have hD2 : D ^ 2 ≠ 0 := pow_ne_zero 2 hD
+    have hnum_eq :
+        (α₀ + α₁ * ((y₀ * (Δ + α₁ * T) + 2 * α₀ * T) / D) +
+            α₂ * ((y₀ * (Δ + α₁ * T) + 2 * α₀ * T) / D) ^ 2) * D ^ 2 =
+          ((y₀ * α₁ + 2 * α₀) * ((1 - T ^ 2) * (Δ / 2)) * D -
+            (y₀ * (Δ + α₁ * T) + 2 * α₀ * T) *
+              -((2 * α₂ * y₀ + α₁) * ((1 - T ^ 2) * (Δ / 2)))) := by
+      field_simp [hD]
+      simp only [D]
+      linear_combination (2 * T ^ 2 * (α₀ + α₁ * y₀ + α₂ * y₀ ^ 2)) * hΔ
+    exact (eq_div_iff hD2).mpr hnum_eq
+
 /-- Counterexample to the printed Case A.2 Riccati formula: for `α₀ = 1`, `α₁ = 5`, `α₂ = 1`,
 `Δ = √21`, and `y₀ = 0`, the printed rational `tanh` function has derivative `-2 * √21 / 5` at
 `t = 0`, whereas `α₀ + α₁ * y(0) + α₂ * y(0) ^ 2 = 1`. -/
@@ -303,23 +422,28 @@ theorem caseA2_printed_riccati_counterexample :
     linarith
 
 /-- Explicit solution `y₁(t) = y₁₀ / (1 - α₂ * y₁₀ * t)` of `y₁' = α₂ * y₁ ^ 2`
-(Remark A.2-1). -/
-def remarkA21Y1 (α₂ y₁₀ t : ℝ) : ℝ :=
-  y₁₀ / (1 - α₂ * y₁₀ * t)
+(Remark A.2-1) over any normed `ℝ`-algebra field `𝕜` (in particular `ℝ` and `ℂ`). -/
+def remarkA21Y1 {𝕜 : Type*} [Field 𝕜] [Algebra ℝ 𝕜] (α₂ y₁₀ : 𝕜) (t : ℝ) : 𝕜 :=
+  y₁₀ / (1 - α₂ * y₁₀ * algebraMap ℝ 𝕜 t)
 
-theorem remarkA21Y1_def (α₂ y₁₀ t : ℝ) :
-    remarkA21Y1 α₂ y₁₀ t = y₁₀ / (1 - α₂ * y₁₀ * t) := by
+theorem remarkA21Y1_def {𝕜 : Type*} [Field 𝕜] [Algebra ℝ 𝕜] (α₂ y₁₀ : 𝕜) (t : ℝ) :
+    remarkA21Y1 α₂ y₁₀ t = y₁₀ / (1 - α₂ * y₁₀ * algebraMap ℝ 𝕜 t) := by
   rfl
 
 @[simp]
-theorem remarkA21Y1_zero (α₂ y₁₀ : ℝ) : remarkA21Y1 α₂ y₁₀ 0 = y₁₀ := by
+theorem remarkA21Y1_zero {𝕜 : Type*} [Field 𝕜] [Algebra ℝ 𝕜] (α₂ y₁₀ : 𝕜) :
+    remarkA21Y1 α₂ y₁₀ 0 = y₁₀ := by
   simp [remarkA21Y1]
 
-/-- `remarkA21Y1` solves `y₁' = α₂ * y₁ ^ 2` wherever `1 - α₂ * y₁₀ * t ≠ 0`. -/
-theorem hasDerivAt_remarkA21Y1 {α₂ y₁₀ t : ℝ} (hden : 1 - α₂ * y₁₀ * t ≠ 0) :
+/-- `remarkA21Y1` solves `y₁' = α₂ * y₁ ^ 2` over `𝕜` (in particular `ℝ` and `ℂ`) wherever
+`1 - α₂ * y₁₀ * t ≠ 0`. -/
+theorem hasDerivAt_remarkA21Y1 {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
+    {α₂ y₁₀ : 𝕜} {t : ℝ} (hden : 1 - α₂ * y₁₀ * algebraMap ℝ 𝕜 t ≠ 0) :
     HasDerivAt (remarkA21Y1 α₂ y₁₀) (α₂ * remarkA21Y1 α₂ y₁₀ t ^ 2) t := by
-  have hd : HasDerivAt (fun s : ℝ ↦ 1 - α₂ * y₁₀ * s) (-(α₂ * y₁₀)) t := by
-    simpa using ((hasDerivAt_id t).const_mul (α₂ * y₁₀)).const_sub 1
+  have halg : HasDerivAt (fun s : ℝ ↦ algebraMap ℝ 𝕜 s) 1 t := by
+    simpa [Algebra.algebraMap_eq_smul_one] using (hasDerivAt_id t).smul_const (1 : 𝕜)
+  have hd : HasDerivAt (fun s ↦ 1 - α₂ * y₁₀ * algebraMap ℝ 𝕜 s) (-(α₂ * y₁₀)) t := by
+    simpa using (halg.const_mul (α₂ * y₁₀)).const_sub 1
   have hq := (hasDerivAt_const t y₁₀).div hd hden
   convert hq using 1
   · ext s
@@ -328,7 +452,7 @@ theorem hasDerivAt_remarkA21Y1 {α₂ y₁₀ t : ℝ} (hden : 1 - α₂ * y₁�
     field_simp [hden]
     ring
 
-/-- General explicit solution `y₂(t)` of the Remark A.2-1 system
+/-- General explicit real solution `y₂(t)` of the Remark A.2-1 system
 `y₁' = α₂ * y₁ ^ 2`, `y₂' = β₂ * y₂ * y₁ + γ₂ * y₁ ^ 3`. -/
 def remarkA21Y2 (α₂ β₂ γ₂ y₁₀ y₂₀ t : ℝ) : ℝ :=
   (y₂₀ - (γ₂ / (2 * α₂ - β₂)) * y₁₀ ^ 2) * (1 - α₂ * y₁₀ * t) ^ (-β₂ / α₂) +
@@ -364,9 +488,60 @@ theorem hasDerivAt_remarkA21Y2 {α₂ β₂ γ₂ y₁₀ y₂₀ t : ℝ} (hα�
   · set u := 1 - α₂ * y₁₀ * t with hu_def
     have hur : u ^ (-β₂ / α₂ - 1) = u ^ (-β₂ / α₂) / u := by
       rw [Real.rpow_sub hpos, Real.rpow_one]
-    rw [remarkA21Y2_def, remarkA21Y1_def, ← hu_def, hur]
+    rw [remarkA21Y2_def, remarkA21Y1_def]
+    simp only [Algebra.algebraMap_self, RingHom.id_apply, Nat.cast_ofNat, Nat.add_one_sub_one,
+      pow_one]
+    rw [← hu_def, hur]
     have hu_ne : u ≠ 0 := hpos.ne'
-    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    field_simp [hα₂, hnonres, hu_ne]
+    ring
+
+/-- General explicit complex principal-branch solution `y₂(t)` of the Remark A.2-1 system
+`y₁' = α₂ * y₁ ^ 2`, `y₂' = β₂ * y₂ * y₁ + γ₂ * y₁ ^ 3`. -/
+def remarkA21Y2C (α₂ β₂ γ₂ y₁₀ y₂₀ : ℂ) (t : ℝ) : ℂ :=
+  (y₂₀ - (γ₂ / (2 * α₂ - β₂)) * y₁₀ ^ 2) * (1 - α₂ * y₁₀ * (t : ℂ)) ^ (-β₂ / α₂) +
+    (γ₂ / (2 * α₂ - β₂)) * remarkA21Y1 α₂ y₁₀ t ^ 2
+
+theorem remarkA21Y2C_def (α₂ β₂ γ₂ y₁₀ y₂₀ : ℂ) (t : ℝ) :
+    remarkA21Y2C α₂ β₂ γ₂ y₁₀ y₂₀ t =
+      (y₂₀ - (γ₂ / (2 * α₂ - β₂)) * y₁₀ ^ 2) * (1 - α₂ * y₁₀ * (t : ℂ)) ^ (-β₂ / α₂) +
+        (γ₂ / (2 * α₂ - β₂)) * remarkA21Y1 α₂ y₁₀ t ^ 2 := by
+  rfl
+
+@[simp]
+theorem remarkA21Y2C_zero (α₂ β₂ γ₂ y₁₀ y₂₀ : ℂ) :
+    remarkA21Y2C α₂ β₂ γ₂ y₁₀ y₂₀ 0 = y₂₀ := by
+  simp [remarkA21Y2C]
+
+/-- Complex Remark A.2-1 theorem: for `α₂ ≠ 0`, `2 * α₂ - β₂ ≠ 0`, and
+`1 - α₂ * y₁₀ * t ∈ Complex.slitPlane`, `remarkA21Y2C` solves
+`y₂' = β₂ * y₂ * y₁ + γ₂ * y₁ ^ 3`. -/
+theorem hasDerivAt_remarkA21Y2C {α₂ β₂ γ₂ y₁₀ y₂₀ : ℂ} {t : ℝ} (hα₂ : α₂ ≠ 0)
+    (hnonres : 2 * α₂ - β₂ ≠ 0) (hslit : 1 - α₂ * y₁₀ * (t : ℂ) ∈ Complex.slitPlane) :
+    HasDerivAt (remarkA21Y2C α₂ β₂ γ₂ y₁₀ y₂₀)
+      (β₂ * remarkA21Y2C α₂ β₂ γ₂ y₁₀ y₂₀ t * remarkA21Y1 α₂ y₁₀ t +
+        γ₂ * remarkA21Y1 α₂ y₁₀ t ^ 3) t := by
+  have hu : HasDerivAt (fun s : ℝ ↦ 1 - α₂ * y₁₀ * (s : ℂ)) (-(α₂ * y₁₀)) t := by
+    have h := (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul (α₂ * y₁₀)
+    simpa [mul_one] using h.const_sub 1
+  have h1 := (hasDerivAt_cpow_const_ofReal (c := -β₂ / α₂) hu hslit).const_mul
+    (y₂₀ - (γ₂ / (2 * α₂ - β₂)) * y₁₀ ^ 2)
+  have hden : 1 - α₂ * y₁₀ * algebraMap ℝ ℂ t ≠ 0 := Complex.slitPlane_ne_zero hslit
+  have h2 := ((hasDerivAt_remarkA21Y1 hden).pow 2).const_mul (γ₂ / (2 * α₂ - β₂))
+  have hadd := h1.add h2
+  convert hadd using 1
+  · ext s
+    rfl
+  · set u := 1 - α₂ * y₁₀ * (t : ℂ) with hu_def
+    have hu_ne : u ≠ 0 := Complex.slitPlane_ne_zero hslit
+    have hur : u ^ (-β₂ / α₂ - 1) = u ^ (-β₂ / α₂) / u := by
+      rw [Complex.cpow_def_of_ne_zero hu_ne, Complex.cpow_def_of_ne_zero hu_ne, div_eq_mul_inv]
+      conv_lhs =>
+        rw [mul_sub, mul_one, Complex.exp_sub, Complex.exp_log hu_ne, div_eq_mul_inv]
+      rw [← div_eq_mul_inv]
+    rw [remarkA21Y2C_def, remarkA21Y1_def]
+    simp only [Complex.coe_algebraMap, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    rw [← hu_def, hur]
     field_simp [hα₂, hnonres, hu_ne]
     ring
 
@@ -397,10 +572,11 @@ theorem remarkA21Y2_section5_sign {a₂ b₂ y₁₀ y₂₀ t : ℝ} (hb₂ : b
   rw [remarkA21Y2_def, hcoeff]
 
 /-- Derivation of the Remark A.2-1 system from the homogeneous quadratic ODEs
-`xₙ' = (a₂ * xₙ + b₂ * X) * X` (`X = 3 * x₁ + x₂`), showing that `y₁ = -X` and
-`y₂ = 3 * x₁ * (x₁ + x₂)` satisfy `y₁' = -(a₂ + 4 * b₂) * y₁ ^ 2` and
-`y₂' = -2 * a₂ * y₂ * y₁ + (-3 * b₂) * y₁ ^ 3`. -/
-theorem section5_to_remarkA21_ode {a₂ b₂ t : ℝ} {x₁ x₂ : ℝ → ℝ}
+`xₙ' = (a₂ * xₙ + b₂ * X) * X` (`X = 3 * x₁ + x₂`) over any normed `ℝ`-algebra field `𝕜`
+(in particular `ℝ` and `ℂ`), showing that `y₁ = -X` and `y₂ = 3 * x₁ * (x₁ + x₂)` satisfy
+`y₁' = -(a₂ + 4 * b₂) * y₁ ^ 2` and `y₂' = -2 * a₂ * y₂ * y₁ + (-3 * b₂) * y₁ ^ 3`. -/
+theorem section5_to_remarkA21_ode {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
+    {a₂ b₂ : 𝕜} {t : ℝ} {x₁ x₂ : ℝ → 𝕜}
     (hx₁ : HasDerivAt x₁ ((a₂ * x₁ t + b₂ * (3 * x₁ t + x₂ t)) * (3 * x₁ t + x₂ t)) t)
     (hx₂ : HasDerivAt x₂ ((a₂ * x₂ t + b₂ * (3 * x₁ t + x₂ t)) * (3 * x₁ t + x₂ t)) t) :
     HasDerivAt (fun s ↦ -(3 * x₁ s + x₂ s))
@@ -478,6 +654,7 @@ theorem remarkA21_printed_gamma2_counterexample :
     norm_num at heq
   · dsimp only [x₁, x₂, u]
     rw [remarkA21Y2_def, remarkA21Y1_def]
+    simp only [Algebra.algebraMap_self, RingHom.id_apply]
     norm_num
 
 /-- Quadratic recovery of `(x₁, x₂)` from `(y₁, y₂)` in Remark A.2-1:

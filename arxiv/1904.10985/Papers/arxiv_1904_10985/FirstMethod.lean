@@ -111,7 +111,7 @@ private theorem hasSum_sum_elim {α β E : Type*} [AddCommMonoid E] [Topological
 
 /-! ### 2. Carathéodory POVM sparsification (via Lemma 3) -/
 
-/-- **Carathéodory POVM sparsification** (Section 3.1, using Lemma 3 `caratheodory_affineSubspace`
+/-- **Carathéodory POVM sparsification** (Section 3.1, via `caratheodory_affineSubspace`
 on `traceOneHermitianAffine`): for any positive dimension `d > 0` and any family of positive
 semidefinite `d × d` matrices `F : α → Matrix (Fin d) (Fin d) ℂ` with `HasSum F 1`, there exist
 a finite subset `s : Finset α` with `s.card ≤ d ^ 2` and positive weights `c : α → ℝ` such that
@@ -1079,7 +1079,7 @@ private theorem compress_firstMethod_rec (ℓ : ℕ) :
       rw [← hglue_eq, glueRoot_successProb, glueRoot_successProb]
       exact tsum_congr hQ's
 
-/-- **Theorem 1 (`thm:main`, finite-depth case, First Method)**:
+/-- **Theorem 1 (`main.tex:452-464`, finite-depth case, First Method)**:
 for any normalized multipartite state ensemble `S` on `⨂_{j : Fin m} ℂ^{d₀ j}` and any `ℓ`-round
 LOCC protocol `P` achieving success probability `t = P.successProb S`, there exists a terminating
 `ℓ`-round LOCC protocol `P'` achieving the exact same success probability `t` in which every

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module provides two $O(\ell)$-time query subroutines used by Theorem 1 (`Ma
    `Cslib.Algorithms.Lean.ZFunction.zFunction` via `min_lcpLen_zBox`.
 2. `blockCenteredMaxPalT`: computes the exact maximum length of all palindromes in
    `T' = T[0..p_b) ++ X ++ T[p_e..n)` whose center `c'` lies in `[2 * p_b, 2 * (p_b + |X|)]`
-   in `≤ 120 * |X| + 60` time (`O(|X|)`), using `manacherT X`, two $O(|X|)$ Z-arrays, and at most
+   in `≤ 95 * |X| + 40` time (`O(|X|)`), using `manacherT X`, two $O(|X|)$ Z-arrays, and at most
    one $O(1)$ `outLCET` query per center (`main.tex:205-234`, `main.tex:824-828`).
 -/
 

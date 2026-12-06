@@ -10,7 +10,8 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1909_04351.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Papers.arxiv_1909_04351.ProblemDefs
 
 /-!
 # Two-Agent Quadratic Benchmark Problem
@@ -46,7 +47,7 @@ at `xHat2Ex1`, differing from `[12, -4]^T` and `[13.68, -3.94]^T` stated in Appe
 corresponding discrepancy checks and trajectory counterexamples.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -57,7 +58,7 @@ namespace Papers.arxiv_1909_04351
 section ProblemData
 
 /-- Common quadratic-form matrix `Q` in the two-agent benchmark problem. -/
-noncomputable def QEx1 : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def QEx1 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then 6 / 5 else 2 / 5) else (if j = 0 then 2 / 5 else 9 / 5)
 
@@ -67,19 +68,19 @@ theorem QEx1_def :
       if i = 0 then (if j = 0 then 6 / 5 else 2 / 5) else (if j = 0 then 2 / 5 else 9 / 5) := rfl
 
 /-- Linear-term vector `q₁ = [8, -4]ᵀ` for agent 1. -/
-def q1Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[8, -4]
+@[expose] def q1Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[8, -4]
 
 /-- Linear-term vector `q₂ = [2.93, -11.46]ᵀ` for agent 2. -/
-noncomputable def q2Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[293 / 100, -1146 / 100]
+@[expose] noncomputable def q2Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[293 / 100, -1146 / 100]
 
 /-- Constant offset `r₁ = 20` for agent 1. -/
-def r1Ex1 : ℝ := 20
+@[expose] def r1Ex1 : ℝ := 20
 
 /-- Constant offset `r₂ = 25` for agent 2. -/
-def r2Ex1 : ℝ := 25
+@[expose] def r2Ex1 : ℝ := 25
 
 /-- Local quadratic objective `f_i(x) = xᵀ Q x + q_iᵀ x + r_i` for agent `i : Fin 2`. -/
-noncomputable def fEx1 (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def fEx1 (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (dotProduct (WithLp.equiv 2 _ x) (QEx1 *ᵥ WithLp.equiv 2 _ x)) +
     ⟪if i = 0 then q1Ex1 else q2Ex1, x⟫_ℝ + (if i = 0 then r1Ex1 else r2Ex1)
 
@@ -129,7 +130,7 @@ private lemma fEx1_one (x : EuclideanSpace ℝ (Fin 2)) :
   rw [fEx1_apply, ite_eq_right h10]
 
 /-- Local constraint boxes: `[-1, 1]²` for agent 1 and `[1/2, 5/2]²` for agent 2. -/
-noncomputable def XEx1 (i : Fin 2) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def XEx1 (i : Fin 2) : Set (EuclideanSpace ℝ (Fin 2)) :=
   if i = 0 then {x | -1 ≤ x 0 ∧ x 0 ≤ 1 ∧ -1 ≤ x 1 ∧ x 1 ≤ 1}
   else {x | 1 / 2 ≤ x 0 ∧ x 0 ≤ 5 / 2 ∧ 1 / 2 ≤ x 1 ∧ x 1 ≤ 5 / 2}
 
@@ -162,32 +163,32 @@ theorem feasibleSet_XEx1_eq :
     · rw [XEx1_one]; exact ⟨hx.1, by linarith [hx.2.1], hx.2.2.1, by linarith [hx.2.2.2]⟩
 
 /-- Local minimizer `[-1, 1]ᵀ` of `fEx1 0` on `XEx1 0`. -/
-def xHat1Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[-1, 1]
+@[expose] def xHat1Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[-1, 1]
 
 /-- Definitional unfolding of `xHat1Ex1`. -/
 theorem xHat1Ex1_def : xHat1Ex1 = !₂[-1, 1] := rfl
 
 /-- Local minimizer `[1/2, 5/2]ᵀ` of `fEx1 1` on `XEx1 1`. -/
-noncomputable def xHat2Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 5 / 2]
+@[expose] noncomputable def xHat2Ex1 : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 5 / 2]
 
 /-- Definitional unfolding of `xHat2Ex1`. -/
 theorem xHat2Ex1_def : xHat2Ex1 = !₂[1 / 2, 5 / 2] := rfl
 
 /-- Global minimizer `[1/2, 1]ᵀ` of `fEx1 0 + fEx1 1` on `feasibleSet XEx1`. -/
-noncomputable def xStarEx1 : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 1]
+@[expose] noncomputable def xStarEx1 : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 1]
 
 /-- Definitional unfolding of `xStarEx1`. -/
 theorem xStarEx1_def : xStarEx1 = !₂[1 / 2, 1] := rfl
 
 /-- Complete-graph two-agent averaging matrix with all entries equal to `1/2`. -/
-noncomputable def avgMatrixTwo : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1 / 2
+@[expose] noncomputable def avgMatrixTwo : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1 / 2
 
 /-- Evaluation of `avgMatrixTwo`. -/
 @[simp, grind =]
 theorem avgMatrixTwo_apply (i j : Fin 2) : avgMatrixTwo i j = 1 / 2 := rfl
 
 /-- Standard dual-averaging step size `1 / √(k + 1)`. -/
-noncomputable def duchiStepSize (k : ℕ) : ℝ := 1 / Real.sqrt ((k : ℝ) + 1)
+@[expose] noncomputable def duchiStepSize (k : ℕ) : ℝ := 1 / Real.sqrt ((k : ℝ) + 1)
 
 /-- Definitional unfolding of `duchiStepSize`. -/
 theorem duchiStepSize_def (k : ℕ) : duchiStepSize k = 1 / Real.sqrt ((k : ℝ) + 1) := rfl
@@ -284,7 +285,7 @@ theorem convexCompactProblem_ex1 : ConvexCompactProblem fEx1 XEx1 := by
     exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 /-- Exact gradient `2 Q x + q_i` of the local quadratic objective `fEx1 i` at `x`. -/
-noncomputable def gradEx1 (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def gradEx1 (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   (2 : ℝ) • ((WithLp.equiv 2 (Fin 2 → ℝ)).symm (QEx1 *ᵥ WithLp.equiv 2 (Fin 2 → ℝ) x)) +
     if i = 0 then q1Ex1 else q2Ex1
@@ -453,7 +454,7 @@ theorem metricProj_box_eq {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
   exact add_nonpos (box_coord_proj_ineq ⟨hy.1, hy.2.1⟩) (box_coord_proj_ineq ⟨hy.2.2.1, hy.2.2.2⟩)
 
 /-- Explicit inverse matrix of `QEx1`. -/
-noncomputable def QEx1Inv : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def QEx1Inv : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then 9 / 10 else -(1 / 5))
     else (if j = 0 then -(1 / 5) else 3 / 5)

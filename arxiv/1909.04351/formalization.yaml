@@ -48,14 +48,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Statement and proof discrepancies in Proposition 1, Lemma 3(i), Lemma 4(ii) (Eq. (38)), Appendix 7.5, and Appendix 7.6 are formalized with counterexamples and amended theorems; see README.md (Formalization Notes)."
+  divergences: "Statement and proof discrepancies in Proposition 1, Lemma 3(i)–(ii) (index shift and 2 ≤ m guard), Lemma 4(ii) (Eq. (38)), Appendix 7.5, and Appendix 7.6 are formalized with counterexamples and amended theorems; see README.md (Formalization Notes)."
 
 review:
   status: "agent-reviewed"

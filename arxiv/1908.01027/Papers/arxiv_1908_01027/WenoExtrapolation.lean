@@ -91,25 +91,25 @@ terms* (`arXiv:1908.01027v1`).
 ## Source correspondence
 
 `BC_HRS.tex` (`arXiv:1908.01027v1`, Section 3):
-* Subsection 3.1 (`\label{sec31}`), mesh `\eqref{3-1}`: `halfGridNode`,
+* Subsection 3.1, mesh Eq. (3.1): `halfGridNode`,
   `halfGridNode_eq_cellRightEdge`, `halfGridNode_strictMono`, `halfGridNode_injective`,
   `halfGridNode_eq_one_sub_half`, `halfGridNode_nat_eq_one_sub_half`.
-* Subsection 3.1 (`\label{sec31}`), ghost Taylor expansions `\eqref{25}` and `\eqref{27}`:
+* Subsection 3.1, ghost Taylor expansions Eqs. (3.2) and (3.3):
   `boundaryTaylorGhost`, `boundaryTaylorGhost_zero`, `boundaryTaylorGhost_eq_taylorWithinEval`,
   `isBigO_boundaryTaylorGhost_sub`, `isBigO_boundaryTaylorGhost_zero_sub`.
-* Subsection 3.3 (`\label{sec33}`), Lagrange sub-stencils on $S_3 = \{x_0, x_1, x_2\}$ and WENO
-  extrapolation `\eqref{weno}`: `wenoExtrapStencilSet`, `wenoExtrapPoly`,
+* Subsection 3.3, Lagrange sub-stencils on $S_3 = \{x_0, x_1, x_2\}$ and WENO
+  extrapolation Eq. (3.11): `wenoExtrapStencilSet`, `wenoExtrapPoly`,
   `wenoExtrapLinearWeight`, `wenoExtrapBeta`, `wenoExtrapAlpha`, `wenoExtrapWeight`,
   `linearExtrapDeriv`, `wenoExtrapDeriv`, `isBigO_wenoExtrapWeight_zero`,
   `isBigO_wenoExtrapWeight_one`, `isBigO_linearExtrapDeriv_sub`, `isBigO_wenoExtrapDeriv_sub`.
 -/
 
-@[expose] public section
+public section
+
+namespace Papers.arxiv_1908_01027
 
 open Filter Set
 open scoped Asymptotics Polynomial Topology
-
-namespace Papers.arxiv_1908_01027
 
 private lemma fin3_cases (r : Fin 3) : r = 0 ∨ r = 1 ∨ r = 2 := by fin_cases r <;> simp
 
@@ -122,10 +122,10 @@ $j \in \mathbb{Z}$ and mesh spacing `dx`. Indices $j \ge 0$ lie in $(0, \infty)$
 $\Delta x > 0$, whereas $j = -1, -2$ index the left-boundary ghost points outside $x = 0$. -/
 noncomputable def halfGridNode (dx : ℝ) (j : ℤ) : ℝ := ((j : ℝ) + 1 / 2) * dx
 
-theorem halfGridNode_def (dx : ℝ) (j : ℤ) : halfGridNode dx j = ((j : ℝ) + 1 / 2) * dx := rfl
+theorem halfGridNode_def (dx : ℝ) (j : ℤ) : halfGridNode dx j = ((j : ℝ) + 1 / 2) * dx := by rfl
 
 @[grind =] theorem halfGridNode_apply (dx : ℝ) (j : ℤ) :
-    halfGridNode dx j = ((j : ℝ) + 1 / 2) * dx := rfl
+    halfGridNode dx j = ((j : ℝ) + 1 / 2) * dx := by rfl
 
 @[simp, grind =] theorem halfGridNode_zero (dx : ℝ) : halfGridNode dx 0 = dx / 2 := by
   rw [halfGridNode_def]; ring
@@ -212,7 +212,7 @@ noncomputable def boundaryTaylorGhost {M : ℕ} (xb x : ℝ) (d0 d1 d2 : Fin M �
   d0 + (x - xb) • d1 + ((x - xb) ^ 2 / 2) • d2
 
 theorem boundaryTaylorGhost_def {M : ℕ} (xb x : ℝ) (d0 d1 d2 : Fin M → ℝ) :
-    boundaryTaylorGhost xb x d0 d1 d2 = d0 + (x - xb) • d1 + ((x - xb) ^ 2 / 2) • d2 := rfl
+    boundaryTaylorGhost xb x d0 d1 d2 = d0 + (x - xb) • d1 + ((x - xb) ^ 2 / 2) • d2 := by rfl
 
 @[simp, grind =]
 theorem boundaryTaylorGhost_apply {M : ℕ} (xb x : ℝ) (d0 d1 d2 : Fin M → ℝ) (m : Fin M) :
@@ -328,7 +328,7 @@ $S_3 = \{x_0, x_1, x_2\}$ for $r \in \mathrm{Fin}\,3$. -/
 def wenoExtrapStencilSet (r : Fin 3) : Finset (Fin 3) := Finset.univ.filter (· ≤ r)
 
 theorem wenoExtrapStencilSet_def (r : Fin 3) :
-    wenoExtrapStencilSet r = Finset.univ.filter (· ≤ r) := rfl
+    wenoExtrapStencilSet r = Finset.univ.filter (· ≤ r) := by rfl
 
 @[simp, grind =] theorem mem_wenoExtrapStencilSet {r j : Fin 3} :
     j ∈ wenoExtrapStencilSet r ↔ j ≤ r := by simp [wenoExtrapStencilSet]
@@ -347,7 +347,7 @@ noncomputable def wenoExtrapPoly (dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) : �
 
 theorem wenoExtrapPoly_def (dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) :
     wenoExtrapPoly dx v r =
-      Lagrange.interpolate (wenoExtrapStencilSet r) (fun i : Fin 3 ↦ halfGridNode dx i) v := rfl
+      Lagrange.interpolate (wenoExtrapStencilSet r) (fun i : Fin 3 ↦ halfGridNode dx i) v := by rfl
 
 private lemma halfGridNode_fin_injective {dx : ℝ} (hdx : dx ≠ 0) :
     Function.Injective (fun i : Fin 3 ↦ halfGridNode dx i) := fun _ _ hij ↦
@@ -455,7 +455,7 @@ theorem wenoExtrapPoly_two {dx : ℝ} (hdx : dx ≠ 0) (v : Fin 3 → ℝ) :
     · simp only [Fin.val_one, Nat.cast_one, halfGridNode_one, Polynomial.eval_add,
         Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_X]
       field_simp; ring
-    · have h2 : (((2 : Fin 3) : ℕ) : ℤ) = 2 := rfl
+    · have h2 : (((2 : Fin 3) : ℕ) : ℤ) = 2 := by rfl
       simp only [h2, halfGridNode_two, Polynomial.eval_add, Polynomial.eval_mul,
         Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_X]
       field_simp; ring
@@ -535,14 +535,14 @@ def wenoExtrapLinearWeight (dx : ℝ) (r : Fin 3) : ℝ :=
 
 theorem wenoExtrapLinearWeight_def (dx : ℝ) (r : Fin 3) :
     wenoExtrapLinearWeight dx r =
-      if r = 0 then dx ^ 2 else if r = 1 then dx else 1 - dx - dx ^ 2 := rfl
+      if r = 0 then dx ^ 2 else if r = 1 then dx else 1 - dx - dx ^ 2 := by rfl
 
 @[simp, grind =] theorem wenoExtrapLinearWeight_zero (dx : ℝ) :
-    wenoExtrapLinearWeight dx 0 = dx ^ 2 := rfl
+    wenoExtrapLinearWeight dx 0 = dx ^ 2 := by rfl
 @[simp, grind =] theorem wenoExtrapLinearWeight_one (dx : ℝ) :
-    wenoExtrapLinearWeight dx 1 = dx := rfl
+    wenoExtrapLinearWeight dx 1 = dx := by rfl
 @[simp, grind =] theorem wenoExtrapLinearWeight_two (dx : ℝ) :
-    wenoExtrapLinearWeight dx 2 = 1 - dx - dx ^ 2 := rfl
+    wenoExtrapLinearWeight dx 2 = 1 - dx - dx ^ 2 := by rfl
 
 /-- Partition of unity $d_0 + d_1 + d_2 = 1$ for `wenoExtrapLinearWeight`. -/
 @[simp, grind =] theorem sum_wenoExtrapLinearWeight (dx : ℝ) :
@@ -577,11 +577,11 @@ theorem wenoExtrapBeta_def (dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) :
       else ∑ l ∈ Finset.Icc 1 r.1,
         ∫ x in halfGridNode dx (-1)..halfGridNode dx 0,
           dx ^ (2 * l - 1) *
-            ((Polynomial.derivative^[l] (wenoExtrapPoly dx v r)).eval x) ^ 2 := rfl
+            ((Polynomial.derivative^[l] (wenoExtrapPoly dx v r)).eval x) ^ 2 := by rfl
 
 /-- Exact smoothness indicator $\beta_0 = \Delta x^2$. -/
 @[simp, grind =] theorem wenoExtrapBeta_zero (dx : ℝ) (v : Fin 3 → ℝ) :
-    wenoExtrapBeta dx v 0 = dx ^ 2 := rfl
+    wenoExtrapBeta dx v 0 = dx ^ 2 := by rfl
 
 /-- Integral representation of `wenoExtrapBeta` for $r \neq 0$. -/
 theorem wenoExtrapBeta_of_ne_zero (dx : ℝ) (v : Fin 3 → ℝ) {r : Fin 3} (hr : r ≠ 0) :
@@ -649,7 +649,7 @@ noncomputable def wenoExtrapAlpha (ε dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) 
 
 theorem wenoExtrapAlpha_def (ε dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) :
     wenoExtrapAlpha ε dx v r =
-      wenoExtrapLinearWeight dx r / (ε + wenoExtrapBeta dx v r) ^ 2 := rfl
+      wenoExtrapLinearWeight dx r / (ε + wenoExtrapBeta dx v r) ^ 2 := by rfl
 
 /-- Normalized Tan–Shu nonlinear weight $\omega_r = \alpha_r / \sum_{s=0}^2 \alpha_s$. -/
 noncomputable def wenoExtrapWeight (ε dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) : ℝ :=
@@ -657,7 +657,7 @@ noncomputable def wenoExtrapWeight (ε dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3)
 
 theorem wenoExtrapWeight_def (ε dx : ℝ) (v : Fin 3 → ℝ) (r : Fin 3) :
     wenoExtrapWeight ε dx v r =
-      wenoExtrapAlpha ε dx v r / ∑ s : Fin 3, wenoExtrapAlpha ε dx v s := rfl
+      wenoExtrapAlpha ε dx v r / ∑ s : Fin 3, wenoExtrapAlpha ε dx v s := by rfl
 
 /-- Linear boundary derivative extrapolation
 $V^{*(k)}_{\mathrm{lin}} = \sum_{r=0}^2 d_r \frac{\mathrm{d}^k p_r}{\mathrm{d}x^k}(0)$. -/
@@ -668,7 +668,7 @@ noncomputable def linearExtrapDeriv (dx : ℝ) (v : Fin 3 → ℝ) (k : ℕ) : �
 theorem linearExtrapDeriv_def (dx : ℝ) (v : Fin 3 → ℝ) (k : ℕ) :
     linearExtrapDeriv dx v k =
       ∑ r : Fin 3, wenoExtrapLinearWeight dx r *
-        (Polynomial.derivative^[k] (wenoExtrapPoly dx v r)).eval 0 := rfl
+        (Polynomial.derivative^[k] (wenoExtrapPoly dx v r)).eval 0 := by rfl
 
 /-- Tan–Shu nonlinear WENO boundary derivative extrapolation
 $V^{*(k)} = \sum_{r=0}^2 \omega_r \frac{\mathrm{d}^k p_r}{\mathrm{d}x^k}(0)$. -/
@@ -679,7 +679,7 @@ noncomputable def wenoExtrapDeriv (ε dx : ℝ) (v : Fin 3 → ℝ) (k : ℕ) : 
 theorem wenoExtrapDeriv_def (ε dx : ℝ) (v : Fin 3 → ℝ) (k : ℕ) :
     wenoExtrapDeriv ε dx v k =
       ∑ r : Fin 3, wenoExtrapWeight ε dx v r *
-        (Polynomial.derivative^[k] (wenoExtrapPoly dx v r)).eval 0 := rfl
+        (Polynomial.derivative^[k] (wenoExtrapPoly dx v r)).eval 0 := by rfl
 
 /-- Strict positivity of $\varepsilon + \beta_r$ for $\varepsilon > 0$ and $\Delta x \ge 0$. -/
 theorem add_wenoExtrapBeta_pos {ε dx : ℝ} (hε : 0 < ε) (hdx : 0 ≤ dx) (v : Fin 3 → ℝ)

@@ -46,7 +46,7 @@ for `(m - 1) * T > 0`). See `Papers.arxiv_1909_04351.FeasibleProjection` for the
 index-shift counterexample (`lemma3_i_literal_counterexample`) and repaired same-index bounds.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -58,7 +58,7 @@ namespace Papers.arxiv_1909_04351
 section GeometricConsensus
 
 /-- Geometric consensus prefactor `2 * (1 + η ^ (-((m - 1) * T))) / (1 - η ^ ((m - 1) * T))`. -/
-noncomputable def lemma3Lambda (m T : ℕ) (η : ℝ) : ℝ :=
+@[expose] noncomputable def lemma3Lambda (m T : ℕ) (η : ℝ) : ℝ :=
   2 * (1 + η ^ (-(((m - 1) * T : ℕ) : ℝ))) / (1 - η ^ ((m - 1) * T))
 
 /-- Definitional unfolding of `lemma3Lambda`. -/
@@ -67,7 +67,7 @@ theorem lemma3Lambda_def (m T : ℕ) (η : ℝ) :
       2 * (1 + η ^ (-(((m - 1) * T : ℕ) : ℝ))) / (1 - η ^ ((m - 1) * T)) := rfl
 
 /-- Geometric consensus decay factor `(1 - η ^ ((m - 1) * T)) ^ (1 / ((m - 1) * T))`. -/
-noncomputable def lemma3Q (m T : ℕ) (η : ℝ) : ℝ :=
+@[expose] noncomputable def lemma3Q (m T : ℕ) (η : ℝ) : ℝ :=
   (1 - η ^ ((m - 1) * T)) ^ ((1 : ℝ) / (((m - 1) * T : ℕ) : ℝ))
 
 /-- Definitional unfolding of `lemma3Q`. -/

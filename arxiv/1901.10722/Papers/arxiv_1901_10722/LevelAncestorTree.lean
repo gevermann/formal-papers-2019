@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -420,6 +420,7 @@ theorem isMacroLeafAt_iff (m : ForestMeta) (B v : ℕ) :
     isMacroLeafAt m B v ↔
       B ≤ m.subSz.getD v 0 ∧
         ∀ c ∈ (m.children.getD v #[]).toList, m.subSz.getD c 0 < B := by
+  cases m
   simp only [isMacroLeafAt]
 
 private theorem depth_and_root_props {parent depth root : Array ℕ} (hf : IsTopoForest parent)

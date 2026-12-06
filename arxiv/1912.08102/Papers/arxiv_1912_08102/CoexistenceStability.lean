@@ -43,27 +43,41 @@ unique positive equilibrium comparison.
   `Papers.arxiv_1912_08102.htHopfCurve_characterization`,
   `Papers.arxiv_1912_08102.tendsto_predatorOnly_of_no_coexistence`,
   `Papers.arxiv_1912_08102.tendsto_predatorOnly_of_htDelta_neg`,
-  `Papers.arxiv_1912_08102.tendsto_predatorOnly_of_strong_predation`.
+  `Papers.arxiv_1912_08102.tendsto_predatorOnly_of_strong_predation`,
+  `Papers.arxiv_1912_08102.isGloballyAsymptoticallyStableIn_predatorOnly_of_no_coexistence`,
+  `Papers.arxiv_1912_08102.htRegionIV_predatorZero_tendsto_preyOnly`.
 * `Papers.arxiv_1912_08102.tendsto_abs_htPredatorPerCapita_zero_atTop`,
   `Papers.arxiv_1912_08102.htCZero_unique_pos_equilibrium`,
   `Papers.arxiv_1912_08102.htCoexistence_regime_witnesses`.
 
 ## Source correspondence
 
-* `arXiv:1912.08102v1` (`DMHT_preprint.tex`): Section 2 (Eqs. `(3)`–`(5)`, Table 1, Figure 1,
-  lines 83–128) and Section 4 (Figure 11, lines 312–346).
+* `arXiv:1912.08102v1` (`DMHT_preprint.tex`): Section 2 (`model`, `DMHT_preprint.tex:68-128`:
+  Eq. `(3)` `ODEeq03` @ `DMHT_preprint.tex:77-82`, Eq. `(4)` `delta` @ `DMHT_preprint.tex:84-87`,
+  Eq. `(5)` `phi` @ `DMHT_preprint.tex:89-91`, Table 1 `T01` @ `DMHT_preprint.tex:92-111`, and
+  Figure 1 `F01` @ `DMHT_preprint.tex:122-128`) and Section 4 (`con`, `DMHT_preprint.tex:312-346`:
+  Figure 11 `F11` @ `DMHT_preprint.tex:314-325` and `C = 0` comparison @
+  `DMHT_preprint.tex:327-337`).
 
 ## Formalization Notes
 
-* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2, Table 1, line 100), the coalesced
-  equilibrium `P₁ = P₂` along the `Δ = 0` (`H₁ > 0`, `H₂ < 0`) saddle-node curve is listed as
-  stable when `S > Q H₁ / (H₁ + 2 A)`. At `Δ = 0`, `det(J(P₂)) = 0` and the quadratic prey drift
-  forces trajectories initialized at `(u* - η, u* - η + C)` (`0 < η < u*`) away from `P₂`, so `P₂`
-  fails Lyapunov stability for every `S > 0`; see `htTable1_row2_repaired` and
-  `erratum_table1_row2_saddleNode_not_stable`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2 `model`, Table 1 `T01`,
+  `DMHT_preprint.tex:100`), the coalesced equilibrium `P₁ = P₂` along the `Δ = 0`
+  (`H₁ > 0`, `H₂ < 0`) saddle-node curve is listed as stable when `S > Q H₁ / (H₁ + 2 A)`. At
+  `Δ = 0`, `det(J(P₂)) = 0` and the quadratic prey drift forces trajectories initialized at
+  `(u* - η, u* - η + C)` (`0 < η < u*`) away from `P₂`, so `P₂` fails Lyapunov stability for every
+  `S > 0`; see `htTable1_row2_repaired` and `erratum_table1_row2_saddleNode_not_stable`.
+* In `arXiv:1912.08102v1` (`DMHT_preprint.tex`, Section 2 `model`, `DMHT_preprint.tex:118`),
+  Region IV (`Δ < 0`) states that all trajectories initiated in the first quadrant converge to
+  `(0, C)`. Because the prey axis `{v = 0}` is positively invariant and solutions starting at
+  `(u₀, 0)` with `u₀ > 0` converge logistically to `(1, 0) ≠ (0, C)` (see
+  `htRegionIV_predatorZero_tendsto_preyOnly`), global attraction to `(0, C)` holds on the open
+  predator-positive half-quadrant `{z : ℝ × ℝ | 0 ≤ z.1 ∧ 0 < z.2}`; see
+  `tendsto_predatorOnly_of_no_coexistence`, `tendsto_predatorOnly_of_htDelta_neg`, and
+  `isGloballyAsymptoticallyStableIn_predatorOnly_of_no_coexistence`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric ODE Polynomial Set Topology
 
@@ -75,7 +89,7 @@ noncomputable section HopfAndPartition
 
 /-- Hopf stability threshold `(H₁ + √Δ)(Q - √Δ) / (H₁ + 2A + √Δ)` for the coexistence equilibrium
 `htP2 A C Q`. -/
-def htHopfThreshold (A C Q : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def htHopfThreshold (A C Q : ℝ) : ℝ :=
   (htH1 A Q + Real.sqrt (htDelta A C Q)) * (Q - Real.sqrt (htDelta A C Q)) /
     (htH1 A Q + 2 * A + Real.sqrt (htDelta A C Q))
 
@@ -993,6 +1007,54 @@ theorem tendsto_predatorOnly_of_strong_predation
     · exact Or.inr (hΔ_of_H1 hgt.le)
   obtain ⟨_, hno, hconv⟩ := tendsto_predatorOnly_of_no_coexistence hA hC hQ hS hreg
   exact ⟨hH2_neg, hΔ_of_H1, hno, hconv⟩
+
+/-- **Global asymptotic stability of `(0, C)` on `{z : ℝ × ℝ | 0 ≤ z.1 ∧ 0 < z.2}`** across the
+entire coexistence-free regime `(H₂ < 0 ∧ H₁ ≤ 0) ∨ Δ < 0`. -/
+theorem isGloballyAsymptoticallyStableIn_predatorOnly_of_no_coexistence
+    (hA : 0 < A) (hC : 0 < C) (hQ : 0 < Q) (hS : 0 < S)
+    (hreg : (htH2 A C Q < 0 ∧ htH1 A Q ≤ 0) ∨ htDelta A C Q < 0) :
+    IsGloballyAsymptoticallyStableIn (htVectorField A C Q S)
+      {z : ℝ × ℝ | 0 ≤ z.1 ∧ 0 < z.2} (0, C) := by
+  obtain ⟨hH2, _, hconv⟩ := tendsto_predatorOnly_of_no_coexistence hA hC hQ hS hreg
+  have hstab := (isLocallyAsymptoticallyStable_htVectorField_predatorOnly_of_htH2_neg
+    hA hC hS hH2).isLyapunovStable
+  exact ⟨⟨le_rfl, hC⟩, hstab, fun x hx hz₀ ↦
+    hconv (by rwa [hx.apply_zero]) hz₀.1 hz₀.2⟩
+
+/-- **Sharpness of `0 < z₀.2` in Region IV (`Δ < 0`)**: at `(A, C, Q, S) = (3 / 20, 1, 1 / 2, 1)`,
+all standing positivity hypotheses and `Δ < 0` hold, yet the global forward solution initiated at
+`(1 / 2, 0) ∈ htFirstQuadrant` (`z₀.2 = 0`) remains on `{v = 0}` and converges to `(1, 0) ≠ (0, C)`.
+-/
+theorem htRegionIV_predatorZero_tendsto_preyOnly :
+    let A : ℝ := 3 / 20; let C : ℝ := 1; let Q : ℝ := 1 / 2; let S : ℝ := 1
+    0 < A ∧ A < 1 ∧ 0 < C ∧ 0 < Q ∧ 0 < S ∧ htDelta A C Q < 0 ∧
+      ((1 / 2 : ℝ), (0 : ℝ)) ∈ htFirstQuadrant ∧
+      ∃ x : ℝ → ℝ × ℝ, IsGlobalForwardODESol (htVectorField A C Q S) univ (1 / 2, 0) x ∧
+        Tendsto x atTop (𝓝 (1, 0)) ∧ ((1, 0) : ℝ × ℝ) ≠ (0, C) := by
+  intro A C Q S
+  have hA : 0 < A := by norm_num [A]
+  have hC : 0 < C := by norm_num [C]
+  have hQ : 0 < Q := by norm_num [Q]
+  have hS : 0 < S := by norm_num [S]
+  have hz₀ : ((1 / 2 : ℝ), (0 : ℝ)) ∈ htFirstQuadrant := ⟨by norm_num, le_rfl⟩
+  obtain ⟨x, hx, _, _⟩ :=
+    existsUnique_globalForwardODESol_htVectorField (A := A) (C := C) (Q := Q) (S := S)
+      hA hC hQ hS hz₀
+  have hv0 : ∀ t ≥ 0, (x t).2 = 0 := fun t ht ↦
+    (isPositivelyInvariant_htVectorField_predatorZero hA hC x (by rwa [hx.apply_zero])
+      ⟨by rw [hx.apply_zero]; norm_num, by simp [hx.apply_zero]⟩ t ht).2
+  have hlog := eq_logistic_of_hasDerivWithinAt (N := fun t ↦ (x t).1) zero_lt_one zero_lt_one
+    (by rw [hx.apply_zero]; norm_num) fun t ht ↦ by
+      simpa only [Function.comp_def, ContinuousLinearMap.coe_fst', htVectorField_fst,
+        htPreyReaction_def, htPreyPerCapita_def, hv0 t ht, mul_zero, zero_div, sub_zero, one_mul,
+        div_one] using
+        (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivWithinAt t (hx.hasDerivWithinAt ht)
+  have hv_lim : Tendsto (fun t ↦ (x t).2) atTop (𝓝 0) :=
+    tendsto_const_nhds.congr' (eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦ (hv0 t ht).symm)
+  refine ⟨hA, by norm_num [A], hC, hQ, hS, by norm_num [htDelta_def, htH1_def, htH2_def, A, C, Q],
+    hz₀, x, hx, hlog.2.2.prodMk_nhds hv_lim, fun h ↦ ?_⟩
+  have hfst := congrArg Prod.fst h
+  norm_num at hfst
 
 end BifurcationsAndExtinction
 

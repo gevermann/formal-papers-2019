@@ -12,7 +12,7 @@ module
 -/
 
 public import CslibFrontier.Foundations.Quantum.DensityMatrix.Isometry
-public import Papers.arxiv_1904_10985.MatrixSum
+import Papers.arxiv_1904_10985.MatrixSum
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.PosSemidefTrace
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -1388,7 +1388,8 @@ theorem cumCP_apply (P : FineGrainedLOCC m d₀ O) (v : List ℕ)
   Cslib.Quantum.densityConj_apply (P.cumKraus v) ρ
 
 /-- `IsActive` at the root `[]`. -/
-theorem isActive_nil (P : FineGrainedLOCC m d₀ O) : P.IsActive [] := by trivial
+theorem isActive_nil (P : FineGrainedLOCC m d₀ O) : P.IsActive [] :=
+  (rfl : P.IsActive [] = True) ▸ trivial
 
 /-- `IsActive` at child `k :: v`. -/
 theorem isActive_cons (P : FineGrainedLOCC m d₀ O) (k : ℕ) (v : List ℕ) :
@@ -1406,16 +1407,14 @@ theorem hasSameTreeStructure_iff (P Q : FineGrainedLOCC m d₀ O) :
 
 /-- Characterization of `HasDepthAtMost`. -/
 theorem hasDepthAtMost_iff (P : FineGrainedLOCC m d₀ O) (ℓ : ℕ) :
-    P.HasDepthAtMost ℓ ↔ ∀ v : List ℕ, v.length = ℓ → P.IsActive v → P.isLeaf v = true := by
-  rfl
+    P.HasDepthAtMost ℓ ↔ ∀ v : List ℕ, v.length = ℓ → P.IsActive v → P.isLeaf v = true := by rfl
 
 /-- Characterization of `HasWidthAtMost`. -/
 theorem hasWidthAtMost_iff (P : FineGrainedLOCC m d₀ O) (B : ℕ → ℕ) :
     P.HasWidthAtMost B ↔
       ∀ v : List ℕ, P.IsActive v → P.isLeaf v = false →
         {k : ℕ | P.kraus v k ≠ 0}.Finite ∧
-        {k : ℕ | P.kraus v k ≠ 0}.ncard ≤ B (P.dims v (P.party v)) := by
-  rfl
+        {k : ℕ | P.kraus v k ≠ 0}.ncard ≤ B (P.dims v (P.party v)) := by rfl
 
 /-- Characterization of `IsSlim`. -/
 theorem isSlim_iff (P : FineGrainedLOCC m d₀ O) :
@@ -1424,8 +1423,9 @@ theorem isSlim_iff (P : FineGrainedLOCC m d₀ O) :
 /-- Characterization of `Terminates`. -/
 theorem terminates_iff (P : FineGrainedLOCC m d₀ O) :
     P.Terminates ↔
-      HasSum (fun v : {v : List ℕ // P.IsLeafNode v} => (P.cumKraus v.1)ᴴ * P.cumKraus v.1) 1 := by
-  rfl
+      HasSum
+        (fun v : {v : List ℕ // P.IsLeafNode v} => (P.cumKraus v.1)ᴴ * P.cumKraus v.1) 1 :=
+  by rfl
 
 /-- Evaluation of `successProb` as a `tsum` over reachable leaves. -/
 theorem successProb_eq_tsum {n : ℕ} (P : FineGrainedLOCC m d₀ (Fin n))

@@ -58,7 +58,7 @@ one-step inequality (38) when `L = 0` bounds `totalObj f`, while `alg1_step_ineq
 `L_ind` proved to exist in `exists_individual_subgradBoundOn_convexHull`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 

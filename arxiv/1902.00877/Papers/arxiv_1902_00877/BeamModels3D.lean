@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Three-dimensional isotropic Voigt elasticity, 8-node trilinear hexahedral $Q_1$ stiffness matrix,
 Gauss–Legendre vs. triple integral equivalence on $[0, 1]^3$, left-face rigid-motion elimination,
 and stiffness coercivity for Vittorio Latorre, *"Topology Optimization with Bilevel Knapsack: An
-Efficient 51 Lines MATLAB Code"*, `arXiv:1902.00877v1` (Section 5.2, ).
+Efficient 51 Lines MATLAB Code"*, `arXiv:1902.00877v1` (Section 5.2, Figure 3).
 
 ## Main declarations
 
@@ -43,8 +43,7 @@ Efficient 51 Lines MATLAB Code"*, `arXiv:1902.00877v1` (Section 5.2, ).
 
 ## Source correspondence
 
-- `TOSSE1.tex` (`arXiv:1902.00877v1`): Section 5.2 (,
-  lines 429–447).
+- `TOSSE1.tex` (`arXiv:1902.00877v1`): Section 5.2 (Figure 3, lines 429–447).
 
 ## Formalization Notes
 

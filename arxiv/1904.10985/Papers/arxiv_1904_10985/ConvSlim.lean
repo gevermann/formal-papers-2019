@@ -26,7 +26,7 @@ import Mathlib.Analysis.Matrix.Normed
 /-!
 # Convex decomposition into slim LOCC protocols (Theorem 4)
 
-This module formalizes **Theorem 4 (`thm:conv-slim`)** of Leung, Winter, and Yu
+This module formalizes **Theorem 4** (`main.tex:736-753`) of Leung, Winter, and Yu
 (`arXiv:1904.10985`), Section 3.2:
 
 - **General terminating fine-grained LOCC protocols** (`thm_conv_slim`,
@@ -238,7 +238,7 @@ private theorem lintegral_ofReal_discreteProbMeasure {lam f : ℕ → ℝ} {L : 
   simp_rw [hterm]
   exact (hasSum_ennreal_ofReal hprod0 hsum).tsum_eq
 
-/-! ### 3. Theorem 4 (`thm:conv-slim`): general terminating fine-grained LOCC protocol -/
+/-! ### 3. Theorem 4: general terminating fine-grained LOCC protocol -/
 
 /-- Internal product-space data built from vertexwise sparse POVM decompositions of `P`. -/
 private structure ConvSlimData {m : ℕ} {d₀ : Fin m → ℕ} {O : Type*}
@@ -544,7 +544,7 @@ private theorem ae_terminates_convSlim {m : ℕ} {d₀ : Fin m → ℕ} {O : Typ
   have htoReal := congrArg ENNReal.toReal hT_eq_C
   rwa [ENNReal.toReal_ofReal hnn, ENNReal.toReal_ofReal (Nat.cast_nonneg _)] at htoReal
 
-/-- **Theorem 4 (`thm:conv-slim`, general terminating fine-grained LOCC protocol)**:
+/-- **Theorem 4 (`main.tex:736-753`, general terminating fine-grained LOCC protocol)**:
 any terminating fine-grained LOCC protocol `P` can be written as a probability mixture over a
 probability space `(Ω, μ)` of slim fine-grained LOCC protocols
 `Q ω = P.scaleKraus (c ω) (hc0 ω) (hcomp ω)` satisfying all five conditions of Theorem 4:
@@ -637,7 +637,7 @@ theorem thm_conv_slim {m : ℕ} {d₀ : Fin m → ℕ} {O : Type*}
       refine ⟨hint.smul_const _, ?_⟩
       rw [integral_smul_const, hval, one_smul]
 
-/-- **Theorem 4 (`thm:conv-slim`, success-probability averaging without fixed output dims)**:
+/-- **Theorem 4 (`main.tex:736-753`, success-probability averaging without fixed output dims)**:
 for any terminating `n`-outcome protocol `P` (with arbitrary leaf output dimensions), the
 probability mixture of slim protocols `Q ω` from Theorem 4 satisfies
 `∫ ω, (Q ω).successProb S ∂μ = P.successProb S` for every state ensemble `S`. -/
@@ -715,7 +715,7 @@ theorem thm_conv_slim_successProb {m n : ℕ} {d₀ : Fin m → ℕ}
   rw [← htsum_eq, P.successProb_eq_tsum S]
   exact tsum_congr fun v => (hF_int v).2.1
 
-/-- **Theorem 4 (`thm:conv-slim`, instrument and success-probability averaging)**:
+/-- **Theorem 4 (`main.tex:736-753`, instrument and success-probability averaging)**:
 extends `thm_conv_slim` for an `n`-outcome protocol `P` with output dimensions
 `hD : P.HasOutputDims D` by proving that `ω ↦ (Q ω).instrumentChoi (hQD ω)` integrates under `μ`
 to `P.instrumentChoi hD`, and for every ensemble `S`, `ω ↦ (Q ω).successProb S` integrates to

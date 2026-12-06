@@ -12,23 +12,24 @@ module
 -/
 
 public import CslibFrontier.Foundations.Quantum.POVM
-public import Papers.arxiv_1904_10985.MatrixSum
-public import Papers.arxiv_1904_10985.SparseDecomp
+public import Mathlib.Analysis.Convex.Extreme
+import Papers.arxiv_1904_10985.MatrixSum
+import Papers.arxiv_1904_10985.SparseDecomp
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
-# Extremal POVMs (`POVM`, Lemma 6) and proportional sparse POVM decompositions
+# Extremal POVMs (Lemma 6) and proportional sparse POVM decompositions
 
-This module formalizes **Lemma 6 (`POVM`, Watrous Corollary 2.48)** of Leung, Winter, and Yu
-(`arXiv:1904.10985`) and the proportional sparse POVM decompositions powering both finite- and
-infinite-width branches of Theorem 4 (`thm:conv-slim`):
+This module formalizes **Lemma 6** (`main.tex:810-815`, Watrous Corollary 2.48) of Leung, Winter,
+and Yu (`arXiv:1904.10985`) and the proportional sparse POVM decompositions powering both finite-
+and infinite-width branches of Theorem 4 (`main.tex:736-753`):
 
 - `povmSet` and `countablePOVMSet`: the convex sets of finite-outcome (bridging directly to
   `Cslib.Quantum.POVM`) and arbitrary-outcome POVMs on `ℂ^ι`.
 - `extremal_povm_card_support_le` and `extremal_countable_povm_ncard_support_le`
-  (**Lemma 6 (`POVM`)**): any extremal POVM on a `d`-dimensional Hilbert space has at most `d^2`
-  nonzero POVM elements.
+  (**Lemma 6**, `main.tex:810-815`): any extremal POVM on a `d`-dimensional Hilbert space has at
+  most `d^2` nonzero POVM elements.
 - `exists_finite_proportional_sparse_povm_decomp` and
   `exists_countable_proportional_sparse_povm_decomp`: any finite (respectively arbitrary/countable)
   POVM `(E_a)` decomposes as a finite (respectively countable) convex combination of POVMs whose
@@ -166,7 +167,7 @@ private theorem countable_povm_barycentre_data {A ι : Type*} [Fintype ι] [None
 
 end PSDTraceHelper
 
-/-! ### 2. Convex set of POVMs and Lemma 6 (`POVM`) -/
+/-! ### 2. Convex set of POVMs and Lemma 6 -/
 
 section ExtremalPOVM
 
@@ -212,7 +213,7 @@ theorem convex_countablePOVMSet (A ι : Type*) [DecidableEq ι] :
   rw [← add_smul, hab, one_smul] at h1
   exact h1
 
-/-- **Lemma 6 (`POVM`, Watrous Corollary 2.48 — finite-outcome form)**:
+/-- **Lemma 6 (`main.tex:810-815`, Watrous Corollary 2.48 — finite-outcome form)**:
 any extremal POVM on a finite-dimensional Hilbert space `ℂ^ι` has at most `|ι|^2` nonzero
 POVM elements. -/
 theorem extremal_povm_card_support_le {A ι : Type*} [Fintype A] [Fintype ι] [DecidableEq ι]
@@ -279,7 +280,7 @@ theorem extremal_povm_card_support_le {A ι : Type*} [Fintype A] [Fintype ι] [D
       simp only [F₁, Matrix.trace_smul, Complex.smul_re, smul_eq_mul, hv_tr, mul_one] at htr
       dsimp only [p]
       rw [eq_div_iff hd_pos.ne', mul_comm, htr]
-  -- Apply Corollary 5 (`ct2`) in `traceOneHermitianAffine ι` (real dimension `|ι|^2 - 1`)!
+  -- Apply Corollary 5 in `traceOneHermitianAffine ι` (real dimension `|ι|^2 - 1`)!
   have hcard := card_support_le_of_mem_extremePoints_barycentreDistSet_affineSubspace hv_aff hp_ext
   rw [finrank_direction_traceOneHermitianAffine] at hcard
   have hsupp_eq :
@@ -298,13 +299,14 @@ theorem extremal_povm_card_support_le {A ι : Type*} [Fintype A] [Fintype ι] [D
     nlinarith
   omega
 
-/-- Direct `Cslib.Quantum.POVM` phrasing of **Lemma 6 (`POVM`, Watrous Corollary 2.48)**. -/
+/-- Direct `Cslib.Quantum.POVM` phrasing of **Lemma 6** (`main.tex:810-815`, Watrous
+Corollary 2.48). -/
 theorem Cslib_POVM_extremal_card_support_le {A ι : Type*} [Fintype A] [Fintype ι] [DecidableEq ι]
     (M : Cslib.Quantum.POVM A ι) (hM : M.effect ∈ (povmSet A ι).extremePoints ℝ) :
     (Finset.univ.filter fun a => M.effect a ≠ 0).card ≤ (Fintype.card ι) ^ 2 :=
   extremal_povm_card_support_le hM
 
-/-- **Lemma 6 (`POVM`, Watrous Corollary 2.48 — arbitrary/countable outcome form)**:
+/-- **Lemma 6 (`main.tex:810-815`, Watrous Corollary 2.48 — arbitrary/countable outcome form)**:
 any extremal POVM in `countablePOVMSet A ι` on `ℂ^ι` has finite support of cardinality at most
 `|ι|^2`. -/
 theorem extremal_countable_povm_ncard_support_le {A ι : Type*} [Fintype ι] [DecidableEq ι]

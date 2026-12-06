@@ -81,7 +81,7 @@ state reconstruction `u^{n+1} = M y^n` rather than full polynomial observable cl
 `y^{n+1} = K y^n` in Eq. `(3.22)`. See `README.md` (`## Formalization Notes`) for details.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -97,25 +97,26 @@ def flowTrajectory {S : Type*} (T : S → S) (u0 : S) (n : ℕ) : S :=
   T^[n] u0
 
 theorem flowTrajectory_def {S : Type*} (T : S → S) (u0 : S) (n : ℕ) :
-    flowTrajectory T u0 n = T^[n] u0 :=
+    flowTrajectory T u0 n = T^[n] u0 := by
   rfl
 
 @[simp, grind =]
 theorem flowTrajectory_zero {S : Type*} (T : S → S) (u0 : S) :
-    flowTrajectory T u0 0 = u0 :=
+    flowTrajectory T u0 0 = u0 := by
   rfl
 
 @[simp, grind =]
 theorem flowTrajectory_succ {S : Type*} (T : S → S) (u0 : S) (n : ℕ) :
-    flowTrajectory T u0 (n + 1) = T (flowTrajectory T u0 n) :=
-  Function.iterate_succ_apply' T n u0
+    flowTrajectory T u0 (n + 1) = T (flowTrajectory T u0 n) := by
+  rw [flowTrajectory_def, flowTrajectory_def, Function.iterate_succ_apply']
 
 /-- Continuous semiflow sampling bridge: for any `IsSemiflow Φ` and step `Δt ≥ 0`,
 `Φ (n * Δt) u0 = flowTrajectory (Φ Δt) u0 n` (Eq. `(2.9)`–`(2.10)`). -/
 theorem isSemiflow_sample_eq_flowTrajectory {S : Type*} {Φ : ℝ → S → S}
     (hΦ : Dynamics.Semigroup.IsSemiflow Φ) {Δt : ℝ} (hΔt : 0 ≤ Δt) (u0 : S) (n : ℕ) :
-    Φ ((n : ℝ) * Δt) u0 = flowTrajectory (Φ Δt) u0 n :=
-  hΦ.iterate_eq n hΔt u0
+    Φ ((n : ℝ) * Δt) u0 = flowTrajectory (Φ Δt) u0 n := by
+  rw [flowTrajectory_def]
+  exact hΦ.iterate_eq n hΔt u0
 
 /-- Discrete Koopman evaluation identity `𝒦_t g (u^n) = g(𝒩_t(u^n)) = g(u^{n+1})`
 (Eq. `(2.12)`). -/
@@ -152,8 +153,8 @@ theorem isKoopmanInvariantSpan_def {S 𝕜 : Type*} [Semiring 𝕜] {p : ℕ}
     IsKoopmanInvariantSpan T g ↔
       ∀ i : Fin p,
         Dynamics.Semigroup.discreteKoopmanOp T (fun x ↦ g x i) ∈
-          Submodule.span 𝕜 (Set.range fun j : Fin p ↦ fun x ↦ g x j) :=
-  Iff.rfl
+          Submodule.span 𝕜 (Set.range fun j : Fin p ↦ fun x ↦ g x j) := by
+  exact Iff.rfl
 
 /-- Finite-dimensional induced linear evolution `g(T x) = K *ᵥ g(x)` on observable space
 (Eqs. `(2.13)` and `(3.22)`). -/
@@ -163,14 +164,14 @@ def HasKoopmanMatrix {S 𝕜 : Type*} [Semiring 𝕜] {p : ℕ}
 
 theorem hasKoopmanMatrix_def {S 𝕜 : Type*} [Semiring 𝕜] {p : ℕ}
     (T : S → S) (g : S → Fin p → 𝕜) (K : Matrix (Fin p) (Fin p) 𝕜) :
-    HasKoopmanMatrix T g K ↔ ∀ x : S, g (T x) = K *ᵥ g x :=
-  Iff.rfl
+    HasKoopmanMatrix T g K ↔ ∀ x : S, g (T x) = K *ᵥ g x := by
+  exact Iff.rfl
 
 @[simp, grind =]
 theorem hasKoopmanMatrix_iff {S 𝕜 : Type*} [Semiring 𝕜] {p : ℕ}
     (T : S → S) (g : S → Fin p → 𝕜) (K : Matrix (Fin p) (Fin p) 𝕜) :
-    HasKoopmanMatrix T g K ↔ ∀ x : S, g (T x) = K *ᵥ g x :=
-  Iff.rfl
+    HasKoopmanMatrix T g K ↔ ∀ x : S, g (T x) = K *ᵥ g x := by
+  exact Iff.rfl
 
 /-- If the observables `g_1, …, g_p` span a Koopman-invariant subspace
 (`IsKoopmanInvariantSpan T g`), then there exists a finite `p × p` matrix `K` inducing
@@ -238,13 +239,15 @@ noncomputable def kirchhoffDiffusivityPotential (ψ : ℝ → ℝ) (u : ℝ) : �
   ∫ t in (0 : ℝ)..u, ψ t
 
 theorem kirchhoffDiffusivityPotential_def (ψ : ℝ → ℝ) (u : ℝ) :
-    kirchhoffDiffusivityPotential ψ u = ∫ t in (0 : ℝ)..u, ψ t :=
+    kirchhoffDiffusivityPotential ψ u = ∫ t in (0 : ℝ)..u, ψ t := by
   rfl
 
 /-- Derivative property `η'(u) = ψ(u)` for continuous diffusivity factor `ψ`. -/
 theorem hasDerivAt_kirchhoffDiffusivityPotential {ψ : ℝ → ℝ} (hψ : Continuous ψ) (u : ℝ) :
-    HasDerivAt (kirchhoffDiffusivityPotential ψ) (ψ u) u :=
-  intervalIntegral.integral_hasDerivAt_right
+    HasDerivAt (kirchhoffDiffusivityPotential ψ) (ψ u) u := by
+  rw [show kirchhoffDiffusivityPotential ψ = fun v ↦ ∫ t in (0 : ℝ)..v, ψ t from
+    funext (kirchhoffDiffusivityPotential_def ψ)]
+  exact intervalIntegral.integral_hasDerivAt_right
     (hψ.intervalIntegrable 0 u)
     hψ.stronglyMeasurable.stronglyMeasurableAtFilter
     hψ.continuousAt
@@ -267,7 +270,7 @@ theorem kirchhoffSemidiscreteRhs_def {N : ℕ}
     (A : Matrix (Fin N) (Fin N) ℝ) (ψ : ℝ → ℝ) (F : (Fin N → ℝ) → Fin N → ℝ)
     (u : Fin N → ℝ) :
     kirchhoffSemidiscreteRhs A ψ F u =
-      A *ᵥ (fun i ↦ kirchhoffDiffusivityPotential ψ (u i)) + F u :=
+      A *ᵥ (fun i ↦ kirchhoffDiffusivityPotential ψ (u i)) + F u := by
   rfl
 
 /-- Single time-step update (Eq. `(3.20)`, with spatial operator `𝒜` restored):
@@ -279,8 +282,8 @@ def IsKirchhoffStep {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (dt : ℝ)
 theorem isKirchhoffStep_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (dt : ℝ)
     (etaStar FStar uNext uCurr : Fin N → ℝ) :
     IsKirchhoffStep A dt etaStar FStar uNext uCurr ↔
-      uNext = uCurr + dt • (A *ᵥ etaStar + FStar) :=
-  Iff.rfl
+      uNext = uCurr + dt • (A *ᵥ etaStar + FStar) := by
+  exact Iff.rfl
 
 /-- Pointwise observable span condition (Eq. `(3.19)`): the scalar observables `g_1, …, g_q : ℝ → ℝ`
 span `u`, `η(u)`, and the pointwise reaction `f(u)` (`u, η(u), f(u) ∈ span {g_1(u), …, g_q(u)}`).
@@ -296,8 +299,8 @@ theorem isPointwiseKirchhoffDictionary_def {q : ℕ} (g : ℝ → Fin q → ℝ)
       (id ∈ Submodule.span ℝ (Set.range fun j : Fin q ↦ fun u : ℝ ↦ g u j)) ∧
         (kirchhoffDiffusivityPotential ψ ∈
           Submodule.span ℝ (Set.range fun j : Fin q ↦ fun u : ℝ ↦ g u j)) ∧
-        (f ∈ Submodule.span ℝ (Set.range fun j : Fin q ↦ fun u : ℝ ↦ g u j)) :=
-  Iff.rfl
+        (f ∈ Submodule.span ℝ (Set.range fun j : Fin q ↦ fun u : ℝ ↦ g u j)) := by
+  exact Iff.rfl
 
 /-- Given a pointwise dictionary `g : ℝ → Fin q → ℝ` spanning `u`, `η(u)`, and `f(u)`, every
 explicit Euler step `u^{n+1} = u^n + Δt (𝒜 η(u^n) + f(u^n))` expresses `u^{n+1}` linearly in

@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_1909_04351.Defs
+public import Papers.arxiv_1909_04351.ProblemDefs
 
 /-!
 # Feasible Projections and Comparison Bounds for Subgradient Averaging
@@ -45,7 +46,7 @@ on the left and projection time `k` on the right, which fails in general
 `sum_norm_sub_feasibleAvg_le_sharp` and `sum_norm_sub_feasibleAvg_le`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -79,7 +80,7 @@ theorem exists_union_diam_bound {m n : ℕ} {X : Fin m → Set (EuclideanSpace �
     _ ≤ max (2 * C) 0 := by rw [← two_mul]; exact le_max_left _ _
 
 /-- Sum of Euclidean distances from `v` to the local constraint sets `X i`. -/
-noncomputable def infDistSum {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+@[expose] noncomputable def infDistSum {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fin n)))
     (v : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i, Metric.infDist v (X i)
 
@@ -100,7 +101,7 @@ theorem infDistSum_nonneg {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fi
 
 /-- Feasible convex combination of the agent average `consensusAvg x k` with an interior point
 `xbar` using ball radius `ρ` and total distance `infDistSum X (consensusAvg x k)`. -/
-noncomputable def feasibleAvg {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+@[expose] noncomputable def feasibleAvg {m n : ℕ} (X : Fin m → Set (EuclideanSpace ℝ (Fin n)))
     (xbar : EuclideanSpace ℝ (Fin n)) (ρ : ℝ)
     (x : ℕ → Fin m → EuclideanSpace ℝ (Fin n)) (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   let v := consensusAvg x k

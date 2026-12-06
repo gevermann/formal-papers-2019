@@ -42,9 +42,11 @@ solvable planar models for coefficient pair $(y_3, y_4)$ (Subsections 4.39–4.4
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- Remark 4-1 (lines 788–828), Remark 4-2 (lines 830–848), and Subsections 4.39–4.44
-  (, , , ,
-  , ; lines 1768–1885).
+- Remark 4-1 (Eqs. (27a)–(27d), `main.tex:788–828`), Remark 4-2 (`main.tex:830–848`), and
+  Subsections 4.39–4.44 (`main.tex:1768–1885`, Eqs. (66a)–(71), including Eq. (66a) (`4i34a`,
+  `main.tex:1772`), Eq. (67) (`4ii34c`, `main.tex:1800`), Eq. (68) (`4i34b`, `main.tex:1821`),
+  Eq. (69) (`4ii34b`, `main.tex:1838`), Eq. (70) (`4i34c`, `main.tex:1855`), and Eq. (71)
+  (`4ii34cc`, `main.tex:1872`)).
 
 ## Formalization Notes
 

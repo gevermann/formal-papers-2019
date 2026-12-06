@@ -58,9 +58,11 @@ Section 5 of `arXiv:1904.00496v1`, proved under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:1904.00496v1`, Section 5):
-, , , , ,
-, , Remark 5.3 , ,
-.
+Eqs. (72a)–(72c) (`5xndotaa`, `5xndota`, `5xndotb`, `main.tex:1898–1914`), Eq. (73) (`5CC`,
+`main.tex:1924`), Eqs. (74)–(75) (`5Xx`, `5Isochr`, `main.tex:1941–1949`), Eqs. (76a)–(76c) (`5zxa`,
+`5xz`, `5D`, `main.tex:1968–1979`), Eq. (77) (`5zndot`, `main.tex:1983`), Eqs. (78a)–(78c) (`5an1`,
+`main.tex:1993–2013`), Remark 5.3 Eq. (79) (`Conda`, `main.tex:2033`), and Eqs. (80a)–(80b) (`5Zz`,
+`52zndot`, `main.tex:2046–2053`).
 
 ## Formalization Notes
 

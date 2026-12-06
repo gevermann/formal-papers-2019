@@ -51,15 +51,16 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- : `monicPolyWithZeros_simple_eval_eq_sum`
-- : `polyCoeff_simple_eq_vieta` (with upper product limit $m$ rather than $M$)
-- , : `monicPolyWithZeros`, `monicPolyWithZeros_eq_sum`,
-  `monicPolyWithZeros_eval_eq_sum`
-- : `totalMultiplicity`, `monicPolyWithZeros_natDegree`
-- Unnumbered coefficient formulas (Section 2, lines 291–294): `polyCoeff_one`,
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Sections 1 and 2):
+- Eq. (1) (`1pNzt`, `main.tex:126`): `monicPolyWithZeros_simple_eval_eq_sum`
+- Eq. (2) (`1ymxn`, `main.tex:141`): `polyCoeff_simple_eq_vieta` (with upper product limit $m$
+  rather than $M$)
+- Eqs. (5a)–(5b) (`2PMzta`, `2M`, `main.tex:274–285`): `monicPolyWithZeros`,
+  `monicPolyWithZeros_eq_sum`, `monicPolyWithZeros_eval_eq_sum`
+- Eq. (5b) (`2M`, `main.tex:282`): `totalMultiplicity`, `monicPolyWithZeros_natDegree`
+- Unnumbered coefficient formulas, Eq. (6) (Section 2, `main.tex:290–294`): `polyCoeff_one`,
   `polyCoeff_totalMultiplicity`
-- : `timeDerivPoly`, `timeDerivPoly_eq_neg_sum`
+- Eq. (7) (`2Pmtzt`, `main.tex:342`): `timeDerivPoly`, `timeDerivPoly_eq_neg_sum`
 
 ## Formalization Notes
 

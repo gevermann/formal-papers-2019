@@ -40,9 +40,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`, Subsections 4.1–4.8,
-lines 852–1043: , , , ,
-–).
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Subsections 4.1–4.8, `main.tex:852–1043`:
+Eqs. (28a)–(35), including Eq. (30a) (`4i12bb`, `main.tex:896`), Eq. (31a) (`4ii12b`,
+`main.tex:933`), Eq. (32) (`4i12c`, `main.tex:970`), Eq. (33) (`4ii12c`, `main.tex:987`), and
+Eqs. (34a)–(34b) (`4i12da`, `4i12db`, `main.tex:1007–1011`)).
 
 ## Formalization Notes
 

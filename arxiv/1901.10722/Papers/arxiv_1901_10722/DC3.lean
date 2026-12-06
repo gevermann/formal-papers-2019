@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Implements the classical $O(n + K)$ skew / DC3 suffix array algorithm of Kärkk�
 ## Main results
 
 - `dc3T_spec`: proves `IsSuffixArray S.toList (dc3T S K).ret.toList` and exact linear running time
-  `(dc3T S K).time ≤ 430 * S.size + 16 * K + 3`.
+  `(dc3T S K).time ≤ 440 * S.size + 16 * K + 3`.
 -/
 
 namespace Papers.arxiv_1901_10722

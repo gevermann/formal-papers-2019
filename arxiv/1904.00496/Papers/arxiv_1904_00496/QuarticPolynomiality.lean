@@ -55,15 +55,18 @@ under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- Subsection 3.1 (, , ,
-  , , Remark 3.1-2; lines 574–682).
-- Subsection 3.2 (; lines 750–766).
+- Subsection 3.1 (Eq. (17) (`311y1y2dot`, `main.tex:574`), Eqs. (18a)–(18b) (`311x1dot`,
+  `311x2dot`, `main.tex:582–594`), Eq. (19) (`31ConPol`, `main.tex:606`), Eqs. (20a)–(20b)
+  (`M4N2f12a`, `M4N2falphabeta`, `main.tex:621–629`), Eqs. (21a)–(21b) (`311x1x2dot`,
+  `main.tex:640–648`), Remark 3.1-2, Eqs. (22)–(23b) (`main.tex:664–682`); lines 574–682).
+- Subsection 3.2 (Eq. (26) (`312x1x2dot`, `main.tex:757`); lines 750–766).
 
 ## Formalization Notes
 
-- Subsection 3.1, Remark 3.1-2, line 669 (`arXiv:1904.00496v1`): the printed coefficient
-  `- 32 β₁ / 9` multiplying `y₂` in the `dy₁` equation is repaired to `+ 32 β₁ / 9`, matching
-   (`case1_example_ode_iff`, `case1_remark312_minus_sign_counterexample`).
+- Subsection 3.1, Remark 3.1-2, Eq. (22) (`main.tex:669`, `arXiv:1904.00496v1`): the printed
+  coefficient `- 32 β₁ / 9` multiplying `y₂` in the `dy₁` equation is repaired to `+ 32 β₁ / 9`,
+  matching Eqs. (20a)–(20b) (`M4N2f12a`, `M4N2falphabeta`, `main.tex:621–629`)
+  (`case1_example_ode_iff`, `case1_remark312_minus_sign_counterexample`).
 -/
 
 public section

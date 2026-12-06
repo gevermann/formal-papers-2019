@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mitsuru Funakoshi, Yuto Nakashima, Shunsuke
-   Inenaga, Hideo Bannai, Masayuki Takeda, "Computing longest palindromic substring after
-   single-character or block-wise edits", arXiv:1901.10722, https://arxiv.org/abs/1901.10722.
+   Inenaga, Hideo Bannai, Masayuki Takeda, "Faster queries for longest substring palindrome after
+   block edit", arXiv:1901.10722v1, https://arxiv.org/abs/1901.10722v1.
    Original paper copyright (c) 2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,9 @@ import CslibFrontier.Foundations.Data.List.CommonPrefix
 import Papers.arxiv_1901_10722.PalGroups
 
 /-!
-# Sparse Suffix Array Construction and Search (Lemma 6)
+# Sparse Suffix Array Construction and Search (Lemma 7)
 
-This module formalizes **Lemma 6** (`lem:find_W`, `main.tex:669-705`): `buildSparseSAT` builds
+This module formalizes **Lemma 7** (`main.tex:669-705`): `buildSparseSAT` builds
 in `O(n)` total time and space the sparse suffix arrays `A_i` and sparse LCP arrays `L_i` of the
 group-prefix strings `W_r` for all `0 ≤ i ≤ n`, and `findWT` locates an argmax `jStar` maximizing
 `lcp(W_{A_i[j]}, X ++ T[i_e..n))` in `O(|X| + log log n)` time via Manber–Myers binary search.
@@ -35,7 +35,7 @@ open Cslib.Algorithms.Lean.SuffixArray
 
 public section
 
-/-! ## Lemma 6: $O(n)$ Sparse Suffix Array Construction (`main.tex:669-690`) -/
+/-! ## Lemma 7: $O(n)$ Sparse Suffix Array Construction (`main.tex:669-690`) -/
 
 /-- Sparse suffix array and sparse LCP array data structure for all text positions `0 ≤ i ≤ n`
 (`main.tex:676-690`). -/
@@ -997,7 +997,7 @@ theorem buildSparseSAT_spec {T : Array ℕ} {lce : LCEIndex} (hlce : LCEValid T 
         rw [hfilter_eq, hps.1.mem_iff, List.mem_range] at hm; exact hm
       rw [(hep_spec _ (hmem (j - 1) (by omega))).2.2, (hep_spec _ (hmem j hjm)).2.2]
 
-/-! ## Lemma 6: Manber–Myers Search on `A_i` (`main.tex:691-705`) -/
+/-! ## Lemma 7: Manber–Myers Search on `A_i` (`main.tex:691-705`) -/
 
 private def findWLoopAux (lce : LCEIndex) (epRow saRow : Array ℕ) (i_e : ℕ) (X : Array ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ → TimeM ℕ (ℕ × ℕ)
@@ -1037,7 +1037,7 @@ private def findWLoopAux (lce : LCEIndex) (epRow saRow : Array ℕ) (i_e : ℕ) 
           if lt then findWLoopAux lce epRow saRow i_e X fuel mid hi lcpMid lcpHi
           else findWLoopAux lce epRow saRow i_e X fuel lo mid lcpLo lcpMid
 
-/-- **Lemma 6** (`lem:find_W`, `main.tex:669-705`): find `(jStar, lcpStar)` with `jStar < |A_{i_b}|`
+/-- **Lemma 7** (`main.tex:669-705`): find `(jStar, lcpStar)` with `jStar < |A_{i_b}|`
 maximizes `lcp(W_{A_{i_b}[j]}, X ++ T[i_e..n))` in `O(|X| + log log n)` time. -/
 def findWT (lce : LCEIndex) (sp : SparseSAIndex) (i_b i_e : ℕ) (X : Array ℕ) :
     TimeM ℕ (ℕ × ℕ) := do
@@ -1313,7 +1313,7 @@ private theorem findWLoopAux_spec {T : Array ℕ} {lce : LCEIndex} (hlce : LCEVa
               exact ⟨hsub.1, hsub.2.1, hsub.2.2.1, by
                 have := hdel.2; have := hlcp.2; have := hlt.2; omega⟩
 
-/-- **Lemma 6** (`lem:find_W`, `main.tex:669-705`):
+/-- **Lemma 7** (`main.tex:669-705`):
 for any `i_b, i_e ≤ |T|` with `0 < (palGroups T i_b).length` and any replacement block `X`,
 `findWT lce sp i_b i_e X` returns `(jStar, lcpStar)` where `jStar` is an index into `A_{i_b}`
 maximizing `lcp(W_r, X ++ T.drop i_e)` over all `r < m`, in

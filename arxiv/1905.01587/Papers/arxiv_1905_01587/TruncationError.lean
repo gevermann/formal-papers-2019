@@ -88,7 +88,7 @@ Documents and formalizes counterexamples and repaired statements for:
    horizon bounds. See `README.md` (`## Formalization Notes`) for details.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder InnerProductSpace
 
@@ -104,13 +104,13 @@ def SatisfiesSpectralRadiusLeOne {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : Pr
   ∀ μ ∈ spectrum ℂ A, ‖μ‖ ≤ 1
 
 theorem satisfiesSpectralRadiusLeOne_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
-    SatisfiesSpectralRadiusLeOne A ↔ ∀ μ ∈ spectrum ℂ A, ‖μ‖ ≤ 1 :=
-  Iff.rfl
+    SatisfiesSpectralRadiusLeOne A ↔ ∀ μ ∈ spectrum ℂ A, ‖μ‖ ≤ 1 := by
+  exact Iff.rfl
 
 @[simp, grind =]
 theorem satisfiesSpectralRadiusLeOne_iff {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
-    SatisfiesSpectralRadiusLeOne A ↔ ∀ μ ∈ spectrum ℂ A, ‖μ‖ ≤ 1 :=
-  Iff.rfl
+    SatisfiesSpectralRadiusLeOne A ↔ ∀ μ ∈ spectrum ℂ A, ‖μ‖ ≤ 1 := by
+  exact Iff.rfl
 
 /-- Real matrix variant of Assumption 3.1: every complex eigenvalue of `A.map Complex.ofRealHom`
 has modulus at most `1`. -/
@@ -119,8 +119,8 @@ def SatisfiesRealSpectralRadiusLeOne {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) 
 
 theorem satisfiesRealSpectralRadiusLeOne_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     SatisfiesRealSpectralRadiusLeOne A ↔
-      SatisfiesSpectralRadiusLeOne (A.map (Complex.ofRealHom : ℝ →+* ℂ)) :=
-  Iff.rfl
+      SatisfiesSpectralRadiusLeOne (A.map (Complex.ofRealHom : ℝ →+* ℂ)) := by
+  exact Iff.rfl
 
 /-- **Sharp bridge for normal complex matrices**: if `A` is normal (`IsStarNormal A`) and
 satisfies Assumption 3.1 (`∀ μ ∈ spectrum ℂ A, ‖μ‖ ≤ 1`), then its Euclidean operator norm
@@ -239,24 +239,27 @@ noncomputable def vecL2Norm (v : Fin N → 𝕜) : ℝ :=
   ‖(EuclideanSpace.equiv (Fin N) 𝕜).symm v‖
 
 theorem vecL2Norm_def (v : Fin N → 𝕜) :
-    vecL2Norm v = ‖(EuclideanSpace.equiv (Fin N) 𝕜).symm v‖ :=
+    vecL2Norm v = ‖(EuclideanSpace.equiv (Fin N) 𝕜).symm v‖ := by
   rfl
 
 @[simp, grind =]
 theorem vecL2Norm_zero : vecL2Norm (0 : Fin N → 𝕜) = 0 := by
   simp [vecL2Norm_def]
 
-theorem vecL2Norm_nonneg (v : Fin N → 𝕜) : 0 ≤ vecL2Norm v :=
-  norm_nonneg _
+theorem vecL2Norm_nonneg (v : Fin N → 𝕜) : 0 ≤ vecL2Norm v := by
+  rw [vecL2Norm_def]
+  exact norm_nonneg _
 
 theorem vecL2Norm_add_le (v w : Fin N → 𝕜) :
-    vecL2Norm (v + w) ≤ vecL2Norm v + vecL2Norm w :=
-  norm_add_le ((EuclideanSpace.equiv (Fin N) 𝕜).symm v)
+    vecL2Norm (v + w) ≤ vecL2Norm v + vecL2Norm w := by
+  rw [vecL2Norm_def, vecL2Norm_def, vecL2Norm_def]
+  exact norm_add_le ((EuclideanSpace.equiv (Fin N) 𝕜).symm v)
     ((EuclideanSpace.equiv (Fin N) 𝕜).symm w)
 
 theorem vecL2Norm_sub_le (v w : Fin N → 𝕜) :
-    vecL2Norm (v - w) ≤ vecL2Norm v + vecL2Norm w :=
-  norm_sub_le ((EuclideanSpace.equiv (Fin N) 𝕜).symm v)
+    vecL2Norm (v - w) ≤ vecL2Norm v + vecL2Norm w := by
+  rw [vecL2Norm_def, vecL2Norm_def, vecL2Norm_def]
+  exact norm_sub_le ((EuclideanSpace.equiv (Fin N) 𝕜).symm v)
     ((EuclideanSpace.equiv (Fin N) 𝕜).symm w)
 
 theorem vecL2Norm_sum_le {ι : Type*} (s : Finset ι) (g : ι → Fin N → 𝕜) :
@@ -274,8 +277,9 @@ theorem vecL2Norm_smul (c : 𝕜) (v : Fin N → 𝕜) :
 
 theorem vecL2Norm_mulVec_le {M : ℕ} (A : Matrix (Fin N) (Fin M) 𝕜) (v : Fin M → 𝕜) :
     open scoped Matrix.Norms.L2Operator in
-    vecL2Norm (A *ᵥ v) ≤ ‖A‖ * vecL2Norm v :=
-  A.l2_opNorm_mulVec ((EuclideanSpace.equiv (Fin M) 𝕜).symm v)
+    vecL2Norm (A *ᵥ v) ≤ ‖A‖ * vecL2Norm v := by
+  rw [vecL2Norm_def, vecL2Norm_def]
+  exact A.l2_opNorm_mulVec ((EuclideanSpace.equiv (Fin M) 𝕜).symm v)
 
 theorem vecL2Norm_mulVec_le_frobenius {M : ℕ} (A : Matrix (Fin N) (Fin M) 𝕜) (v : Fin M → 𝕜) :
     open scoped Matrix.Norms.Frobenius in
@@ -433,7 +437,7 @@ def dmdBMatrix (Phi : Matrix (Fin N) (Fin r) 𝕜) (lam : Fin r → 𝕜)
 
 theorem dmdBMatrix_def (Phi : Matrix (Fin N) (Fin r) 𝕜) (lam : Fin r → 𝕜)
     (PhiInv : Matrix (Fin r) (Fin N) 𝕜) :
-    dmdBMatrix Phi lam PhiInv = Phi * Matrix.diagonal lam * PhiInv - 1 :=
+    dmdBMatrix Phi lam PhiInv = Phi * Matrix.diagonal lam * PhiInv - 1 := by
   rfl
 
 /-- Local truncation error `τ^n = u^n - u^{n-1} - B u^{n-1}` at step `n ≥ 1` (Eq. `(3.7)`). -/
@@ -446,7 +450,7 @@ theorem dmdLocalTruncationError_def (u : ℕ → Fin N → 𝕜)
     (Phi : Matrix (Fin N) (Fin r) 𝕜) (lam : Fin r → 𝕜)
     (PhiInv : Matrix (Fin r) (Fin N) 𝕜) (n : ℕ) :
     dmdLocalTruncationError u Phi lam PhiInv n =
-      u n - u (n - 1) - dmdBMatrix Phi lam PhiInv *ᵥ u (n - 1) :=
+      u n - u (n - 1) - dmdBMatrix Phi lam PhiInv *ᵥ u (n - 1) := by
   rfl
 
 /-- Simplification `τ^{n+1} = u^{n+1} - (Φ * Λ * Φ⁻¹) *ᵥ u^n` (Eq. `(3.9)`). -/
@@ -612,7 +616,7 @@ def dmdGlobalError (u : ℕ → Fin N → 𝕜)
 theorem dmdGlobalError_def (u : ℕ → Fin N → 𝕜)
     (Phi : Matrix (Fin N) (Fin r) 𝕜) (lam : Fin r → 𝕜)
     (PhiInv : Matrix (Fin r) (Fin N) 𝕜) (n : ℕ) :
-    dmdGlobalError u Phi lam PhiInv n = u n - dmdPredict Phi lam PhiInv (u 0) n :=
+    dmdGlobalError u Phi lam PhiInv n = u n - dmdPredict Phi lam PhiInv (u 0) n := by
   rfl
 
 /-- One-step global error recurrence `e^{n+1} = τ^{n+1} + (Φ * Λ * Φ⁻¹) *ᵥ e^n` (Eq. `(3.14)`),
@@ -1021,6 +1025,8 @@ theorem theorem32_scaled_symmetric_counterexample :
   · intro k hk
     have hbound := norm_dmdLocalTruncationError_le_of_opNorm_le_one
       (hK_norm.le.trans (by norm_num)) Phi lam PhiInv ![1, 0] hk
+    dsimp only [eps_1, u]
+    rw [linearHomTrajectory_zero]
     exact hbound
   · have he1 : vecL2Norm (dmdGlobalError u Phi lam PhiInv 1) = 1 / 10 := by
       refine (sq_eq_sq₀ (vecL2Norm_nonneg _) (by norm_num)).mp ?_

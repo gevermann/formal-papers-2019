@@ -29,14 +29,15 @@ of Hannah Lu and Daniel M. Tartakovsky, *Predictive Accuracy of Dynamic Mode Dec
   snapshot matrices $\mathbf{X} = [\mathbf{u}^0 \mid \cdots \mid \mathbf{u}^{m-1}]$ and
   $\mathbf{X}' = [\mathbf{u}^1 \mid \cdots \mid \mathbf{u}^m]$ (Eq. `(2.6)` / `(2.14)`).
 - `Papers.arxiv_1905_01587.HasDmdFactorization` and `Papers.arxiv_1905_01587.dmdPredict`:
-  genuine algebraic data of the DMD factorization (`X ≈ U * diagonal σ * Vᴴ`,
+  genuine algebraic data of the DMD factorization (`Uᴴ * U = 1`, `Vᴴ * V = 1`, `σ > 0`,
+  `X * V = U * diagonal σ`, `Uᴴ * X = diagonal σ * Vᴴ` for exact or rank-truncated SVD,
   `K̃ = Uᴴ * X' * V * σ⁻¹`, `K̃ * W = W * diagonal lam`, `Φ = X' * V * σ⁻¹ * W`) and the
   iteration-free modal prediction
   $\mathbf{u}_{\mathrm{DMD}}^{n} = \Phi \Lambda^{n} \mathbf{b}$ with
   $\mathbf{b} = \Phi^{\dagger} \mathbf{u}^0$ (Eq. `(2.7)` / `(2.15)`), together with one-step
   recurrence $\mathbf{u}_{\mathrm{DMD}}^{n+1} = \Phi \Lambda \Phi^{\dagger}
-  \mathbf{u}_{\mathrm{DMD}}^n$ (Eq. `(3.6)`), low-rank Frobenius least-squares optimality,
-  and exact reproduction when `X' = K * X`.
+  \mathbf{u}_{\mathrm{DMD}}^n$ (Eq. `(3.6)`), exact and rank-truncated Frobenius least-squares
+  optimality, and exact modal eigenvector recovery when `X' = K * X`.
 - `Papers.arxiv_1905_01587.dmdRankThreshold` and `Papers.arxiv_1905_01587.dmdTruncTol`:
   relative singular value threshold rule $r = \max\{i : \sigma_i > \varepsilon \sigma_1\}$
   (Eq. `(4.2)`) bridged to `Matrix.truncSvdTol` and `Matrix.truncatedSVD`.
@@ -46,8 +47,9 @@ of Hannah Lu and Daniel M. Tartakovsky, *Predictive Accuracy of Dynamic Mode Dec
   Algorithm 1 to observable snapshot matrices $\mathbf{Y}, \mathbf{Y}'$ and mapping back via
   state recovery (Eq. `(2.16)`).
 - Non-vacuity and sharpness witnesses: coupled rectangular `3 × 2` (`r = 2`) instantiation
-  `Papers.arxiv_1905_01587.hasDmdFactorization_fin_two_witness`, exact `Fin 2` prediction
-  `Papers.arxiv_1905_01587.dmd_fin_two_exact_witness`, and rank-`1` truncation witness
+  `Papers.arxiv_1905_01587.hasDmdFactorization_fin_two_witness`, rank-truncated `3 × 2` (`r = 1`)
+  instantiation `Papers.arxiv_1905_01587.hasDmdFactorization_trunc_fin_two_witness`, exact `Fin 2`
+  prediction `Papers.arxiv_1905_01587.dmd_fin_two_exact_witness`, and rank-`1` truncation witness
   `Papers.arxiv_1905_01587.dmd_rank_threshold_fin_two_witness`.
 
 ## Source correspondence
@@ -62,8 +64,11 @@ of Hannah Lu and Daniel M. Tartakovsky, *Predictive Accuracy of Dynamic Mode Dec
     `Papers.arxiv_1905_01587.dmdPredict`,
     `Papers.arxiv_1905_01587.dmdPredict_succ_of_leftInverse`,
     `Papers.arxiv_1905_01587.frobenius_norm_dmdApproxOp_mul_sub_le`,
+    `Papers.arxiv_1905_01587.frobenius_norm_dmdApproxOp_mul_sub_le_of_proj`,
+    `Papers.arxiv_1905_01587.frobenius_norm_dmdReducedMatrix_mul_sub_le`,
     `Papers.arxiv_1905_01587.HasDmdFactorization.mul_modes_eq_of_invariant`,
-    `Papers.arxiv_1905_01587.hasDmdFactorization_fin_two_witness`.
+    `Papers.arxiv_1905_01587.hasDmdFactorization_fin_two_witness`,
+    `Papers.arxiv_1905_01587.hasDmdFactorization_trunc_fin_two_witness`.
   - Algorithm 2 & Eqs. `(2.14)`–`(2.16)`:
     `Papers.arxiv_1905_01587.observableSnapshotMatrix`,
     `Papers.arxiv_1905_01587.shiftedObservableSnapshotMatrix`,
@@ -78,11 +83,15 @@ of Hannah Lu and Daniel M. Tartakovsky, *Predictive Accuracy of Dynamic Mode Dec
 Algorithms 1 and 2 write `V ∈ ℂ^{r × m}` in Step 1 where `V ∈ ℂ^{m × r}` (so `V^* ∈ ℂ^{r × m}`) is
 required for `X ≈ U Σ V^*`, and Algorithm 2 (Steps 2 and 4) prints $\mathbf{X}'$ where the
 observable-space shifted snapshot matrix $\mathbf{Y}'$ is intended. Lemma 3.2 is formalized via
-one-step Frobenius snapshot residual minimization (`frobenius_norm_dmdApproxOp_mul_sub_le`). See
-`README.md` (`## Formalization Notes`) for details.
+one-step Frobenius snapshot residual minimization for both exact compact SVD
+(`frobenius_norm_dmdApproxOp_mul_sub_le`) and rank-truncated SVD
+(`frobenius_norm_dmdApproxOp_mul_sub_le_of_proj`,
+`frobenius_norm_dmdApproxOp_mul_sub_le_truncApprox`,
+`frobenius_norm_dmdReducedMatrix_mul_sub_le`). See `README.md` (`## Formalization Notes`) for
+details.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -102,12 +111,12 @@ def snapshotMatrix (u : ℕ → Fin N → 𝕜) (m : ℕ) : Matrix (Fin N) (Fin 
   Matrix.of fun i j ↦ u j.1 i
 
 theorem snapshotMatrix_def (u : ℕ → Fin N → 𝕜) (m : ℕ) :
-    snapshotMatrix u m = Matrix.of fun i j ↦ u j.1 i :=
+    snapshotMatrix u m = Matrix.of fun i j ↦ u j.1 i := by
   rfl
 
 @[simp, grind =]
 theorem snapshotMatrix_apply (u : ℕ → Fin N → 𝕜) (m : ℕ) (i : Fin N) (j : Fin m) :
-    snapshotMatrix u m i j = u j.1 i :=
+    snapshotMatrix u m i j = u j.1 i := by
   rfl
 
 /-- Shifted snapshot matrix `X' = [u^1 | u^2 | ... | u^m]` in `Matrix (Fin N) (Fin m) 𝕜`
@@ -116,12 +125,12 @@ def shiftedSnapshotMatrix (u : ℕ → Fin N → 𝕜) (m : ℕ) : Matrix (Fin N
   Matrix.of fun i j ↦ u (j.1 + 1) i
 
 theorem shiftedSnapshotMatrix_def (u : ℕ → Fin N → 𝕜) (m : ℕ) :
-    shiftedSnapshotMatrix u m = Matrix.of fun i j ↦ u (j.1 + 1) i :=
+    shiftedSnapshotMatrix u m = Matrix.of fun i j ↦ u (j.1 + 1) i := by
   rfl
 
 @[simp, grind =]
 theorem shiftedSnapshotMatrix_apply (u : ℕ → Fin N → 𝕜) (m : ℕ) (i : Fin N) (j : Fin m) :
-    shiftedSnapshotMatrix u m i j = u (j.1 + 1) i :=
+    shiftedSnapshotMatrix u m i j = u (j.1 + 1) i := by
   rfl
 
 end SnapshotDefs
@@ -150,14 +159,14 @@ theorem linearInhomTrajectory_def (A : Matrix (Fin N) (Fin N) 𝕜) (dt : 𝕜)
 @[simp, grind =]
 theorem linearInhomTrajectory_zero (A : Matrix (Fin N) (Fin N) 𝕜) (dt : 𝕜)
     (fStar : ℕ → Fin N → 𝕜) (u0 : Fin N → 𝕜) :
-    linearInhomTrajectory A dt fStar u0 0 = u0 :=
+    linearInhomTrajectory A dt fStar u0 0 = u0 := by
   rfl
 
 @[simp, grind =]
 theorem linearInhomTrajectory_succ (A : Matrix (Fin N) (Fin N) 𝕜) (dt : 𝕜)
     (fStar : ℕ → Fin N → 𝕜) (u0 : Fin N → 𝕜) (n : ℕ) :
     linearInhomTrajectory A dt fStar u0 (n + 1) =
-      A *ᵥ linearInhomTrajectory A dt fStar u0 n + dt • fStar n :=
+      A *ᵥ linearInhomTrajectory A dt fStar u0 n + dt • fStar n := by
   rfl
 
 /-- Homogeneous linear iteration `u^{n+1} = K u^n` (Eq. `(2.5)`). -/
@@ -176,12 +185,12 @@ theorem linearHomTrajectory_def (K : Matrix (Fin N) (Fin N) 𝕜) (u0 : Fin N �
 
 @[simp, grind =]
 theorem linearHomTrajectory_zero (K : Matrix (Fin N) (Fin N) 𝕜) (u0 : Fin N → 𝕜) :
-    linearHomTrajectory K u0 0 = u0 :=
+    linearHomTrajectory K u0 0 = u0 := by
   rfl
 
 @[simp, grind =]
 theorem linearHomTrajectory_succ (K : Matrix (Fin N) (Fin N) 𝕜) (u0 : Fin N → 𝕜) (n : ℕ) :
-    linearHomTrajectory K u0 (n + 1) = K *ᵥ linearHomTrajectory K u0 n :=
+    linearHomTrajectory K u0 (n + 1) = K *ᵥ linearHomTrajectory K u0 n := by
   rfl
 
 /-- Explicit power formula `linearHomTrajectory K u0 n = (K ^ n) *ᵥ u0`. -/
@@ -215,7 +224,7 @@ theorem dmdReducedMatrix_def {N m r : ℕ}
     (U : Matrix (Fin N) (Fin r) 𝕜) (σ : Fin r → ℝ) (V : Matrix (Fin m) (Fin r) 𝕜)
     (X' : Matrix (Fin N) (Fin m) 𝕜) :
     dmdReducedMatrix U σ V X' =
-      Uᴴ * X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) :=
+      Uᴴ * X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) := by
   rfl
 
 /-- Exact DMD mode matrix `Φ = X' * V * (diagonal σ)⁻¹ * W` in Algorithm 1, Step 4. -/
@@ -228,7 +237,7 @@ theorem dmdModes_def {N m r : ℕ}
     (X' : Matrix (Fin N) (Fin m) 𝕜) (σ : Fin r → ℝ) (V : Matrix (Fin m) (Fin r) 𝕜)
     (W : Matrix (Fin r) (Fin r) 𝕜) :
     dmdModes X' σ V W =
-      X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * W :=
+      X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * W := by
   rfl
 
 /-- Ambient DMD regression matrix `A_DMD = X' * V * (diagonal σ)⁻¹ * Uᴴ` on state space `𝕜^N`. -/
@@ -241,7 +250,7 @@ theorem dmdApproxOp_def {N m r : ℕ}
     (U : Matrix (Fin N) (Fin r) 𝕜) (σ : Fin r → ℝ) (V : Matrix (Fin m) (Fin r) 𝕜)
     (X' : Matrix (Fin N) (Fin m) 𝕜) :
     dmdApproxOp U σ V X' =
-      X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * Uᴴ :=
+      X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * Uᴴ := by
   rfl
 
 /-- Modal initial amplitude vector `b = Φ_inv *ᵥ u0` (Eq. `(2.7)`). -/
@@ -251,7 +260,7 @@ def dmdInitialAmplitude {N r : ℕ}
 
 theorem dmdInitialAmplitude_def {N r : ℕ}
     (PhiInv : Matrix (Fin r) (Fin N) 𝕜) (u0 : Fin N → 𝕜) :
-    dmdInitialAmplitude PhiInv u0 = PhiInv *ᵥ u0 :=
+    dmdInitialAmplitude PhiInv u0 = PhiInv *ᵥ u0 := by
   rfl
 
 /-- Analytic iteration-free DMD prediction `u_DMD^n = Φ * Λ^n * b` where `Λ = diagonal lam`
@@ -265,7 +274,7 @@ theorem dmdPredict_def {N r : ℕ}
     (Phi : Matrix (Fin N) (Fin r) 𝕜) (lam : Fin r → 𝕜)
     (PhiInv : Matrix (Fin r) (Fin N) 𝕜) (u0 : Fin N → 𝕜) (n : ℕ) :
     dmdPredict Phi lam PhiInv u0 n =
-      (Phi * (Matrix.diagonal lam ^ n)) *ᵥ (PhiInv *ᵥ u0) :=
+      (Phi * (Matrix.diagonal lam ^ n)) *ᵥ (PhiInv *ᵥ u0) := by
   rfl
 
 @[simp, grind =]
@@ -304,10 +313,12 @@ theorem dmdPredict_succ_eq_add_B_mulVec {N r : ℕ}
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, add_sub_cancel,
     dmdPredict_succ_of_leftInverse hInv]
 
-/-- Verification predicate for the state-space DMD factorization:
+/-- Verification predicate for the state-space DMD factorization (Algorithm 1):
 orthonormal SVD factors `U, V` (`Uᴴ * U = 1`, `Vᴴ * V = 1`), strictly positive singular values
-`σ > 0`, reduced operator `K̃ = dmdReducedMatrix U σ V X'`, eigendecomposition
-`K̃ * W = W * diagonal lam`, and DMD modes `Phi = dmdModes X' σ V W`. -/
+`σ > 0`, exact or rank-truncated singular-triplet relation linking `X` to `(U, σ, V)`
+(`X * V = U * diagonal σ` and `Uᴴ * X = diagonal σ * Vᴴ`, equivalently `(X - U Σ Vᴴ) * V = 0`
+and `Uᴴ * (X - U Σ Vᴴ) = 0`), reduced operator `K̃ = dmdReducedMatrix U σ V X'`,
+eigendecomposition `K̃ * W = W * diagonal lam`, and DMD modes `Phi = dmdModes X' σ V W`. -/
 structure HasDmdFactorization {N m r : ℕ}
     (X X' : Matrix (Fin N) (Fin m) 𝕜)
     (U : Matrix (Fin N) (Fin r) 𝕜)
@@ -319,8 +330,53 @@ structure HasDmdFactorization {N m r : ℕ}
   u_orthonormal : Uᴴ * U = 1
   v_orthonormal : Vᴴ * V = 1
   sigma_pos : ∀ k, 0 < σ k
+  mul_v : X * V = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜))
+  conjTranspose_u_mul : Uᴴ * X = Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ
   eig_decomp : dmdReducedMatrix U σ V X' * W = W * Matrix.diagonal lam
   modes_eq : Phi = dmdModes X' σ V W
+
+/-- Construct `HasDmdFactorization` from an exact compact SVD `X = U * diagonal σ * Vᴴ`. -/
+theorem HasDmdFactorization.of_exact_svd {N m r : ℕ}
+    {X X' : Matrix (Fin N) (Fin m) 𝕜}
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    {W : Matrix (Fin r) (Fin r) 𝕜} {lam : Fin r → 𝕜} {Phi : Matrix (Fin N) (Fin r) 𝕜}
+    (hX : X = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
+    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (hσ : ∀ k, 0 < σ k)
+    (heig : dmdReducedMatrix U σ V X' * W = W * Matrix.diagonal lam)
+    (hPhi : Phi = dmdModes X' σ V W) :
+    HasDmdFactorization X X' U σ V W lam Phi where
+  u_orthonormal := hU
+  v_orthonormal := hV
+  sigma_pos := hσ
+  mul_v := by rw [hX, Matrix.mul_assoc, Matrix.mul_assoc, hV, Matrix.mul_one]
+  conjTranspose_u_mul := by
+    rw [hX, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hU, Matrix.one_mul]
+  eig_decomp := heig
+  modes_eq := hPhi
+
+/-- Construct `HasDmdFactorization` from a rank-truncated SVD decomposition
+`X = U * diagonal σ * Vᴴ + R` whose discarded singular subspace `R` is biorthogonal to `(U, V)`
+(`Uᴴ * R = 0` and `R * V = 0`). -/
+theorem HasDmdFactorization.of_trunc_svd {N m r : ℕ}
+    {X X' R : Matrix (Fin N) (Fin m) 𝕜}
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    {W : Matrix (Fin r) (Fin r) 𝕜} {lam : Fin r → 𝕜} {Phi : Matrix (Fin N) (Fin r) 𝕜}
+    (hX : X = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ + R)
+    (hUR : Uᴴ * R = 0) (hRV : R * V = 0)
+    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (hσ : ∀ k, 0 < σ k)
+    (heig : dmdReducedMatrix U σ V X' * W = W * Matrix.diagonal lam)
+    (hPhi : Phi = dmdModes X' σ V W) :
+    HasDmdFactorization X X' U σ V W lam Phi where
+  u_orthonormal := hU
+  v_orthonormal := hV
+  sigma_pos := hσ
+  mul_v := by
+    rw [hX, Matrix.add_mul, Matrix.mul_assoc, Matrix.mul_assoc, hV, Matrix.mul_one, hRV, add_zero]
+  conjTranspose_u_mul := by
+    rw [hX, Matrix.mul_add, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hU, Matrix.one_mul, hUR,
+      add_zero]
+  eig_decomp := heig
+  modes_eq := hPhi
 
 /-- When `Uᴴ * U = 1`, `Vᴴ * V = 1`, `σ > 0`, and `X = U * diagonal σ * Vᴴ`, the Moore–Penrose
 pseudoinverse of `X` equals `V * diagonal σ⁻¹ * Uᴴ`. -/
@@ -351,6 +407,16 @@ theorem dmdApproxOp_eq_mul_pinv {N m r : ℕ}
   rw [dmdApproxOp_def, pinv_eq_of_exact_svd hX hU hV hσ]
   simp only [Matrix.mul_assoc]
 
+/-- Exact algebraic equivalence between `dmdApproxOp U σ V X'` and `X' * X.truncSvdPinv tol`
+whenever the truncated SVD `X.truncSvdTol tol` equals `U * diagonal σ * Vᴴ`. -/
+theorem dmdApproxOp_eq_mul_truncSvdPinv {N m r : ℕ}
+    {X X' : Matrix (Fin N) (Fin m) 𝕜}
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    {tol : ℝ} (hTrunc : X.truncSvdTol tol = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
+    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (hσ : ∀ k, 0 < σ k) :
+    dmdApproxOp U σ V X' = X' * X.truncSvdPinv tol := by
+  rw [Matrix.truncSvdPinv_eq_pinv_truncSvdTol, dmdApproxOp_eq_mul_pinv hTrunc hU hV hσ]
+
 /-- **DMD projection identity on `U`**:
 `Uᴴ * (dmdApproxOp U σ V X') * U = dmdReducedMatrix U σ V X'`. -/
 theorem conj_dmdApproxOp_eq_dmdReducedMatrix {N m r : ℕ}
@@ -372,23 +438,21 @@ theorem HasDmdFactorization.conjTranspose_mul_modes {N m r : ℕ}
   rw [hD.modes_eq, dmdModes_def, ← hD.eig_decomp, dmdReducedMatrix_def]
   simp only [Matrix.mul_assoc]
 
-/-- **Exact DMD eigenvector equation (`K * Φ = Φ * Λ`)** when `X' = K * X`, `X = U * diag σ * Vᴴ`,
-`Uᴴ * U = 1`, and `Vᴴ * V = 1` with `U * Uᴴ * K * U = K * U` (exact subspace invariance):
-whenever `X' = K * X` and `range(K * U) ⊆ range(U)` (`U * Uᴴ * K * U = K * U`),
-the DMD modes satisfy `K * Φ = Φ * diagonal lam`. -/
+/-- **Exact DMD eigenvector equation (`K * Φ = Φ * Λ`)** under `HasDmdFactorization`
+when `X' = K * X` and `range(K * U) ⊆ range(U)` (`U * Uᴴ * K * U = K * U`):
+the DMD modes satisfy `K * Φ = Φ * diagonal lam` (valid for both exact and rank-truncated
+SVD factors in `HasDmdFactorization`). -/
 theorem HasDmdFactorization.mul_modes_eq_of_invariant {N m r : ℕ}
     {K : Matrix (Fin N) (Fin N) 𝕜} {X X' : Matrix (Fin N) (Fin m) 𝕜}
     {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
     {W : Matrix (Fin r) (Fin r) 𝕜} {lam : Fin r → 𝕜} {Phi : Matrix (Fin N) (Fin r) 𝕜}
     (hD : HasDmdFactorization X X' U σ V W lam Phi)
     (hX' : X' = K * X)
-    (hX : X = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
     (hInv : U * Uᴴ * (K * U) = K * U) :
     K * Phi = Phi * Matrix.diagonal lam := by
   have hdiag_cancel :
-      Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * (Vᴴ * V) *
-        Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) = 1 := by
-    rw [hD.v_orthonormal, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
+      Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) = 1 := by
+    rw [Matrix.diagonal_mul_diagonal]
     ext i j
     by_cases hij : i = j
     · subst hij
@@ -396,22 +460,24 @@ theorem HasDmdFactorization.mul_modes_eq_of_invariant {N m r : ℕ}
       simp [hne]
     · simp [hij]
   have hPhi : Phi = K * U * W := by
-    rw [hD.modes_eq, dmdModes_def, hX', hX]
+    rw [hD.modes_eq, dmdModes_def, hX']
     calc
-      K * (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) * V *
-          Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * W
-          = K * U * (Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * (Vᴴ * V) *
-              Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜))) * W := by
+      K * X * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * W
+          = K * (X * V) * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * W := by
             simp only [Matrix.mul_assoc]
+      _ = K * U * (Matrix.diagonal (fun k ↦ (σ k : 𝕜)) *
+            Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜))) * W := by
+          rw [hD.mul_v]; simp only [Matrix.mul_assoc]
       _ = K * U * W := by rw [hdiag_cancel, Matrix.mul_one]
   have hKtilde : dmdReducedMatrix U σ V X' = Uᴴ * K * U := by
-    rw [dmdReducedMatrix_def, hX', hX]
+    rw [dmdReducedMatrix_def, hX']
     calc
-      Uᴴ * (K * (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)) * V *
-          Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜))
-          = Uᴴ * K * U * (Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * (Vᴴ * V) *
-              Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜))) := by
+      Uᴴ * (K * X) * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜))
+          = Uᴴ * K * (X * V) * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) := by
             simp only [Matrix.mul_assoc]
+      _ = Uᴴ * K * U * (Matrix.diagonal (fun k ↦ (σ k : 𝕜)) *
+            Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜))) := by
+          rw [hD.mul_v]; simp only [Matrix.mul_assoc]
       _ = Uᴴ * K * U := by rw [hdiag_cancel, Matrix.mul_one]
   calc
     K * Phi = K * (K * U * W) := by rw [hPhi]
@@ -420,7 +486,28 @@ theorem HasDmdFactorization.mul_modes_eq_of_invariant {N m r : ℕ}
     _ = (K * U) * (W * Matrix.diagonal lam) := by rw [← hKtilde, hD.eig_decomp]
     _ = Phi * Matrix.diagonal lam := by rw [hPhi]; simp only [Matrix.mul_assoc]
 
-/-- **DMD least-squares optimality on snapshot columns**:
+/-- Under `Uᴴ * X = diagonal σ * Vᴴ` and `Uᴴ * U = 1`, acting with `dmdApproxOp U σ V X'` on `X`
+agrees with acting on the rank-`r` SVD approximation `U * diagonal σ * Vᴴ`. -/
+theorem dmdApproxOp_mul_eq_trunc {N m r : ℕ}
+    {X X' : Matrix (Fin N) (Fin m) 𝕜}
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    (hUX : Uᴴ * X = Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
+    (hU : Uᴴ * U = 1) :
+    dmdApproxOp U σ V X' * X =
+      dmdApproxOp U σ V X' * (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) := by
+  rw [dmdApproxOp_def]
+  calc
+    X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * Uᴴ * X
+        = X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * (Uᴴ * X) := by
+          simp only [Matrix.mul_assoc]
+    _ = X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) *
+          ((Uᴴ * U) * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) := by
+        rw [hUX, hU, Matrix.one_mul]
+    _ = X' * V * Matrix.diagonal (fun k ↦ ((σ k)⁻¹ : 𝕜)) * Uᴴ *
+          (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) := by
+        simp only [Matrix.mul_assoc]
+
+/-- **DMD least-squares optimality on snapshot columns (exact compact SVD)**:
 For `X = U * diagonal σ * Vᴴ` with `Uᴴ * U = 1`, `Vᴴ * V = 1`, `σ > 0`, and `X'` arbitrary,
 the DMD regression operator `A_DMD = X' * X.pinv = dmdApproxOp U σ V X'` minimizes the
 Frobenius snapshot error `‖A * X - X'‖_F ≤ ‖B * X - X'‖_F` over all `B : Matrix (Fin N) (Fin N) 𝕜`.
@@ -490,6 +577,98 @@ theorem frobenius_norm_dmdApproxOp_mul_sub_le {N m r : ℕ}
   rw [hfrob_sq, hfrob_sq]
   exact Finset.sum_le_sum fun i _ ↦ hrow_sq i
 
+/-- **DMD least-squares optimality on rank-truncated SVD (`r ≤ rank X`)**:
+For any rank-`r` SVD factors `(U, σ, V)` satisfying `Uᴴ * X = diagonal σ * Vᴴ` (so `r < rank X`
+is allowed), `dmdApproxOp U σ V X'` minimizes the Frobenius error against the rank-`r`
+approximant `X_r = U * diagonal σ * Vᴴ` over all `B : Matrix (Fin N) (Fin N) 𝕜`, and satisfies
+`‖dmdApproxOp U σ V X' * X - X'‖_F ≤ ‖B * X_r - X'‖_F`. -/
+theorem frobenius_norm_dmdApproxOp_mul_sub_le_truncApprox {N m r : ℕ}
+    (X X' : Matrix (Fin N) (Fin m) 𝕜)
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    (hUX : Uᴴ * X = Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
+    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (hσ : ∀ k, 0 < σ k)
+    (B : Matrix (Fin N) (Fin N) 𝕜) :
+    open scoped Matrix.Norms.Frobenius in
+    ‖dmdApproxOp U σ V X' * X - X'‖ ≤
+      ‖B * (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) - X'‖ := by
+  rw [dmdApproxOp_mul_eq_trunc hUX hU]
+  exact frobenius_norm_dmdApproxOp_mul_sub_le
+    (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) X' rfl hU hV hσ B
+
+/-- **Rank-truncated DMD optimality over POD-subspace operators (Lemma 3.2, `r ≤ rank X`)**:
+Under `Uᴴ * X = diagonal σ * Vᴴ`, `Uᴴ * U = 1`, `Vᴴ * V = 1`, `σ > 0`, `dmdApproxOp U σ V X'`
+minimizes the snapshot Frobenius residual `‖B * X - X'‖_F` over every operator
+`B : Matrix (Fin N) (Fin N) 𝕜` factoring through the rank-`r` POD subspace (`B * (U * Uᴴ) = B`,
+including every `B = U * K_tilde * Uᴴ`). -/
+theorem frobenius_norm_dmdApproxOp_mul_sub_le_of_proj {N m r : ℕ}
+    (X X' : Matrix (Fin N) (Fin m) 𝕜)
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    (hUX : Uᴴ * X = Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
+    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (hσ : ∀ k, 0 < σ k)
+    {B : Matrix (Fin N) (Fin N) 𝕜} (hB : B * (U * Uᴴ) = B) :
+    open scoped Matrix.Norms.Frobenius in
+    ‖dmdApproxOp U σ V X' * X - X'‖ ≤ ‖B * X - X'‖ := by
+  have hBX : B * X = B * (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) := by
+    calc
+      B * X = B * (U * Uᴴ) * X := by rw [hB]
+      _ = B * U * (Uᴴ * X) := by simp only [Matrix.mul_assoc]
+      _ = B * (U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ) := by
+          rw [hUX]; simp only [Matrix.mul_assoc]
+  rw [hBX]
+  exact frobenius_norm_dmdApproxOp_mul_sub_le_truncApprox X X' hUX hU hV hσ B
+
+/-- **Projected POD-coordinate Frobenius optimality (Lemma 3.2, `r ≤ rank X`)**:
+Under `Uᴴ * X = diagonal σ * Vᴴ`, `Vᴴ * V = 1`, `σ > 0`, the reduced `r × r` DMD matrix
+`K̃ = dmdReducedMatrix U σ V X'` minimizes `‖B_tilde * (Uᴴ * X) - Uᴴ * X'‖_F` over all
+`B_tilde : Matrix (Fin r) (Fin r) 𝕜`. -/
+theorem frobenius_norm_dmdReducedMatrix_mul_sub_le {N m r : ℕ}
+    (X X' : Matrix (Fin N) (Fin m) 𝕜)
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    (hUX : Uᴴ * X = Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ)
+    (hV : Vᴴ * V = 1) (hσ : ∀ k, 0 < σ k)
+    (B_tilde : Matrix (Fin r) (Fin r) 𝕜) :
+    open scoped Matrix.Norms.Frobenius in
+    ‖dmdReducedMatrix U σ V X' * (Uᴴ * X) - Uᴴ * X'‖ ≤
+      ‖B_tilde * (Uᴴ * X) - Uᴴ * X'‖ := by
+  have hred :
+      dmdReducedMatrix U σ V X' =
+        dmdApproxOp (1 : Matrix (Fin r) (Fin r) 𝕜) σ V (Uᴴ * X') := by
+    rw [dmdReducedMatrix_def, dmdApproxOp_def, Matrix.conjTranspose_one, Matrix.mul_one]
+  have hUX1 :
+      Uᴴ * X =
+        (1 : Matrix (Fin r) (Fin r) 𝕜) * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Vᴴ := by
+    rw [Matrix.one_mul, hUX]
+  rw [hred]
+  exact frobenius_norm_dmdApproxOp_mul_sub_le (Uᴴ * X) (Uᴴ * X') hUX1
+    (by simp) hV hσ B_tilde
+
+/-- `HasDmdFactorization` corollary: POD-subspace Frobenius residual optimality (Lemma 3.2)
+without re-supplying `(U, σ, V)` SVD hypotheses. -/
+theorem HasDmdFactorization.frobenius_norm_dmdApproxOp_mul_sub_le_of_proj {N m r : ℕ}
+    {X X' : Matrix (Fin N) (Fin m) 𝕜}
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    {W : Matrix (Fin r) (Fin r) 𝕜} {lam : Fin r → 𝕜} {Phi : Matrix (Fin N) (Fin r) 𝕜}
+    (hD : HasDmdFactorization X X' U σ V W lam Phi)
+    {B : Matrix (Fin N) (Fin N) 𝕜} (hB : B * (U * Uᴴ) = B) :
+    open scoped Matrix.Norms.Frobenius in
+    ‖dmdApproxOp U σ V X' * X - X'‖ ≤ ‖B * X - X'‖ :=
+  _root_.Papers.arxiv_1905_01587.frobenius_norm_dmdApproxOp_mul_sub_le_of_proj
+    X X' hD.conjTranspose_u_mul hD.u_orthonormal hD.v_orthonormal hD.sigma_pos hB
+
+/-- `HasDmdFactorization` corollary: reduced `r × r` POD-coordinate Frobenius residual optimality
+(Lemma 3.2) for both exact and rank-truncated DMD factorizations. -/
+theorem HasDmdFactorization.frobenius_norm_dmdReducedMatrix_mul_sub_le {N m r : ℕ}
+    {X X' : Matrix (Fin N) (Fin m) 𝕜}
+    {U : Matrix (Fin N) (Fin r) 𝕜} {σ : Fin r → ℝ} {V : Matrix (Fin m) (Fin r) 𝕜}
+    {W : Matrix (Fin r) (Fin r) 𝕜} {lam : Fin r → 𝕜} {Phi : Matrix (Fin N) (Fin r) 𝕜}
+    (hD : HasDmdFactorization X X' U σ V W lam Phi)
+    (B_tilde : Matrix (Fin r) (Fin r) 𝕜) :
+    open scoped Matrix.Norms.Frobenius in
+    ‖dmdReducedMatrix U σ V X' * (Uᴴ * X) - Uᴴ * X'‖ ≤
+      ‖B_tilde * (Uᴴ * X) - Uᴴ * X'‖ :=
+  _root_.Papers.arxiv_1905_01587.frobenius_norm_dmdReducedMatrix_mul_sub_le
+    X X' hD.conjTranspose_u_mul hD.v_orthonormal hD.sigma_pos B_tilde
+
 end AlgorithmOne
 
 /-! ### 3. Singular-value rank truncation rule (Eq. 4.2) -/
@@ -509,7 +688,7 @@ theorem dmdRankThreshold_def {N m : ℕ} (X : Matrix (Fin N) (Fin m) 𝕜) (ε :
     dmdRankThreshold X ε =
       (Finset.univ.filter (fun k : Fin (min N m) ↦
         ε * (Matrix.toEuclideanLin X).singularValues 0 <
-          (Matrix.toEuclideanLin X).singularValues k.1)).card :=
+          (Matrix.toEuclideanLin X).singularValues k.1)).card := by
   rfl
 
 /-- Tolerance cutoff `ε * σ_0(X)` associated with Eq. `(4.2)`. -/
@@ -517,7 +696,7 @@ noncomputable def dmdTruncTol {N m : ℕ} (X : Matrix (Fin N) (Fin m) 𝕜) (ε 
   ε * (Matrix.toEuclideanLin X).singularValues 0
 
 theorem dmdTruncTol_def {N m : ℕ} (X : Matrix (Fin N) (Fin m) 𝕜) (ε : ℝ) :
-    dmdTruncTol X ε = ε * (Matrix.toEuclideanLin X).singularValues 0 :=
+    dmdTruncTol X ε = ε * (Matrix.toEuclideanLin X).singularValues 0 := by
   rfl
 
 /-- When the singular values above `dmdRankThreshold X ε` satisfy a gap `tol ≤ σ_i` for
@@ -542,13 +721,13 @@ def observableSnapshotMatrix {S 𝕜 : Type*} {p : ℕ} (g : S → Fin p → �
 
 theorem observableSnapshotMatrix_def {S 𝕜 : Type*} {p : ℕ} (g : S → Fin p → 𝕜) (u : ℕ → S)
     (m : ℕ) :
-    observableSnapshotMatrix g u m = snapshotMatrix (fun k ↦ g (u k)) m :=
+    observableSnapshotMatrix g u m = snapshotMatrix (fun k ↦ g (u k)) m := by
   rfl
 
 @[simp, grind =]
 theorem observableSnapshotMatrix_apply {S 𝕜 : Type*} {p : ℕ} (g : S → Fin p → 𝕜) (u : ℕ → S)
     (m : ℕ) (i : Fin p) (j : Fin m) :
-    observableSnapshotMatrix g u m i j = g (u j.1) i :=
+    observableSnapshotMatrix g u m i j = g (u j.1) i := by
   rfl
 
 /-- Shifted observable snapshot matrix `Y' = [g(u^1) | ... | g(u^m)]` (Eq. `(2.14)`). -/
@@ -558,13 +737,13 @@ def shiftedObservableSnapshotMatrix {S 𝕜 : Type*} {p : ℕ} (g : S → Fin p 
 
 theorem shiftedObservableSnapshotMatrix_def {S 𝕜 : Type*} {p : ℕ} (g : S → Fin p → 𝕜)
     (u : ℕ → S) (m : ℕ) :
-    shiftedObservableSnapshotMatrix g u m = shiftedSnapshotMatrix (fun k ↦ g (u k)) m :=
+    shiftedObservableSnapshotMatrix g u m = shiftedSnapshotMatrix (fun k ↦ g (u k)) m := by
   rfl
 
 @[simp, grind =]
 theorem shiftedObservableSnapshotMatrix_apply {S 𝕜 : Type*} {p : ℕ} (g : S → Fin p → 𝕜)
     (u : ℕ → S) (m : ℕ) (i : Fin p) (j : Fin m) :
-    shiftedObservableSnapshotMatrix g u m i j = g (u (j.1 + 1)) i :=
+    shiftedObservableSnapshotMatrix g u m i j = g (u (j.1 + 1)) i := by
   rfl
 
 /-- Observable-space DMD prediction `y_DMD^n` (Eq. `(2.15)`) and lifted state recovery
@@ -577,7 +756,7 @@ def dmdPredictState {S 𝕜 : Type*} [RCLike 𝕜] {p r : ℕ} (gInv : (Fin p �
 theorem dmdPredictState_def {S 𝕜 : Type*} [RCLike 𝕜] {p r : ℕ} (gInv : (Fin p → 𝕜) → S)
     (Phi : Matrix (Fin p) (Fin r) 𝕜) (lam : Fin r → 𝕜) (PhiInv : Matrix (Fin r) (Fin p) 𝕜)
     (y0 : Fin p → 𝕜) (n : ℕ) :
-    dmdPredictState gInv Phi lam PhiInv y0 n = gInv (dmdPredict Phi lam PhiInv y0 n) :=
+    dmdPredictState gInv Phi lam PhiInv y0 n = gInv (dmdPredict Phi lam PhiInv y0 n) := by
   rfl
 
 /-- Exact observable-trajectory recovery theorem for Algorithm 2 when `y^{n+1} = K y^n` and the
@@ -683,7 +862,7 @@ theorem hasDmdFactorization_fin_two_witness :
     fin_cases i <;> fin_cases j <;>
       simp [W, lam, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   have hD : HasDmdFactorization X X' U σ V W lam Phi :=
-    ⟨hU, hV, hσ, heig, rfl⟩
+    HasDmdFactorization.of_exact_svd rfl hU hV hσ heig rfl
   have hUUt : U * Uᴴ = Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 0]] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -716,7 +895,7 @@ theorem hasDmdFactorization_fin_two_witness :
     fin_cases i <;> fin_cases j <;>
       simp [PhiInv, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
   refine ⟨hD, dmdApproxOp_eq_mul_pinv rfl hU hV hσ,
-      hD.mul_modes_eq_of_invariant rfl rfl hInvSub, ?_, hPhiInv, fun n ↦ ?_⟩
+      hD.mul_modes_eq_of_invariant rfl hInvSub, ?_, hPhiInv, fun n ↦ ?_⟩
   · open scoped Matrix.Norms.Frobenius in
     refine le_antisymm ?_ (norm_nonneg _)
     have hopt := frobenius_norm_dmdApproxOp_mul_sub_le X X' rfl hU hV hσ K
@@ -746,6 +925,112 @@ theorem hasDmdFactorization_fin_two_witness :
         norm_num
       · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.of_apply, hthird n, K]
         norm_num
+
+/-- Non-degenerate **rank-truncated** (`r = 1 < rank X = 2`) `Fin 3 × Fin 2` witness for
+`HasDmdFactorization`, `HasDmdFactorization.mul_modes_eq_of_invariant`,
+`dmdApproxOp_eq_mul_truncSvdPinv`, and rank-truncated Frobenius optimality
+(`frobenius_norm_dmdApproxOp_mul_sub_le_of_proj` and
+`frobenius_norm_dmdReducedMatrix_mul_sub_le`). -/
+theorem hasDmdFactorization_trunc_fin_two_witness :
+    let U : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of ![![1], ![0], ![0]]
+    let σ : Fin 1 → ℝ := ![3]
+    let V : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![1], ![0]]
+    let R : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![0, 0], ![0, 1], ![0, 0]]
+    let X : Matrix (Fin 3) (Fin 2) ℝ := U * Matrix.diagonal σ * Vᴴ + R
+    let K : Matrix (Fin 3) (Fin 3) ℝ :=
+      Matrix.of ![![1 / 2, 0, 1], ![0, 1 / 3, 1], ![0, 0, 1 / 5]]
+    let X' : Matrix (Fin 3) (Fin 2) ℝ := K * X
+    let W : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let lam : Fin 1 → ℝ := ![1 / 2]
+    let Phi : Matrix (Fin 3) (Fin 1) ℝ := dmdModes X' σ V W
+    HasDmdFactorization X X' U σ V W lam Phi ∧
+      X ≠ U * Matrix.diagonal σ * Vᴴ ∧
+      dmdApproxOp U σ V X' = X' * X.truncSvdPinv 2 ∧
+      K * Phi = Phi * Matrix.diagonal lam ∧
+      (∀ B : Matrix (Fin 3) (Fin 3) ℝ, B * (U * Uᴴ) = B →
+        (open scoped Matrix.Norms.Frobenius in
+          ‖dmdApproxOp U σ V X' * X - X'‖ ≤ ‖B * X - X'‖)) ∧
+      (∀ B_tilde : Matrix (Fin 1) (Fin 1) ℝ,
+        (open scoped Matrix.Norms.Frobenius in
+          ‖dmdReducedMatrix U σ V X' * (Uᴴ * X) - Uᴴ * X'‖ ≤
+            ‖B_tilde * (Uᴴ * X) - Uᴴ * X'‖)) := by
+  intro U σ V R X K X' W lam Phi
+  have hU : Uᴴ * U = 1 := by
+    ext i j; fin_cases i; fin_cases j
+    simp [U, Matrix.mul_apply, Fin.sum_univ_three]
+  have hV : Vᴴ * V = 1 := by
+    ext i j; fin_cases i; fin_cases j
+    simp [V, Matrix.mul_apply, Fin.sum_univ_two]
+  have hσ : ∀ k : Fin 1, 0 < σ k := fun k ↦ by fin_cases k; norm_num [σ]
+  have hUR : Uᴴ * R = 0 := by
+    ext i j; fin_cases i; fin_cases j <;>
+      simp [U, R, Matrix.mul_apply, Fin.sum_univ_three]
+  have hRV : R * V = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [R, V, Matrix.mul_apply, Fin.sum_univ_two]
+  have hUV_eq : U * Matrix.diagonal σ * Vᴴ = Matrix.of ![![3, 0], ![0, 0], ![0, 0]] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Matrix.vecMul_diagonal, U, V, σ]
+  have hX_eq : X = Matrix.of ![![3, 0], ![0, 1], ![0, 0]] := by
+    dsimp only [X]
+    rw [hUV_eq]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [R]
+  have hX'_eq : X' = Matrix.of ![![3 / 2, 0], ![0, 1 / 3], ![0, 0]] := by
+    dsimp only [X']
+    rw [hX_eq]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [K, Matrix.mul_apply, Fin.sum_univ_three]; norm_num
+  have hKtilde : dmdReducedMatrix U σ V X' = Matrix.of ![![1 / 2]] := by
+    rw [dmdReducedMatrix_def, hX'_eq]
+    ext i j; fin_cases i; fin_cases j
+    simp [U, V, σ, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
+    norm_num
+  have heig : dmdReducedMatrix U σ V X' * W = W * Matrix.diagonal lam := by
+    rw [hKtilde]
+    ext i j; fin_cases i; fin_cases j
+    simp [W, lam]
+  have hD : HasDmdFactorization X X' U σ V W lam Phi :=
+    HasDmdFactorization.of_trunc_svd rfl hUR hRV hU hV hσ heig rfl
+  have hne : X ≠ U * Matrix.diagonal σ * Vᴴ := by
+    intro heq
+    have hR0 : R = 0 := by simpa [X] using heq
+    have h11 : R 1 1 = (0 : ℝ) := by rw [hR0]; rfl
+    norm_num [R] at h11
+  have hTrunc : X.truncSvdTol 2 = U * Matrix.diagonal σ * Vᴴ := by
+    let U2 : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 1], ![0, 0]]
+    let V2 : Matrix (Fin 2) (Fin 2) ℝ := 1
+    have hU2 : U2ᴴ * U2 = 1 := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [U2, Matrix.mul_apply, Fin.sum_univ_three]
+    have hV2 : V2ᴴ * V2 = 1 := by simp [V2]
+    have hgen (σ2 : Fin 2 → ℝ) (hσeq : σ2 = ![3, 1])
+        (hX2 : X = U2 * Matrix.diagonal σ2 * V2ᴴ) (hσ2 : ∀ k, 0 ≤ σ2 k) :
+        X.truncSvdTol 2 = U2 * Matrix.diagonal (![3, 0] : Fin 2 → ℝ) * V2ᴴ := by
+      rw [Matrix.truncSvdTol_eq_of_svd hX2 hU2 hV2 hσ2 2]
+      refine congrArg (fun d ↦ U2 * Matrix.diagonal d * V2ᴴ) ?_
+      ext k
+      fin_cases k <;> norm_num [hσeq]
+    have ht : X.truncSvdTol 2 = U2 * Matrix.diagonal (![3, 0] : Fin 2 → ℝ) * V2ᴴ := by
+      refine hgen ![3, 1] rfl ?_ ?_
+      · rw [hX_eq]
+        ext i j; fin_cases i <;> fin_cases j <;>
+          simp [U2, V2, Matrix.mul_apply, Matrix.vecMul_diagonal, Fin.sum_univ_two]
+      · intro k; fin_cases k <;> norm_num
+    rw [ht, hUV_eq]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [U2, V2, Matrix.mul_apply, Matrix.vecMul_diagonal, Fin.sum_univ_two]
+  have hUUt : U * Uᴴ = Matrix.of ![![1, 0, 0], ![0, 0, 0], ![0, 0, 0]] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [U, Matrix.mul_apply]
+  have hInvSub : U * Uᴴ * (K * U) = K * U := by
+    rw [hUUt]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [U, K, Matrix.mul_apply, Fin.sum_univ_three]
+  exact ⟨hD, hne, dmdApproxOp_eq_mul_truncSvdPinv hTrunc hU hV hσ,
+    hD.mul_modes_eq_of_invariant rfl hInvSub,
+    fun B hB ↦ hD.frobenius_norm_dmdApproxOp_mul_sub_le_of_proj hB,
+    fun B_tilde ↦ hD.frobenius_norm_dmdReducedMatrix_mul_sub_le B_tilde⟩
 
 /-- Sharpness witness for rank truncation (`r = 1 < N = 2`): truncating the rank-`2` snapshot
 matrix `X = diag(2, 1)` at `ε = 3/4` drops the second singular mode (`σ₁ = 1 ≤ (3/4)*2 = 3/2`)

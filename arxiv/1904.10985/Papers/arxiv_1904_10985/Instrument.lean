@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_1904_10985.LOCC
+import Papers.arxiv_1904_10985.MatrixSum
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 
@@ -20,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 This module formalizes quantum instruments implemented by fine-grained LOCC protocols and computes
 the exact real affine dimension `∑ i, D₀^2 * (D i)^2 - D₀^2` used in the proof of
-**Theorem 8 (`thm:shared-randomness`)** of Leung, Winter, and Yu (`arXiv:1904.10985`):
+**Theorem 8** (`main.tex:880-911`) of Leung, Winter, and Yu (`arXiv:1904.10985`):
 
 - `choiMatrix` and `choiEquiv`: the Choi–Jamiołkowski linear isomorphism between linear maps
   `Matrix ι₀ ι₀ ℂ →ₗ[ℂ] Matrix ι₁ ι₁ ℂ` and `Matrix (ι₀ × ι₁) (ι₀ × ι₁) ℂ`.
@@ -402,6 +403,28 @@ theorem finrank_direction_tpChoiAffine (ι₀ : Type*) [Fintype ι₀] [Decidabl
       (∑ i : Fin n, (Fintype.card ι₀) ^ 2 * (D i) ^ 2) - (Fintype.card ι₀) ^ 2 := by
   rw [direction_tpChoiAffine ι₀ D hD, finrank_tpZeroChoiSubmodule ι₀ D hD]
 
+/-- The convex set of completely positive trace-preserving (CPTP) `n`-outcome quantum instrument
+Choi-matrix tuples `{J | (∀ i, (J i).PosSemidef) ∧ ∑ i, partialTraceRight (J i) = 1}`. -/
+def cptpChoiSet (ι₀ : Type*) [DecidableEq ι₀] {n : ℕ} (D : Fin n → ℕ) :
+    Set (InstrumentChoiSpace ι₀ D) :=
+  {J | (∀ i, (J i).PosSemidef) ∧ tpSumLinearMap ι₀ D J = 1}
+
+theorem mem_cptpChoiSet_iff {ι₀ : Type*} [DecidableEq ι₀] {n : ℕ} {D : Fin n → ℕ}
+    {J : InstrumentChoiSpace ι₀ D} :
+    J ∈ cptpChoiSet ι₀ D ↔ (∀ i, (J i).PosSemidef) ∧ tpSumLinearMap ι₀ D J = 1 :=
+  Iff.rfl
+
+theorem cptpChoiSet_subset_tpChoiAffine (ι₀ : Type*) [DecidableEq ι₀] {n : ℕ} (D : Fin n → ℕ) :
+    cptpChoiSet ι₀ D ⊆ (tpChoiAffine ι₀ D : Set (InstrumentChoiSpace ι₀ D)) :=
+  fun _ hJ => mem_tpChoiAffine_iff.mpr ⟨fun i => (hJ.1 i).isHermitian, hJ.2⟩
+
+theorem convex_cptpChoiSet (ι₀ : Type*) [DecidableEq ι₀] {n : ℕ} (D : Fin n → ℕ) :
+    Convex ℝ (cptpChoiSet ι₀ D) := by
+  rintro J₁ h₁ J₂ h₂ a b ha hb hab
+  refine ⟨fun i => ((h₁.1 i).smul ha).add ((h₂.1 i).smul hb), ?_⟩
+  change tpSumLinearMap ι₀ D (a • J₁ + b • J₂) = 1
+  rw [map_add, map_smul, map_smul, h₁.2, h₂.2, ← add_smul, hab, one_smul]
+
 end InstrumentAffineSpace
 
 /-! ### 3. Instrument implemented by a fine-grained LOCC protocol -/
@@ -476,8 +499,8 @@ theorem instrumentChoi_apply (P : FineGrainedLOCC m d₀ (Fin n)) {D : Fin n →
     (hD : P.HasOutputDims D) (i : Fin n) :
     P.instrumentChoi hD i =
       ∑' v : {v : List ℕ // P.IsLeafNode v ∧ P.outcome v = i},
-        choiMatrix (Cslib.Quantum.densityConj (P.leafKraus hD v.1 v.2.1 v.2.2)) := by
-  rfl
+        choiMatrix (Cslib.Quantum.densityConj (P.leafKraus hD v.1 v.2.1 v.2.2)) :=
+  by rfl
 
 /-- The `i`-th CP map `ℐ_i` of the quantum instrument implemented by protocol `P`. -/
 noncomputable def instrumentMap (P : FineGrainedLOCC m d₀ (Fin n)) {D : Fin n → ℕ}
@@ -488,8 +511,7 @@ noncomputable def instrumentMap (P : FineGrainedLOCC m d₀ (Fin n)) {D : Fin n 
 /-- Relation between `instrumentMap` and `ofChoiMatrix (instrumentChoi ...)`. -/
 theorem instrumentMap_eq_ofChoiMatrix (P : FineGrainedLOCC m d₀ (Fin n)) {D : Fin n → ℕ}
     (hD : P.HasOutputDims D) (i : Fin n) :
-    P.instrumentMap hD i = ofChoiMatrix (P.instrumentChoi hD i) := by
-  rfl
+    P.instrumentMap hD i = ofChoiMatrix (P.instrumentChoi hD i) := by rfl
 
 /-- Action of `instrumentMap P hD i` on any matrix `ρ`: equals the unconditional sum of
 the reindexed leaf CP maps. -/
@@ -567,6 +589,14 @@ theorem instrumentChoi_mem_tpChoiAffine (P : FineGrainedLOCC m d₀ (Fin n)) {D 
   rw [← hsig.tsum_eq, hsig.summable.tsum_sigma' (fun i => (hpt i).summable), tsum_fintype]
   exact Finset.sum_congr rfl fun i _ => ((hpt i).tsum_eq).symm
 
+/-- If `P.Terminates`, then `P.instrumentChoi hD` lies in the convex set
+`cptpChoiSet (MultiIdx d₀) D` of completely positive trace-preserving (CPTP) instrument Choi-matrix
+tuples. -/
+theorem instrumentChoi_mem_cptpChoiSet (P : FineGrainedLOCC m d₀ (Fin n)) {D : Fin n → ℕ}
+    (hD : P.HasOutputDims D) (hterm : P.Terminates) :
+    P.instrumentChoi hD ∈ cptpChoiSet (MultiIdx d₀) D :=
+  ⟨P.instrumentChoi_posSemidef hD, (P.instrumentChoi_mem_tpChoiAffine hD hterm).2⟩
+
 /-- Trace-preservation of the implemented instrument on any matrix `ρ`. -/
 theorem sum_trace_instrumentMap (P : FineGrainedLOCC m d₀ (Fin n)) {D : Fin n → ℕ}
     (hD : P.HasOutputDims D) (hterm : P.Terminates) (ρ : Matrix (MultiIdx d₀) (MultiIdx d₀) ℂ) :
@@ -632,7 +662,9 @@ theorem scaleKraus_isActive (P : FineGrainedLOCC m d₀ (Fin n)) (c : List ℕ �
     (P.scaleKraus c hc0 hcomp).IsActive v ↔ P.IsActive v := by
   induction v with
   | nil => exact Iff.rfl
-  | cons k v ih => exact and_congr ih Iff.rfl
+  | cons k v ih =>
+    have hleaf : (P.scaleKraus c hc0 hcomp).isLeaf v = P.isLeaf v := rfl
+    exact and_congr ih (hleaf ▸ Iff.rfl)
 
 /-- Scaling Kraus operators preserves leaf nodes. -/
 theorem scaleKraus_isLeafNode (P : FineGrainedLOCC m d₀ (Fin n)) (c : List ℕ → ℕ → ℝ)

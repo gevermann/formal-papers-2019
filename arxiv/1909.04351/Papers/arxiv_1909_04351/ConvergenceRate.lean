@@ -49,7 +49,7 @@ In Appendix 7.6 (Equations (48)–(49)), the proof sets `α(r) = a (1 - 1 / √(
 `alg1_sum_ineq_individual` and bounds running-average consensus without dividing by `L_ind`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 

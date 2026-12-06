@@ -50,11 +50,11 @@ Generalized Hukuhara Differentiable Interval Valued Function"*, `arXiv:1902.1056
 ## Source correspondence
 
 * `main.tex` (`arXiv:1902.10561`):
-  * Theorem 3.2  -> `thm3_2_counterexample`, `thm3_2_partial_chain_rule`,
+  * Theorem 3.2 (`main.tex:402-408`) -> `thm3_2_counterexample`, `thm3_2_partial_chain_rule`,
     `thm3_2_repaired`, `osuna_chain_rule_gradient_counterexample`
-  * Corollary 3.3  -> `corollary3_3_repaired`, `endpoint_chain_rule_1d`
-  * Note 2 -> `note2_part1_increasing`, `note2_part1_decreasing`, `note2_part2_dec_inc`,
-    `note2_part2_inc_dec`
+  * Corollary 3.3 (`main.tex:465-469`) -> `corollary3_3_repaired`, `endpoint_chain_rule_1d`
+  * Note 2 (`main.tex:471-477`) -> `note2_part1_increasing`, `note2_part1_decreasing`,
+    `note2_part2_dec_inc`, `note2_part2_inc_dec`
 
 ## Formalization Notes
 
@@ -309,7 +309,7 @@ theorem osuna_chain_rule_gradient_counterexample :
   refine ⟨F, u, v, hu0 ▸ IsEndpointC1On.isOsunaGHDiffAt hC1 x₀, hud, hcomp, ?_⟩
   rw [hu0]; exact hlt.ne
 
-/-- **Repaired Corollary 3.3 (, lines 465–469)**: when $\hat{f}$ satisfies
+/-- **Repaired Corollary 3.3 (`main.tex`, lines 465–469)**: when $\hat{f}$ satisfies
 `HasGHErrorFunctionAt F (u a)` (equivalently `HasMarkovFDerivAt F (intervalGrad F (u a)) (u a)`)
 and $u : \mathbb{R} \to \mathbb{R}^n$ is differentiable at $a$ with derivative $u'(a)$, the
 one-dimensional composite function $\hat{g} = \hat{f} \circ u$ is Markov differentiable at $a$ with
@@ -660,7 +660,7 @@ theorem note2_part2_inc_dec {n : ℕ} {F : EuclideanSpace ℝ (Fin n) → Nonemp
       rw [(hcoord i).2, unordered_of_le (hcoord i).1, smul_of_nonpos (hu_nonpos i)]
   refine ⟨hord.trans hbox.symm, ?_, ?_⟩ <;> simp [hord]
 
-/-- **Theorem 3.2 (partial derivative chain rule, )**:
+/-- **Theorem 3.2 (partial derivative chain rule, `main.tex:402-408`)**:
 if $\hat{f} : \mathbb{R}^n \to I(\mathbb{R})$ satisfies `HasGHErrorFunctionAt` at $u(a)$ and
 $u : \mathbb{R}^m \to \mathbb{R}^n$ is differentiable at $a$ with derivative $D$, then all partial
 gH-derivatives of $\hat{f} \circ u$ exist at $a$ and satisfy

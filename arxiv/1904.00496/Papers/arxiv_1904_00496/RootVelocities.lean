@@ -48,14 +48,14 @@ of Section 3 of `arXiv:1904.00496v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:1904.00496v1`):
-- : `deriv_zero_simple_eq_of_hasDerivAt`
-- : `linear_constraint_of_hasDerivAt`
-- : `deriv_zero_relation_of_hasDerivAt`
-- : `deriv_zero_eq_of_hasDerivAt`
-- Constraint-count identity (Section 2, line 403): `sum_multiplicity_sub_one` (with index
-  $\mu_n - 1$ rather than $\mu_m - 1$)
-- , : `deriv_zero_two_fst_of_hasDerivAt`,
+Anchored to `main.tex` (`arXiv:1904.00496v1`, Sections 1–3):
+- Eq. (3) (`1xndot`, `main.tex:188`): `deriv_zero_simple_eq_of_hasDerivAt`
+- Eq. (8a) (`2Eqydot0`, `main.tex:367`): `linear_constraint_of_hasDerivAt`
+- Eq. (8b) (`2Eqxndot`, `main.tex:374`): `deriv_zero_relation_of_hasDerivAt`
+- Eq. (9) (`2xxndot`, `main.tex:388`): `deriv_zero_eq_of_hasDerivAt`
+- Constraint-count identity, Eq. (10) (Section 2, `main.tex:402–404`): `sum_multiplicity_sub_one`
+  (with index $\mu_n - 1$ rather than $\mu_m - 1$)
+- Eqs. (11a)–(11b) (`22x1dot`, `22x2dot`, `main.tex:449–459`): `deriv_zero_two_fst_of_hasDerivAt`,
   `deriv_zero_two_snd_of_hasDerivAt`
 
 ## Formalization Notes

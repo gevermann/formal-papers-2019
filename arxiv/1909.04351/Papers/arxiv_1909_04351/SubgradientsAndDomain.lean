@@ -10,7 +10,8 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1909_04351.Defs
+public import Mathlib.Analysis.Convex.Hull
+public import Papers.arxiv_1909_04351.ProblemDefs
 public import TauCeti.Analysis.Convex.SubgradientImage
 
 import Mathlib.Analysis.Convex.Continuous
@@ -56,7 +57,7 @@ Appendix 7.4 (Lemma 4) treats the same constant `L` as a bound on individual loc
 always exists under `ConvexCompactProblem`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -316,7 +317,7 @@ end SeparationWitness
 section ExtendedRealDomain
 
 /-- Extended-real sum `∑ i, f i x` of local extended-real objectives. -/
-noncomputable def erealSum {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → EReal)
+@[expose] noncomputable def erealSum {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → EReal)
     (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   ∑ i, f i x
 
@@ -418,7 +419,7 @@ theorem convex_epigraph_erealSum {m n : ℕ} {f : Fin m → EuclideanSpace ℝ (
 
 /-- Sufficient domain-separation condition guaranteeing nonempty and uniformly bounded
 subdifferentials of `erealSum f` over `convexHull ℝ (⋃ i, X i)`. -/
-def BoundedSubgradDomainAssump {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → EReal)
+@[expose] def BoundedSubgradDomainAssump {m n : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin n) → EReal)
     (X : Fin m → Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   (∀ i x, f i x ≠ ⊥) ∧
     (∀ i, Convex ℝ {p : EuclideanSpace ℝ (Fin n) × ℝ | f i p.1 ≤ p.2}) ∧
