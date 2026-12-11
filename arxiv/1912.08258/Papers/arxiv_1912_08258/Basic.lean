@@ -72,8 +72,8 @@ def Distinct (h : Fin 3 → U → Fin c) (x : U) : Prop := Function.Injective fu
 `B[i] ← fingerprint(x) ⊕ B[h₀(x)] ⊕ B[h₁(x)] ⊕ B[h₂(x)]`. -/
 def assignStep (fingerprint : U → BitVec k) (h : Fin 3 → U → Fin c) (B : Fin c → BitVec k)
     (p : U × Fin c) : Fin c → BitVec k :=
-  Function.update (Function.update B p.2 0) p.2
-    (fingerprint p.1 ^^^ lookup (Function.update B p.2 0) h p.1)
+  Function.update (Function.update B p.snd 0) p.snd
+    (fingerprint p.fst ^^^ lookup (Function.update B p.snd 0) h p.fst)
 
 /-- **Algorithm 4** (assigning step): process the stack `σ` from the top (the head of the list),
 starting from an arbitrary (uninitialized) array `B`. -/
@@ -86,7 +86,7 @@ index `i` is one of the positions of `x`, and no position of `x` is the index of
 `(x, i)` (pushed earlier). -/
 def IsPeelingStack (h : Fin 3 → U → Fin c) : List (U × Fin c) → Prop
   | [] => True
-  | p :: σ => (∃ j, h j p.1 = p.2) ∧ (∀ q ∈ σ, ∀ j, h j p.1 ≠ q.2) ∧ IsPeelingStack h σ
+  | p :: σ => (∃ j, h j p.fst = p.snd) ∧ (∀ q ∈ σ, ∀ j, h j p.fst ≠ q.snd) ∧ IsPeelingStack h σ
 
 theorem lookup_def (B : Fin c → BitVec k) (h : Fin 3 → U → Fin c) (x : U) :
     lookup B h x = B (h 0 x) ^^^ B (h 1 x) ^^^ B (h 2 x) := by
@@ -106,8 +106,8 @@ theorem distinct_iff {h : Fin 3 → U → Fin c} {x : U} :
 
 theorem assignStep_def (fingerprint : U → BitVec k) (h : Fin 3 → U → Fin c)
     (B : Fin c → BitVec k) (p : U × Fin c) :
-    assignStep fingerprint h B p = Function.update (Function.update B p.2 0) p.2
-      (fingerprint p.1 ^^^ lookup (Function.update B p.2 0) h p.1) := by
+    assignStep fingerprint h B p = Function.update (Function.update B p.snd 0) p.snd
+      (fingerprint p.fst ^^^ lookup (Function.update B p.snd 0) h p.fst) := by
   rw [assignStep]
 
 theorem assign_nil (fingerprint : U → BitVec k) (h : Fin 3 → U → Fin c)
@@ -124,7 +124,7 @@ theorem isPeelingStack_nil (h : Fin 3 → U → Fin c) : IsPeelingStack h [] := 
 
 theorem isPeelingStack_cons {h : Fin 3 → U → Fin c} {p : U × Fin c} {σ : List (U × Fin c)} :
     IsPeelingStack h (p :: σ) ↔
-      (∃ j, h j p.1 = p.2) ∧ (∀ q ∈ σ, ∀ j, h j p.1 ≠ q.2) ∧ IsPeelingStack h σ := by
+      (∃ j, h j p.fst = p.snd) ∧ (∀ q ∈ σ, ∀ j, h j p.fst ≠ q.snd) ∧ IsPeelingStack h σ := by
   rw [IsPeelingStack]
 
 /-- Disjoint ranges make the three positions of every key pairwise distinct. -/
@@ -153,7 +153,7 @@ theorem lookup_update {B : Fin c → BitVec k} {h : Fin 3 → U → Fin c} {x : 
   have h02 : h 0 x ≠ h 2 x := fun e ↦ absurd (hd e) (by decide)
   have h12 : h 1 x ≠ h 2 x := fun e ↦ absurd (hd e) (by decide)
   fin_cases j <;>
-    simp [lookup_def, h01, h02, h12, h01.symm, h02.symm, h12.symm] <;>
+    simp only [lookup_def, Fin.isValue] <;>
     grind
 
 /-- A single assigning step for `(x, i)` with `i` a position of `x` makes `x` satisfy the
@@ -166,13 +166,13 @@ theorem lookup_assignStep {fingerprint : U → BitVec k} {h : Fin 3 → U → Fi
   grind
 
 theorem assignStep_of_ne {fingerprint : U → BitVec k} {h : Fin 3 → U → Fin c}
-    {B : Fin c → BitVec k} {p : U × Fin c} {i : Fin c} (hi : p.2 ≠ i) :
+    {B : Fin c → BitVec k} {p : U × Fin c} {i : Fin c} (hi : p.snd ≠ i) :
     assignStep fingerprint h B p i = B i := by
   rw [assignStep, Function.update_of_ne hi.symm, Function.update_of_ne hi.symm]
 
 /-- The assigning step only modifies the entries whose index occurs in the stack. -/
 theorem assign_of_forall_ne {fingerprint : U → BitVec k} {h : Fin 3 → U → Fin c}
-    {σ : List (U × Fin c)} {i : Fin c} (hσ : ∀ q ∈ σ, q.2 ≠ i) (B : Fin c → BitVec k) :
+    {σ : List (U × Fin c)} {i : Fin c} (hσ : ∀ q ∈ σ, q.snd ≠ i) (B : Fin c → BitVec k) :
     assign fingerprint h σ B i = B i := by
   induction σ generalizing B with
   | nil => rw [assign_nil]
@@ -184,9 +184,9 @@ theorem assign_of_forall_ne {fingerprint : U → BitVec k} {h : Fin 3 → U → 
 whose keys have pairwise distinct positions, then after `assign` every key `x` of `σ` satisfies
 `B[h₀(x)] ⊕ B[h₁(x)] ⊕ B[h₂(x)] = fingerprint(x)`, whatever the initial content of `B`. -/
 theorem lookup_assign {fingerprint : U → BitVec k} {h : Fin 3 → U → Fin c}
-    {σ : List (U × Fin c)} (hσ : IsPeelingStack h σ) (hd : ∀ q ∈ σ, Distinct h q.1)
+    {σ : List (U × Fin c)} (hσ : IsPeelingStack h σ) (hd : ∀ q ∈ σ, Distinct h q.fst)
     (B : Fin c → BitVec k) :
-    ∀ q ∈ σ, lookup (assign fingerprint h σ B) h q.1 = fingerprint q.1 := by
+    ∀ q ∈ σ, lookup (assign fingerprint h σ B) h q.fst = fingerprint q.fst := by
   induction σ generalizing B with
   | nil => simp
   | cons p σ ih =>
@@ -194,8 +194,8 @@ theorem lookup_assign {fingerprint : U → BitVec k} {h : Fin 3 → U → Fin c}
     intro q hq
     rw [assign_cons]
     rcases List.mem_cons.mp hq with rfl | hq
-    · have hfix : ∀ j, assign fingerprint h σ (assignStep fingerprint h B q) (h j q.1) =
-          assignStep fingerprint h B q (h j q.1) := fun j ↦
+    · have hfix : ∀ j, assign fingerprint h σ (assignStep fingerprint h B q) (h j q.fst) =
+          assignStep fingerprint h B q (h j q.fst) := fun j ↦
         assign_of_forall_ne (fun r hr heq ↦ hbelow r hr j heq.symm) _
       rw [lookup_def, hfix, hfix, hfix, ← lookup_def]
       exact lookup_assignStep (hd q List.mem_cons_self) hp

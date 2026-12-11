@@ -13,8 +13,8 @@ module
 
 public import Papers.arxiv_1912_08258.Basic
 public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.BitVec
 public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Data.BitVec
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.EquivFin
 
@@ -59,12 +59,19 @@ inductive PeelRun (h : Fin 3 → U → Fin c) (S : Finset U) : List (U × Fin c)
       PeelRun h S σ R → x ∈ R → (∃ j, h j x = i) → (∀ y ∈ R, (∃ j, h j y = i) → y = x) →
       PeelRun h S ((x, i) :: σ) (R.erase x)
 
+/-- The invariant maintained by `PeelRun h S σ R`. -/
+structure PeelInvariant (h : Fin 3 → U → Fin c) (S : Finset U) (σ : List (U × Fin c))
+    (R : Finset U) : Prop where
+  isPeelingStack : IsPeelingStack h σ
+  disjoint_rem : ∀ q ∈ σ, ∀ y ∈ R, ∀ j, h j y ≠ q.snd
+  keys : ∀ q ∈ σ, q.fst ∈ S ∧ q.fst ∉ R
+  rem_subset : R ⊆ S
+  covered : ∀ x ∈ S, x ∈ R ∨ ∃ q ∈ σ, q.fst = x
+  length_add_card : σ.length + R.card = S.card
+
 /-- The invariant of the mapping step. -/
 theorem PeelRun.invariant {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List (U × Fin c)}
-    {R : Finset U} (hr : PeelRun h S σ R) :
-    IsPeelingStack h σ ∧ (∀ q ∈ σ, ∀ y ∈ R, ∀ j, h j y ≠ q.2) ∧
-      (∀ q ∈ σ, q.1 ∈ S ∧ q.1 ∉ R) ∧ R ⊆ S ∧ (∀ x ∈ S, x ∈ R ∨ ∃ q ∈ σ, q.1 = x) ∧
-      σ.length + R.card = S.card := by
+    {R : Finset U} (hr : PeelRun h S σ R) : PeelInvariant h S σ R := by
   induction hr with
   | nil =>
     exact ⟨isPeelingStack_nil h, by simp, by simp, subset_rfl, fun x hx ↦ Or.inl hx, by simp⟩
@@ -79,7 +86,8 @@ theorem PeelRun.invariant {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List 
     · intro q hq
       rcases List.mem_cons.mp hq with rfl | hq
       · exact ⟨hRS hx, Finset.notMem_erase _ _⟩
-      · exact ⟨(hkeys q hq).1, fun h' ↦ (hkeys q hq).2 (Finset.mem_of_mem_erase h')⟩
+      · obtain ⟨hqS, hqR⟩ := hkeys q hq
+        exact ⟨hqS, fun h' ↦ hqR (Finset.mem_of_mem_erase h')⟩
     · intro y hy
       rcases hcov y hy with hyR | ⟨q, hq, rfl⟩
       · by_cases hyx : y = x
@@ -94,12 +102,12 @@ theorem PeelRun.invariant {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List 
 pair `(x, i)` is a position of `x` and differs from the positions of all keys pushed later. -/
 theorem PeelRun.isPeelingStack {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List (U × Fin c)}
     {R : Finset U} (hr : PeelRun h S σ R) : IsPeelingStack h σ :=
-  hr.invariant.1
+  hr.invariant.isPeelingStack
 
 /-- `|σ| + |R| = |S|`: the mapping step succeeds (`R = ∅`) iff `|σ| = |S|`. -/
 theorem PeelRun.length_add_card {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List (U × Fin c)}
     {R : Finset U} (hr : PeelRun h S σ R) : σ.length + R.card = S.card :=
-  hr.invariant.2.2.2.2.2
+  hr.invariant.length_add_card
 
 /-- The run succeeds (`R = ∅`) iff the stack has `|S|` elements, the success test of
 Algorithm 3. -/
@@ -111,11 +119,11 @@ theorem PeelRun.eq_empty_iff {h : Fin 3 → U → Fin c} {S : Finset U} {σ : Li
 
 /-- After a successful mapping step, the stack contains exactly the keys of `S`. -/
 theorem PeelRun.mem_keys_iff {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List (U × Fin c)}
-    (hr : PeelRun h S σ ∅) (x : U) : x ∈ S ↔ ∃ q ∈ σ, q.1 = x := by
+    (hr : PeelRun h S σ ∅) (x : U) : x ∈ S ↔ ∃ q ∈ σ, q.fst = x := by
   obtain ⟨-, -, hkeys, -, hcov, -⟩ := hr.invariant
   refine ⟨fun hx ↦ (hcov x hx).resolve_left (Finset.notMem_empty x), ?_⟩
   rintro ⟨q, hq, rfl⟩
-  exact (hkeys q hq).1
+  exact (hkeys q hq).left
 
 /-- **Correctness of the construction** (Algorithm 2, `xorfilter.tex:525–531`). If the hash
 functions map into disjoint ranges and the mapping step succeeds with stack `σ`, then after the
@@ -128,7 +136,7 @@ theorem no_false_negatives {h : Fin 3 → U → Fin c} (hh : HasDisjointRanges h
   intro x hx
   obtain ⟨q, hq, rfl⟩ := (hr.mem_keys_iff x).mp hx
   rw [contains_eq_true_iff]
-  exact (lookup_assign hr.isPeelingStack (fun r _ ↦ hh.distinct r.1) B q hq).symm
+  exact (lookup_assign hr.isPeelingStack (fun r _ ↦ hh.distinct r.fst) B q hq).symm
 
 /-- A successful mapping step requires at least as many array entries as keys: `|S| ≤ c`. -/
 theorem card_le_of_peelRun {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List (U × Fin c)}
@@ -142,14 +150,14 @@ theorem card_le_of_peelRun {h : Fin 3 → U → Fin c} {S : Finset U} {σ : List
 
 omit [DecidableEq U] in
 theorem assignStep_congr {f f' : U → BitVec k} {h : Fin 3 → U → Fin c} {p : U × Fin c}
-    (hp : f p.1 = f' p.1) (B : Fin c → BitVec k) :
+    (hp : f p.fst = f' p.fst) (B : Fin c → BitVec k) :
     assignStep f h B p = assignStep f' h B p := by
   rw [assignStep_def, assignStep_def, hp]
 
 omit [DecidableEq U] in
 /-- The assigning step only reads the fingerprints of the keys on the stack. -/
 theorem assign_congr {f f' : U → BitVec k} {h : Fin 3 → U → Fin c} {σ : List (U × Fin c)}
-    (hff : ∀ q ∈ σ, f q.1 = f' q.1) (B : Fin c → BitVec k) :
+    (hff : ∀ q ∈ σ, f q.fst = f' q.fst) (B : Fin c → BitVec k) :
     assign f h σ B = assign f' h σ B := by
   induction σ generalizing B with
   | nil => rw [assign_nil, assign_nil]
@@ -175,10 +183,10 @@ the stack `σ` (which the mapping step computes from `h` alone) and the initial 
 membership test make up exactly a `2^{-k}` fraction of all fingerprint functions:
 `#{fingerprint | x passes} · 2^k = #{fingerprint}` (and `#{fingerprint} = (2^k)^{|U|}` by
 `card_fingerprints`). -/
-theorem card_contains_mul (h : Fin 3 → U → Fin c) (σ : List (U × Fin c))
-    (B : Fin c → BitVec k) {x : U} (hx : ∀ q ∈ σ, q.1 ≠ x) :
+theorem card_contains_mul [Fintype U] (h : Fin 3 → U → Fin c) (σ : List (U × Fin c))
+    (B : Fin c → BitVec k) {x : U} (hx : ∀ q ∈ σ, q.fst ≠ x) :
     Nat.card {f : U → BitVec k // contains (assign f h σ B) h f x = true} * 2 ^ k =
-      Nat.card (U → BitVec k) := by
+      (2 ^ k) ^ Fintype.card U := by
   classical
   set g : (U → BitVec k) → BitVec k := fun f ↦ lookup (assign f h σ B) h x with hg
   have hgu : ∀ f v, g (Function.update f x v) = g f := by
@@ -192,7 +200,7 @@ theorem card_contains_mul (h : Fin 3 → U → Fin c) (σ : List (U × Fin c))
       BitVec k :=
     { toFun := fun f ↦ (⟨Function.update f x (g f), by
           rw [hP, hgu, Function.update_self]⟩, f x)
-      invFun := fun p ↦ Function.update p.1.1 x p.2
+      invFun := fun ⟨⟨f, _⟩, v⟩ ↦ Function.update f x v
       left_inv := fun f ↦ by
         simp only [Function.update_idem, Function.update_eq_self]
       right_inv := fun p ↦ by
@@ -201,6 +209,6 @@ theorem card_contains_mul (h : Fin 3 → U → Fin c) (σ : List (U × Fin c))
         ext1
         simp only
         rw [← (hP a).mp ha, Function.update_eq_self] }
-  rw [Nat.card_congr e, Nat.card_prod, card_bitVec]
+  rw [← card_fingerprints, Nat.card_congr e, Nat.card_prod, card_bitVec]
 
 end Papers.arxiv_1912_08258
